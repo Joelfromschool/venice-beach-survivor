@@ -151,7 +151,7 @@ I.hop=function(){
 };
 /* heel alignment check: 0 straight, 1 slightly in, 2 clearly in */
 I.heelcheck=function(k){
- var deg=[0,9,17][k|0];
+ var deg=k===-1?-10:[0,9,17][k|0];
  return sv(floor(155)+'<g transform="translate(120,155)">'+
   '<path d="M-30,-6 C-34,-2 -32,2 -26,2 L34,2 C40,2 42,-4 36,-8 Z" fill="'+SKD+'" stroke="'+OL+'" stroke-width="2.5"/>'+
   '<g transform="rotate('+deg+' 0 -2)"><path d="'+REAR_HEEL+'" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/></g>'+
@@ -170,6 +170,130 @@ I.boardTop=function(dowel,load){
   '<rect x="150" y="22" width="46" height="68" rx="10" fill="'+GRIP+'"'+hl(load==='heel'||load==='both')+'/>'+
   '<path d="M144,48 C147,52 147,60 144,64 M150,48 C147,52 147,60 150,64" stroke="'+ROPE+'" stroke-width="4" fill="none"/>'+dw+
   (dowel==='len'?'<path d="M92,104 L100,104 M180,104 L172,104" stroke="#fff0" />':'')+'</svg>';
+};
+/* ---------- calf release illustrations (limb style, same palette) ---------- */
+function limbD(pts){return 'M'+pts.map(function(p){return p[0]+','+p[1]}).join(' L')}
+function limb(pts,w,animPts,dur,kt){
+ var d=limbD(pts),a=animPts?morph(animPts.map(limbD).join(';'),dur,kt):'';
+ return '<path d="'+d+'" fill="none" stroke="'+OL+'" stroke-width="'+(w+6)+'" stroke-linecap="round" stroke-linejoin="round">'+a+'</path>'+
+  '<path d="'+d+'" fill="none" stroke="'+SK+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+a+'</path>';
+}
+var FOOT_R='M-10,-8 C-16,2 -14,12 -6,14 L34,14 C42,14 43,6 35,2 C22,-2 10,-10 6,-14 Z';
+function foot(x,y,dir,rot,rotAnim){
+ return '<g transform="translate('+x+','+y+') scale('+(dir||1)+',1)"><g transform="rotate('+(rot||0)+')">'+(rotAnim||'')+'<path d="'+FOOT_R+'" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/></g></g>';
+}
+function glow(cx,cy,rx,ry,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+(rot||0)+' '+cx+' '+cy+')" fill="'+AR+'" opacity=".28"><animate attributeName="opacity" values=".12;.4;.12" dur="2.4s" repeatCount="indefinite"/></ellipse>'}
+function wall(x){return '<rect x="'+x+'" y="0" width="'+(240-x)+'" height="170" fill="#cfd8e3"/><line x1="'+x+'" y1="0" x2="'+x+'" y2="170" stroke="#9fb0c3" stroke-width="2"/>'}
+function shorts(x,y,rot){return '<rect x="'+(x-24)+'" y="'+(y-16)+'" width="48" height="30" rx="10" fill="#8f9bb0" stroke="'+OL+'" stroke-width="3" transform="rotate('+(rot||0)+' '+x+' '+y+')"/>'}
+I.calfwall=function(){ // straight back knee, heel down: gastrocnemius
+ var back0=[[118,26],[86,88],[56,140]],back1=[[126,26],[92,88],[56,140]];
+ var fr0=[[126,26],[172,74],[172,140]],fr1=[[134,26],[180,72],[172,140]];
+ return sv(floor(152)+wall(212)+
+  limb(back0,20,[back0,back1,back1,back0],4,'0;.35;.75;1')+foot(56,140,1,0)+glow(68,118,9,22,32)+
+  limb(fr0,20,[fr0,fr1,fr1,fr0],4,'0;.35;.75;1')+foot(172,140,1,0)+
+  '<g>'+anim('translate','0 0;8 0;8 0;0 0',4,'0;.35;.75;1')+shorts(122,26,0)+'</g>'+
+  arrow('M30,158 L60,158')+lbl(44,150,'⬇'));
+};
+I.soleus=function(){ // bent back knee, heel down: soleus
+ var back0=[[110,30],[100,92],[58,140]],back1=[[110,44],[110,100],[58,140]];
+ var fr0=[[124,30],[172,78],[172,140]],fr1=[[124,44],[180,86],[172,140]];
+ return sv(floor(152)+wall(212)+
+  limb(back0,20,[back0,back1,back1,back0],4,'0;.35;.75;1')+foot(58,140,1,0)+glow(74,126,8,16,50)+
+  limb(fr0,20,[fr0,fr1,fr1,fr0],4,'0;.35;.75;1')+foot(172,140,1,0)+
+  '<g>'+anim('translate','0 0;0 14;0 14;0 0',4,'0;.35;.75;1')+shorts(117,30,0)+'</g>'+
+  arrow('M100,70 L108,92'));
+};
+I.nfloss=function(){ // seated slider: knee straightens + toes up + head up, then back
+ var dur=2.6,kt='0;.45;.55;1';
+ var shin0=[[150,104],[150,154]],shin1=[[150,104],[196,104]];
+ var head='<g>'+anim('rotate','14 64 40;-14 64 40;-14 64 40;14 64 40',dur,kt)+
+  '<rect x="54" y="38" width="20" height="16" rx="6" fill="'+SK+'" stroke="'+OL+'" stroke-width="3"/>'+
+  '<circle cx="66" cy="24" r="17" fill="'+SK+'" stroke="'+OL+'" stroke-width="3"/><circle cx="73" cy="22" r="2.6" fill="'+OL+'"/><path d="M50,14 C54,4 70,2 80,10" fill="none" stroke="'+OL+'" stroke-width="5" stroke-linecap="round"/></g>';
+ return sv(floor(160)+
+  '<rect x="40" y="104" width="100" height="10" rx="4" fill="'+BIR+'" stroke="'+BIRD+'" stroke-width="2"/><rect x="46" y="114" width="8" height="46" fill="'+BIRD+'"/><rect x="126" y="114" width="8" height="46" fill="'+BIRD+'"/>'+
+  '<rect x="40" y="50" width="10" height="56" rx="4" fill="'+BIR+'" stroke="'+BIRD+'" stroke-width="2"/>'+
+  '<path d="M52,54 L80,54 C86,70 86,88 82,100 L54,100 Z" fill="#8f9bb0" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/>'+head+
+  limb([[70,96],[150,96]],22)+limb(shin0,18,[shin0,shin1,shin1,shin0],dur,kt)+
+  '<g>'+anim('translate','0 0;46 -50;46 -50;0 0',dur,kt)+'<g transform="translate(150,154)"><g>'+anim('rotate','0;-80;-80;0',dur,kt)+'<g transform="rotate(0)"><path d="'+FOOT_R+'" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/></g></g></g></g>'+
+  arrow('M196,148 C210,130 212,116 206,100'));
+};
+I.tfloss=function(){ // floss band wrapped on the calf, ankle pumps
+ var dur=2,band='';
+ for(var k=0;k<5;k++){var y=40+k*13;band+='<path d="M'+(92)+','+(y)+' L'+(150)+','+(y+9)+'" stroke="#e23a40" stroke-width="9" stroke-linecap="round"/><path d="M94,'+(y-1)+' L148,'+(y+8)+'" stroke="#ff8a8f" stroke-width="2" stroke-linecap="round"/>'}
+ return sv(floor(160)+
+  '<rect x="20" y="0" width="120" height="16" rx="6" fill="#8f9bb0" stroke="'+OL+'" stroke-width="3" transform="rotate(8 80 8)"/>'+
+  limb([[118,8],[122,124]],38)+band+
+  '<g transform="translate(122,128)"><g>'+anim('rotate','14;-22;14',dur)+'<path d="'+FOOT_R+'" transform="scale(1.3)" fill="'+SK+'" stroke="'+OL+'" stroke-width="2.5" stroke-linejoin="round"/></g></g>'+
+  arrow('M196,108 C206,124 200,142 186,148')+arrow('M186,96 C196,90 206,94 210,104'));
+};
+I.kneewall=function(){ // knee-to-wall dorsiflexion test
+ var s0=[[150,138],[184,62]],s1=[[150,138],[198,64]];
+ var ticks='';for(var i=0;i<=8;i++){var x=212-i*12;ticks+='<line x1="'+x+'" y1="148" x2="'+x+'" y2="'+(i%2?154:158)+'" stroke="#3b8db0" stroke-width="2"/>'}
+ return sv(floor(146)+wall(212)+'<rect x="112" y="146" width="100" height="14" fill="#e6f2fb"/>'+ticks+lbl(160,168,'cm')+
+  limb(s0,20,[s0,s1,s1,s0],3,'0;.4;.7;1')+limb([[184,62],[110,40]],22,[[[184,62],[110,40]],[[198,64],[118,40]],[[198,64],[118,40]],[[184,62],[110,40]]],3,'0;.4;.7;1')+
+  foot(150,138,1,0)+'<circle cx="212" cy="64" r="5" fill="'+AR+'"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.38;.5;1" dur="3s" repeatCount="indefinite"/></circle>'+
+  arrow('M140,128 L140,140'));
+};
+/* ---------- program moves ---------- */
+I.anklepump=function(){ // long-sit on the floor, feet point and flex (original)
+ var dur=2.4,kt='0;.45;.55;1';
+ return sv(floor(140)+
+  '<path d="M30,140 C26,110 34,70 52,58 L74,58 C86,80 88,112 84,140 Z" fill="#8f9bb0" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/>'+
+  '<circle cx="62" cy="38" r="17" fill="'+SK+'" stroke="'+OL+'" stroke-width="3"/><circle cx="70" cy="36" r="2.6" fill="'+OL+'"/><path d="M46,30 C50,18 66,16 76,24" fill="none" stroke="'+OL+'" stroke-width="5" stroke-linecap="round"/>'+
+  limb([[78,128],[176,128]],20)+
+  '<g transform="translate(182,124)"><g>'+anim('rotate','40;-48;-48;40',dur,kt)+'<path d="M-6,-12 C6,-16 14,-8 14,0 L12,40 C12,48 2,50 -2,44 L-10,6 Z" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round" transform="rotate(-90) translate(-4,-2)"/></g></g>'+
+  arrow('M206,70 C222,84 224,104 214,118','<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.45;.55" dur="'+dur+'s" repeatCount="indefinite"/>')+
+  lbl(196,30,'↻'));
+};
+I.pfstretch=function(){
+ return sv(floor(150)+wall(180)+'<g transform="translate(150,150)">'+
+  '<g><g transform="rotate(-38 -6 0)"><path d="'+SIDE_TOES+'" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/></g>'+
+  '<g>'+anim('rotate','0 0 0;6 0 0;0 0 0',4)+'<path d="'+SIDE_LEG+'" fill="'+SK+'" stroke="'+OL+'" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-36" r="5" fill="'+SKD+'"/></g></g></g>'+
+  glow(118,146,26,5,0)+arrow('M80,60 L104,60'));
+};
+I.footroll=function(){
+ var a=anim('translate','-26 0;22 0;-26 0',3);
+ return sv(floor(150)+'<circle cx="124" cy="139" r="11" fill="#d8f04a" stroke="#7a8f12" stroke-width="2.5"/>'+
+  '<g>'+a+'<g transform="translate(140,128)">'+sideFoot()+'</g></g>'+arrow('M96,160 L156,160')+'');
+};
+I.isohold=function(){return raise('side',0,0,4,'0;.25;.5;.85;1','0 0 0;12 0 0;12 0 0;12 0 0;0 0 0').replace('</svg>',lbl(200,30,'⏸ HOLD')+'</svg>')};
+I.stepdrop=function(){
+ var a=anim('rotate','0 0 0;22 0 0;22 0 0;-14 0 0;0 0 0',5,'0;.15;.25;.9;1');
+ return sv('<rect x="110" y="120" width="130" height="50" fill="#c9b49a" stroke="'+OL+'" stroke-width="3"/>'+floor(166)+
+  '<g transform="translate(140,120)">'+sideFoot(a)+'</g>'+arrow('M60,60 L60,96'));
+};
+I.everpress=function(){
+ var vals='0 0 15;-10 0 15;-10 0 15;0 0 15;0 0 15',a=anim('rotate',vals,4,'0;.3;.55;.85;1');
+ return sv(floor(155)+'<g transform="translate(120,140)"><g>'+a+rearPlate(84,'len')+'<g transform="translate(0,-3)">'+rearLeg()+'</g></g></g>'+
+  arrow('M72,96 C58,108 56,122 64,136'));
+};
+I.tibhold=function(){
+ var a=anim('rotate','0 -70 0;-10 -70 0;-10 -70 0;0 -70 0',4,'0;.2;.85;1');
+ return sv(floor(150)+'<rect x="40" y="0" width="14" height="150" fill="#cfd8e3"/><g transform="translate(150,150)"><g>'+a+sideFoot()+'</g></g>'+lbl(196,30,'⏸ HOLD'));
+};
+/* ---------- assessment pictures ---------- */
+I.heelcheck3=function(){return I.heelcheck(-1)};
+I.arch=function(k){ // 0 high, 1 normal, 2 low (side view, inner side)
+ var lift=[16,8,1][k|0];
+ var sole='M-58,0 C-46,'+(-lift)+' -26,'+(-lift)+' -14,0';
+ return sv(floor(140)+'<g transform="translate(140,140)">'+sideFoot()+'<path d="'+sole+'" fill="#fff7ee" stroke="'+OL+'" stroke-width="2.5"/></g>'+
+  (lift>2?'<line x1="104" y1="'+(140-lift)+'" x2="104" y2="138" stroke="'+AR+'" stroke-width="2.5"/>':'')+'');
+};
+I.squat=function(k){ // single-leg squat from the front: 0 knee over toes, 1 slight in, 2 caves in
+ var kx=[120,108,94][k|0];
+ return sv(floor(160)+'<path d="M100,14 L140,14 L146,38 L94,38 Z" fill="#8f9bb0" stroke="'+OL+'" stroke-width="3"/>'+
+  limb([[120,30],[kx,92],[120,150]],22)+'<ellipse cx="124" cy="156" rx="22" ry="7" fill="'+SK+'" stroke="'+OL+'" stroke-width="3"/>'+
+  '<line x1="120" y1="20" x2="120" y2="160" stroke="#3b8db0" stroke-width="2" stroke-dasharray="5 5"/>'+(k?'<circle cx="'+kx+'" cy="92" r="6" fill="'+AR+'"/>':''));
+};
+I.toeout=function(k){ // top view of both feet: 0 straight-ish, 1 moderate, 2 wide
+ var a=[6,16,30][k|0];
+ function f(x,dir){return '<g transform="translate('+x+',120) rotate('+(dir*a)+')"><path d="M-14,40 C-20,10 -20,-20 -14,-40 C-8,-56 10,-56 14,-40 C20,-18 18,14 12,40 C6,52 -10,52 -14,40 Z" fill="'+SK+'" stroke="'+OL+'" stroke-width="3"/></g>'}
+ return sv('<rect x="0" y="0" width="240" height="170" rx="18" fill="#eef3f8"/>'+f(90,-1)+f(150,1)+'<line x1="90" y1="30" x2="90" y2="165" stroke="#3b8db0" stroke-width="2" stroke-dasharray="5 5"/><line x1="150" y1="30" x2="150" y2="165" stroke="#3b8db0" stroke-width="2" stroke-dasharray="5 5"/>');
+};
+I.painmap=function(sel){ // side view (inner side) with hotspots
+ sel=sel||{};var P={heel:[66,148],arch:[112,150],achilles:[76,112],calf:[78,44],inner:[96,118],outer:[106,104],front:[128,98],shin:[110,30]};
+ var h='';Object.keys(P).forEach(function(k){h+='<circle data-act="asmap" data-v="'+k+'" style="cursor:pointer" cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="'+(sel[k]?11:8)+'" fill="'+(sel[k]?AR:'#3b8db0')+'" opacity="'+(sel[k]?.9:.45)+'" stroke="#fff" stroke-width="2"/>'});
+ return sv(floor(156)+'<g transform="translate(140,156)">'+sideFoot()+'</g>'+h);
 };
 window.PB_ILL=I;
 })();

@@ -167,6 +167,157 @@ hop:{ill:'hop',phase:4,sides:'LR',secs:15,tempo:3,board:null,
   cues:['忍者のように静かに着地','ひざは第2指の上','着地でもアーチをキープ'],
   bad:['大きくジャンプする','着地でひざが内に入る','痛いのに続ける']}}
 };
+
+// ---------- Calf Release block (rel:true) ----------
+X.calfwall={ill:'calfwall',phase:1,rel:true,sides:'LR',secs:30,tempo:0,board:null,
+ en:{n:'Wall Calf Stretch',sub:'Straight knee · upper calf',bean:'Hands on the wall, back heel down. Let that tight calf go long!',
+  how:['Face a wall, one foot forward, the stretching leg back.','Keep the back knee straight and the back heel down, toes pointing at the wall.','Lean your hips toward the wall until you feel a stretch in the upper calf. Breathe and hold.'],
+  cues:['Back heel stays on the floor','Back knee straight','Back toes point straight ahead','Slow breaths, relax into it'],
+  bad:['Heel lifting off the floor','Back foot turned out','Arching the low back to fake the lean','Bouncing']},
+ ja:{n:'壁でふくらはぎストレッチ',sub:'ひざを伸ばして · ふくらはぎ上部',bean:'壁に手をついて、うしろのかかとは床に。かたいふくらはぎを伸ばそう！',
+  how:['壁に向かって立ち、伸ばす脚をうしろに引きます。','うしろのひざは伸ばしたまま、かかとは床に。つま先は壁の方へ。','腰を壁の方へ近づけ、ふくらはぎの上の方が伸びるところでキープ。呼吸をつづけます。'],
+  cues:['うしろのかかとは床につけたまま','うしろのひざはまっすぐ','つま先はまっすぐ前','ゆっくり呼吸して力を抜く'],
+  bad:['かかとが浮く','うしろの足が外を向く','腰を反らせてごまかす','反動をつける']}};
+X.soleus={ill:'soleus',phase:1,rel:true,sides:'LR',secs:30,tempo:0,board:null,
+ en:{n:'Bent-Knee Soleus Stretch',sub:'Bent knee · lower calf',bean:'Same stretch, but bend that back knee. This finds the deep, lower calf!',
+  how:['Stand in the wall-stretch position with the feet a little closer.','Bend the back knee and sink it down and forward, heel still on the floor.','Feel the stretch low in the calf, near the Achilles. Hold.'],
+  cues:['Heel glued to the floor','Knee bends toward the wall, over the second toe','Gentle stretch low in the calf'],
+  bad:['Heel popping up','Knee caving inward','Stretching into pain at the Achilles']},
+ ja:{n:'ひざを曲げてヒラメ筋ストレッチ',sub:'ひざを曲げて · ふくらはぎ下部',bean:'さっきと同じ形で、うしろのひざを曲げて。ふくらはぎの深いところが伸びるよ！',
+  how:['壁ストレッチの姿勢で、足の間隔を少しせまくします。','かかとを床につけたまま、うしろのひざを前下へ曲げていきます。','アキレス腱の近く、ふくらはぎの下の方が伸びるところでキープ。'],
+  cues:['かかとは床から離さない','ひざは第2指の方向へ','ふくらはぎの下がおだやかに伸びる'],
+  bad:['かかとが浮く','ひざが内に入る','アキレス腱が痛むまで伸ばす']}};
+X.nfloss={ill:'nfloss',phase:1,rel:true,sides:'LR',secs:25,tempo:2.5,board:null,
+ en:{n:'Seated Nerve Floss',sub:'Slider · 10–12 smooth reps',bean:'Smooth like a slider! It should feel like a mild pull. Never sharp, tingly or numb.',
+  how:['Sit tall on the edge of a chair, chin slightly tucked.','Slowly straighten the knee while pulling your toes up toward you and lifting your head to look up.','Then bend the knee, point the toes down a little and bring the chin down. Keep it smooth, never hold the end.'],
+  cues:['Mild pull only: never sharp, tingly or numb','Stop if you feel tingling or numbness','Knee up, toes up, head up, then all back','Smooth and easy, no holding at the end'],
+  bad:['Holding the end position like a stretch','Pushing into sharp, tingly or electric feelings','Slumping and straightening at the same time','Going fast']},
+ ja:{n:'座って神経フロス',sub:'スライダー · なめらかに10〜12回',bean:'スライダーみたいになめらかに！軽く引っぱられる感じでOK。鋭い痛み・ピリピリ・しびれはNG。',
+  how:['いすに浅く座って背すじを伸ばし、あごを軽く引きます。','ゆっくりひざを伸ばしながら、つま先を手前に引き、顔を上げて上を見ます。','次にひざを曲げ、つま先を少し下げ、あごを引いてもどります。止めずになめらかに。'],
+  cues:['軽く引っぱられる程度：鋭い痛み・ピリピリ・しびれはNG','ピリピリやしびれが出たら中止','ひざ・つま先・顔を上げて、ぜんぶもどす','なめらかに、最後で止めない'],
+  bad:['ストレッチのように最後で止める','鋭い痛みやピリピリまでがんばる','背中を丸めたまま脚を伸ばす','速く動かす']}};
+X.tfloss={ill:'tfloss',phase:1,rel:true,opt:'band',sides:'one',secs:75,tempo:2,board:null,
+ en:{n:'Calf Floss Band',sub:'Optional · needs a floss band · 75 s',bean:'Wrap snug, not strangling! Pump and circle the ankle, then unwrap. Never more than 2 minutes.',
+  how:['Sit with one leg out. Wrap a floss band around the tighter calf from just below the knee down, overlapping by half, at moderate tension.','Do slow ankle pumps (toes up and down) and ankle circles for about 75 seconds.','Unwrap right away when the timer ends. Do the other calf another time.'],
+  cues:['Moderate tension, not maximum','Stop at numbness, colour change or pain','Pump up and down, then circle','Unwrap as soon as the timer ends'],
+  bad:['Wrapping as tight as possible','Keeping it on longer than 2 minutes','Wrapping over the back of the knee or the ankle bone','Using it with circulation problems']},
+ ja:{n:'フロスバンドでふくらはぎ',sub:'任意 · フロスバンドが必要 · 75秒',bean:'しっかり、でもしめすぎない！足首を上下・回して、終わったらすぐほどく。2分以上はNG。',
+  how:['片脚を前に出して座ります。フロスバンドを、かたい方のふくらはぎにひざ下から下へ、半分ずつ重ねて中くらいの強さで巻きます。','足首をゆっくり上下（つま先アップ・ダウン）と回す運動を約75秒。','タイマーが終わったらすぐほどきます。反対側は別の日に。'],
+  cues:['強さは中くらい、最大ではない','しびれ・色の変化・痛みが出たら中止','上下に動かして、次は回す','終わったらすぐほどく'],
+  bad:['できるだけきつく巻く','2分以上巻いたままにする','ひざの裏やくるぶしの上に巻く','血行に問題がある人が使う']}};
+X.calfwall.safe=null;
+X.nfloss.safe={en:['A mild pull is fine. Sharp pain, tingling, pins and needles or numbness are not: stop.','Skip it after recent nerve or back injury unless a physio said it’s OK.'],ja:['軽く引っぱられる感じはOK。鋭い痛み・ピリピリ・チクチク・しびれが出たら中止。','最近の神経や腰のケガの後は、理学療法士の許可がなければ行わないでください。']};
+X.tfloss.safe={en:['Never wrap longer than 2 minutes.','Stop and unwrap at numbness, tingling, colour change (pale, blue or dark) or pain.','Skip it if you have circulation problems, varicose veins, blood clots or take blood thinners, diabetes-related foot or nerve problems, or broken skin.'],ja:['2分以上巻かないでください。','しびれ・ピリピリ・色の変化（白・青・暗い色）・痛みが出たら、すぐほどいて中止。','血行の問題、静脈瘤、血栓や抗凝固薬の服用、糖尿病による足や神経の問題、皮膚の傷がある場合は行わないでください。']};
+
+// ---------- program moves ----------
+X.anklepump={ill:'anklepump',phase:1,sides:'both',secs:40,tempo:2,board:null,
+ en:{n:'Seated Ankle Pumps & Circles',sub:'Floor · point, flex, circle, spread',bean:'Sit tall, legs long. Point, flex, circle, spread. Wake those ankles up!',
+  how:['Sit on the floor with your legs straight (lean back on your hands or a wall).','Point both feet away, then pull the toes and feet back toward you as far as you comfortably can.','After 8 pumps, draw slow circles both ways, then spread your toes wide and relax.'],
+  cues:['Pull the toes back hard on every flex','Big, slow movements','Knees stay straight and relaxed','Circles both directions'],
+  bad:['Tiny, rushed movements','Bending the knees to cheat the flex','Holding your breath']},
+ ja:{n:'座って足首パンプ＆サークル',sub:'床 · 伸ばす・曲げる・回す・広げる',bean:'背すじを伸ばして脚を長く。伸ばして、曲げて、回して、広げて。足首を目覚めさせよう！',
+  how:['床に座って脚をまっすぐ伸ばします（手や壁で体を支えてOK）。','両足のつま先を遠くへ伸ばし、次にできるだけ手前に引きます。','8回くり返したら、ゆっくり両方向に回し、最後に指を大きく広げてリラックス。'],
+  cues:['曲げる時はつま先をしっかり手前へ','大きく、ゆっくり','ひざは伸ばしてリラックス','回すのは両方向'],
+  bad:['小さく速く動かす','ひざを曲げてごまかす','息を止める']}};
+X.pfstretch={ill:'pfstretch',phase:1,sides:'LR',secs:30,tempo:0,board:null,
+ en:{n:'Toe-Wall Fascia Stretch',sub:'Big toe up the wall · sole stretch',bean:'Toes up the wall, heel down, lean in gently. Feel the bottom of the foot open up!',
+  how:['Stand facing a wall. Put the ball of your foot on the floor and your toes up against the wall.','Keep the heel on the floor.','Gently move your knee toward the wall until you feel a stretch along the sole. Hold.'],
+  cues:['Heel stays down','Gentle stretch under the arch','Breathe slowly'],
+  bad:['Forcing the toes too high','Sharp heel pain: back off','Lifting the heel']},
+ ja:{n:'壁で足裏ストレッチ',sub:'親指を壁に · 足裏を伸ばす',bean:'指を壁にあてて、かかとは床。ゆっくり前へ。足の裏が伸びるよ！',
+  how:['壁に向かって立ち、母指球を床に、足の指を壁にあてます。','かかとは床につけたまま。','ひざを壁の方へゆっくり近づけ、足裏が伸びるところでキープ。'],
+  cues:['かかとは床に','土踏まずの下がおだやかに伸びる','ゆっくり呼吸'],
+  bad:['指を高く上げすぎる','かかとに鋭い痛み：ゆるめる','かかとが浮く']}};
+X.footroll={ill:'footroll',phase:1,sides:'LR',secs:30,tempo:3,board:null,
+ en:{n:'Ball Foot Roll',sub:'Sole massage · gentle pressure',bean:'Roll it out like dough! Comfortable pressure only.',
+  how:['Sit or stand with a small ball (tennis ball or massage ball) under one foot.','Roll slowly from the heel to the ball of the foot and back.','Pause on tender spots for a few breaths, comfortable pressure only.'],
+  cues:['Slow rolls','Comfortable pressure','Cover the whole sole'],
+  bad:['Pressing into sharp pain','Rolling over the bony heel too hard','Rushing']},
+ ja:{n:'ボールで足裏ころころ',sub:'足裏マッサージ · やさしい圧',bean:'パン生地みたいにころころ！気持ちいい強さでね。',
+  how:['座るか立って、小さなボール（テニスボールなど）を片足の下に置きます。','かかとから母指球までゆっくり転がして、もどります。','気になるところで数呼吸止まります。気持ちいい強さで。'],
+  cues:['ゆっくり転がす','気持ちいい強さ','足裏全体をまんべんなく'],
+  bad:['鋭い痛みまで押す','かかとの骨を強く押す','急ぐ']}};
+X.isohold={ill:'isohold',phase:1,sides:'both',secs:30,tempo:0,board:null,
+ en:{n:'Calf Raise Hold',sub:'Isometric · halfway up',bean:'Up halfway and freeze like a statue. Tendons love a calm, steady hold!',
+  how:['Stand by a wall, fingertips on it.','Rise onto your forefeet about halfway up.','Hold still, weight over the big and second toes. Lower slowly.'],
+  cues:['Halfway up, then freeze','Heels straight, not rolling out','Breathe'],
+  bad:['Going to full height and wobbling','Leaning on the wall','Holding through pain above 3/10']},
+ ja:{n:'カーフレイズ・キープ',sub:'アイソメトリック · 半分の高さ',bean:'半分まで上がって、像みたいにピタッ。腱はおだやかなキープが大好き！',
+  how:['壁のそばに立ち、指先を壁にそえます。','つま先立ちで半分くらいの高さまで上がります。','親指と第2指に体重をのせて静止。ゆっくり下ろします。'],
+  cues:['半分まで上がって静止','かかとはまっすぐ','呼吸をつづける'],
+  bad:['いちばん上まで上がってぐらつく','壁によりかかる','痛み3/10以上でがんばる']}};
+X.stepdrop={ill:'stepdrop',phase:3,sides:'LR',secs:20,tempo:5,board:null,
+ en:{n:'Step Heel Drops',sub:'Eccentric · up on two, down on one',bean:'Up on two feet, slowly down on one. Slow is the secret sauce!',
+  how:['Stand on a stair edge with the balls of your feet on the step, holding the rail.','Rise up on both feet, then shift to one foot.','Lower that heel slowly below the step for 3–4 seconds. Do some reps with the knee straight and some slightly bent.'],
+  cues:['Down slow, 3–4 seconds','Up with two feet','Heel tracks straight down','Mild discomfort is OK, sharp pain is not'],
+  bad:['Dropping fast','Rising on the sore leg alone','Rolling to the little-toe side']},
+ ja:{n:'段差でかかと下ろし',sub:'エキセントリック · 両足で上げて片足で下ろす',bean:'両足で上がって、片足でゆっくり下ろす。ゆっくりがコツ！',
+  how:['階段のふちに母指球をのせて立ち、手すりを持ちます。','両足でつま先立ちになり、片足に体重を移します。','3〜4秒かけて、かかとを段より下へゆっくり下ろします。ひざを伸ばした回と少し曲げた回を混ぜます。'],
+  cues:['3〜4秒かけてゆっくり下ろす','上がる時は両足で','かかとはまっすぐ下へ','軽い違和感はOK、鋭い痛みはNG'],
+  bad:['速く落とす','痛い脚だけで上がる','小指側に倒れる']}};
+X.everpress={ill:'everpress',phase:2,sides:'LR',secs:15,tempo:4,board:{d:'len',load:'both'},
+ en:{n:'Big-Toe Side Presses',sub:'Board · slow controlled tilt in',bean:'Press the big-toe side down slowly, then guide it back. Smooth control wins!',
+  how:['Sit or stand with one foot on the board, plates side to side.','Slowly press the big-toe side of the board down a little.','Hold 1 second and guide it back to level. Small range only.'],
+  cues:['Small, slow range','Knee stays over the second toe','Return to level with control'],
+  bad:['Letting the arch collapse','Big crashing tilts','Twisting the knee']},
+ ja:{n:'親指側プレス',sub:'ボード · ゆっくり内側へ傾ける',bean:'親指側をゆっくり下へ押して、ていねいにもどす。なめらかなコントロールが勝ち！',
+  how:['座るか立って、片足をボードへ（左右にゆれる向き）。','親指側をゆっくり少しだけ下へ押します。','1秒キープして、ていねいに水平へもどします。小さな範囲で。'],
+  cues:['小さく、ゆっくり','ひざは第2指の上','コントロールして水平へ'],
+  bad:['アーチがつぶれる','大きくバタンと傾ける','ひざをねじる']}};
+X.tibhold={ill:'tibhold',phase:1,sides:'both',secs:30,tempo:0,board:null,
+ en:{n:'Toe-Lift Hold',sub:'Shin isometric · heels down',bean:'Lift the toes and hold. A calm, steady shin squeeze!',
+  how:['Sit or lean on a wall, heels on the floor.','Lift your toes and forefoot halfway up.','Hold still and breathe. Lower slowly.'],
+  cues:['Halfway lift, steady hold','Heels stay down','Comfortable effort, pain 3/10 max'],
+  bad:['Jerking up and down','Turning the feet out','Holding through sharp pain']},
+ ja:{n:'つま先アップ・キープ',sub:'すねのアイソメトリック · かかとは床',bean:'つま先を上げてキープ。すねをおだやかにギュッ！',
+  how:['座るか壁にもたれて、かかとを床につけます。','つま先と前足部を半分くらい上げます。','静止して呼吸。ゆっくり下ろします。'],
+  cues:['半分上げて安定キープ','かかとは床','楽な力で、痛みは3/10まで'],
+  bad:['ガクガク動かす','つま先が外を向く','鋭い痛みをがまんする']}};
+X.kwrock={ill:'kneewall',phase:1,sides:'LR',secs:30,tempo:3,board:null,
+ en:{n:'Knee-to-Wall Rocks',sub:'Ankle bend · heel down',bean:'Knee to the wall, heel glued down. Rock in and out. Bendy ankles incoming!',
+  how:['Face a wall with your toes a few centimetres from it.','Keep the heel down and bend the knee forward to touch the wall.','Rock back and repeat. Slide the foot back a little as it gets easier.'],
+  cues:['Heel stays on the floor','Knee goes over the second toe','Pinch at the front? Shorten the range'],
+  bad:['Heel lifting','Knee falling inward','Forcing through a sharp front-of-ankle pinch']},
+ ja:{n:'ひざタッチ・ロック',sub:'足首を曲げる · かかとは床',bean:'かかとを床につけたまま、ひざを壁にタッチ。足首がやわらかくなるよ！',
+  how:['壁に向かって、つま先を壁から数センチ離して立ちます。','かかとを床につけたまま、ひざを前に曲げて壁にタッチ。','もどって繰り返します。楽になったら足を少し後ろへ。'],
+  cues:['かかとは床から離さない','ひざは第2指の方向へ','前がつまる感じなら範囲を小さく'],
+  bad:['かかとが浮く','ひざが内に入る','足首の前の鋭いつまりをがまんする']}};
+var AREA={shortfoot:'arch',toeyoga:'arch',towel:'arch',twist:'arch',pfstretch:'arch',footroll:'arch',seatrock:'ankle',invhold:'ankle',rockfb:'ankle',everpress:'ankle',
+ heelball:'calf',ecc:'calf',slcalf:'calf',boardraise:'calf',isohold:'calf',stepdrop:'calf',tib:'shin',tibhold:'shin',slbal:'balance',blind:'balance',boardbal:'balance',reach:'balance',hop:'balance',
+ hipabd:'hip',anklepump:'mobility',kwrock:'mobility',calfwall:'release',soleus:'release',nfloss:'release',tfloss:'release'};
+Object.keys(AREA).forEach(function(k){X[k].area=AREA[k]});
+var AREAS={arch:{en:'Arch & sole',ja:'アーチ・足裏'},ankle:{en:'Ankle control',ja:'足首コントロール'},calf:{en:'Calf & Achilles',ja:'ふくらはぎ・アキレス腱'},shin:{en:'Shin',ja:'すね'},
+ balance:{en:'Balance',ja:'バランス'},hip:{en:'Hip',ja:'お尻'},mobility:{en:'Mobility',ja:'可動域'},release:{en:'Calf Release',ja:'カーフ・リリース'}};
+// ---------- 10-day programs (stage 1 = days 1-3, stage 2 = days 4-6, stage 3 = days 7-10) ----------
+var PROGS={
+pf:{st:[['footroll','pfstretch','calfwall','shortfoot','towel'],['pfstretch','soleus','heelball','shortfoot','isohold'],['pfstretch','heelball','slcalf','twist','boardbal','soleus']],
+ en:['Plantar Fasciitis / Heel Pain','Morning heel pain, sore arch.','The thick band under your foot (the plantar fascia) gets irritated, often with tight calves, weak foot muscles or a sudden jump in walking or standing. It usually hurts most on the first steps in the morning. Calm it with gentle stretching and rolling, then build arch and calf strength so it can take load again.'],
+ ja:['足底筋膜炎・かかとの痛み','朝の一歩目のかかとの痛み、土踏まずの痛み','足の裏の厚い膜（足底筋膜）が刺激されて痛む状態。ふくらはぎのかたさ、足の筋力不足、急に歩く・立つ量が増えたことなどがきっかけになりやすく、朝の一歩目がいちばん痛むことが多いです。やさしいストレッチとほぐしで落ち着かせ、アーチとふくらはぎを強くして負荷に耐えられるようにします。']},
+ach:{st:[['anklepump','isohold','soleus','shortfoot'],['isohold','heelball','stepdrop','soleus','boardbal'],['stepdrop','slcalf','boardraise','reach','calfwall']],
+ en:['Achilles Tendinopathy','Stiff, sore Achilles above the heel.','The Achilles tendon gets cranky when load rises faster than it can adapt. It is often stiff in the morning and warms up with movement. Tendons like steady, progressive loading: calm holds first, then slow eccentric heel drops, then full calf strength. Avoid aggressive stretching of a sore tendon.'],
+ ja:['アキレス腱障害','かかとの上のアキレス腱のこわばり・痛み','負荷が増えるスピードに腱の適応が追いつかないと起こりやすい状態。朝にこわばり、動くと楽になることが多いです。腱はゆっくり段階的な負荷が好き：まずは静かなキープ、次にゆっくりかかとを下ろすエキセントリック、最後にしっかりしたふくらはぎの筋力へ。痛い腱を強くストレッチしすぎないようにします。']},
+lat:{st:[['anklepump','seatrock','slbal','everpress','tib'],['boardbal','everpress','heelball','hipabd','slbal'],['reach','blind','slcalf','hop','everpress','boardbal']],
+ en:['Lateral Ankle Sprain','Rolled the ankle outward.','The most common sprain: the foot rolls in and the ligaments on the outside of the ankle stretch. After the first painful days, the key is getting motion back, then retraining balance and the muscles on the outside of the leg so it does not roll again. See a doctor first if you could not walk 4 steps after it happened.'],
+ ja:['足首の外側のねんざ','足首を内側にひねった','いちばん多いねんざで、足が内側に返って外くるぶしの靱帯が伸びた状態。強い痛みの数日が過ぎたら、まず動きを取りもどし、次にバランスとすねの外側の筋肉をきたえて再発を防ぎます。ケガの直後に4歩歩けなかった場合は、先に医師の診察を受けてください。']},
+med:{st:[['anklepump','seatrock','shortfoot','slbal'],['invhold','twist','heelball','boardbal','hipabd'],['invhold','reach','slcalf','hop','twist']],
+ en:['Medial Ankle Sprain','Rolled the ankle inward.','A less common sprain on the inner side of the ankle, where the foot rolls out and the strong inner ligament is strained. It can take longer to settle. Rebuild control of the inner ankle and arch, then balance and calf strength. If the pain is high up between the shin bones, get it checked.'],
+ ja:['足首の内側のねんざ','足首を外側にひねった','足が外側に返り、内くるぶしの強い靱帯が傷む、比較的少ないねんざ。落ち着くまで時間がかかることがあります。内側の足首とアーチのコントロールを取りもどし、バランスとふくらはぎの筋力をつけます。すねの骨の間の高い位置が痛む場合は、診察を受けてください。']},
+per:{st:[['anklepump','everpress','slbal','calfwall'],['everpress','boardbal','heelball','soleus','hipabd'],['everpress','reach','slcalf','blind','boardraise']],
+ en:['Peroneal Tendinopathy','Pain behind the outer ankle bone.','The peroneal tendons run behind the outer ankle bone and keep the ankle from rolling. They get sore with lots of walking on uneven ground, high arches or after sprains. Gentle, controlled loading of the outer-ankle muscles plus balance training helps them toughen up.'],
+ ja:['腓骨筋腱障害','外くるぶしのうしろの痛み','腓骨筋腱は外くるぶしのうしろを通り、足首が内側に返らないよう支えています。でこぼこ道をたくさん歩く、ハイアーチ、ねんざの後などで痛みやすいです。外側の筋肉にやさしくコントロールした負荷をかけ、バランス練習で強くします。']},
+ant:{st:[['anklepump','tibhold','calfwall','toeyoga'],['tibhold','tib','soleus','rockfb','slbal'],['tib','rockfb','slcalf','boardbal','hop']],
+ en:['Anterior Tibialis Tendinopathy','Pain on the front of the ankle or shin.','The muscle on the front of your shin lifts your foot. Its tendon can get sore from downhill walking, tight laces or a big jump in activity. Start with calm holds, loosen tight calves, then build lifting strength and ankle control.'],
+ ja:['前脛骨筋腱障害','足首の前・すねの前の痛み','すねの前の筋肉は足を持ち上げる役目。下り坂、きつい靴ひも、急な運動量の増加などで腱が痛むことがあります。まずは静かなキープ、ふくらはぎをゆるめ、持ち上げる力と足首のコントロールをつけます。']},
+ptt:{st:[['shortfoot','toeyoga','heelball','seatrock'],['shortfoot','invhold','twist','heelball','hipabd'],['twist','invhold','slcalf','ecc','boardbal','reach']],
+ en:['Posterior Tibialis / Flat Foot','Arch drops, heel tilts in, inner ankle aches.','The posterior tibialis holds up your arch from inside the ankle. When it is weak or irritated, the arch drops and the heel tips in (like the photo you took). Strengthen the arch muscles, the inner ankle and the calf with a straight heel. This program fits the heel-in pattern well.'],
+ ja:['後脛骨筋・扁平足','アーチが下がり、かかとが内に傾き、内くるぶしが痛む','後脛骨筋は足首の内側からアーチを支える筋肉。弱ったり痛んだりすると、アーチが下がりかかとが内側に倒れます。アーチの筋肉、足首の内側、かかとをまっすぐ保ったふくらはぎをきたえます。かかとが内に倒れるタイプに合うプログラムです。']},
+df:{st:[['anklepump','kwrock','calfwall','soleus'],['anklepump','kwrock','rockfb','soleus','heelball'],['kwrock','rockfb','soleus','slcalf','reach']],
+ en:['Ankle Dorsiflexion Limit','Knee can’t travel far over the toes.','If your knee can not move far past your toes with the heel down, the ankle is stiff in dorsiflexion. That can make the foot flatten and turn out to compensate. Mobilise the ankle, stretch both calf muscles, then strengthen through the new range.'],
+ ja:['足首の背屈制限','かかとをつけたまま、ひざが前に出ない','かかとを床につけたまま、ひざがつま先より前に出にくい状態は、足首が曲がりにくい（背屈制限）サイン。足がつぶれたり外を向いたりしてかばいやすくなります。足首を動かし、ふくらはぎの2つの筋肉を伸ばし、広がった範囲で筋力をつけます。']},
+gen:{st:[['anklepump','seatrock','toeyoga','rockfb'],['anklepump','seatrock','rockfb','kwrock','boardbal'],['anklepump','rockfb','kwrock','reach','slcalf','footroll']],
+ en:['General Ankle Stiffness','Stiff ankles after sitting or in the morning.','Ankles get stiff from long sitting, old sprains or just not moving them through their full range. Daily pumps, circles and rocks keep them supple, and balance work keeps them confident.'],
+ ja:['足首全体のかたさ','座った後や朝の足首のこわばり','長く座る、昔のねんざ、動かす範囲が小さいことなどで足首はかたくなります。毎日のパンプ、サークル、ロックでやわらかく保ち、バランス練習で自信をつけます。']}
+};
 // phase pools: slots A arch, B board, C balance/hip, D calf, E finisher
 var POOLS={
 1:{A:['shortfoot','toeyoga'],B:['seatrock'],C:['slbal'],D:['heelball','tib'],E:['towel','toeyoga','shortfoot']},
@@ -183,5 +334,5 @@ var PHASES={
 };
 // targets to advance out of a phase (from the latest check-in)
 var TARGETS={1:{k:'balF',v:20},2:{k:'balB',v:15},3:{k:'calf',v:15},4:null};
-window.PB_DATA={X:X,POOLS:POOLS,EASY_SWAP:EASY_SWAP,PHASES:PHASES,TARGETS:TARGETS};
+window.PB_DATA={X:X,POOLS:POOLS,EASY_SWAP:EASY_SWAP,PHASES:PHASES,TARGETS:TARGETS,PROGS:PROGS,AREAS:AREAS};
 })();

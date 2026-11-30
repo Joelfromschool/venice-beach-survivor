@@ -190,3 +190,40 @@ h1,h2,h3,p{margin:0}
 .coach.pc .bubble{margin-bottom:12px;min-height:46px;font-size:15px}
 .plan .tag.tm{background:#e6f2fb;color:#1f5f86}
 @media (max-width:420px){#logo small{display:none}}
+/* ---------- v1.2 ---------- */
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1.5px dashed var(--line);min-width:0}
+.prow:last-child{border:0}.prow .grow{min-width:0}.prow b{display:block;font-size:15px;line-height:1.25}
+.prow .btn.sm{flex:none}
+.pbar{height:7px;border-radius:4px;background:#f0e2d0;margin-top:5px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gr),#9ccc65);border-radius:4px}
+.daygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.daygrid button{height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:15px}
+.daygrid button.done{background:#eef7e2;border-color:#b6d98f;color:#3f6a19}.daygrid button.cur{background:var(--or);border-color:var(--or);color:#fff}.daygrid button.lock{opacity:.4}
+.search input{width:100%;height:46px;border-radius:23px;border:2px solid var(--line);padding:0 16px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips button{flex:none;height:34px;padding:0 12px;border-radius:17px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:13px;white-space:nowrap;color:var(--ink)}
+.chips button.sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.mvr{display:flex;align-items:center;gap:4px;border-bottom:1.5px dashed var(--line)}.mvr:last-child{border:0}.mvr .mv{border:0;flex:1;min-width:0}
+.star{flex:none;width:40px;height:40px;border-radius:20px;font-size:22px;color:#c9b29a;background:none}.star.on{color:#ffb300}
+.card.red{background:#fff1f2;border:2px solid #ffc9d1}
+.card.rel{background:linear-gradient(180deg,#f3fbe9,#fff)}
+.card.asc .th{width:96px;flex:none}.card.asc .th svg{width:96px;height:auto;display:block;border-radius:12px}
+.wob{position:relative;width:120px;height:120px;margin:10px auto;border-radius:60px;background:radial-gradient(circle,#eef7e2 0 30%,#fff 31% 100%);border:3px solid var(--line)}
+.wob i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:11px;background:var(--or);box-shadow:0 2px 6px #0003;transition:transform .08s linear}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.pgrid button{border-radius:16px;border:2px dashed #e0c9ae;background:#fff;padding:8px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;line-height:1.25}
+.pgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}.pgrid .pic{font-size:40px}
+.checks{display:grid;gap:6px;margin:8px 0}
+.checks button{text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;line-height:1.35}
+.checks button.sel{border-color:var(--rd);background:#ffe8ec}
+.steprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1.5px dashed var(--line)}.steprow>b{min-width:80px}
+.steprow .adj{margin:0;flex:1;justify-content:flex-end;align-items:center;gap:6px}.steprow .adj button{width:44px;height:40px;font-size:14px}
+.steprow .sv{min-width:64px;text-align:center;font-weight:900;font-size:20px}.steprow .sv small{font-size:12px;color:var(--mute)}
+.tapzone.sm{min-height:56px;font-size:16px;flex:1;margin:4px 0;border-radius:16px;padding:0 8px}
+.heelpick.four{grid-template-columns:repeat(4,1fr)}
+.ah{font-size:20px;font-weight:900;margin:4px 0 6px}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}.cmp td,.cmp th{padding:5px 4px;border-bottom:1px dashed var(--line);text-align:center}.cmp td:first-child{text-align:left;font-weight:700}
+.cmp th{font-size:11px;color:var(--mute)}
+.tin{height:40px;border-radius:12px;border:2px solid var(--line);padding:0 8px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+@media (max-width:350px){.heelpick.four{grid-template-columns:repeat(2,1fr)}.steprow .adj button{width:38px}.daygrid button{height:38px}}
+.steprow .tapzone.sm{display:flex;align-items:center;justify-content:center;white-space:nowrap}
