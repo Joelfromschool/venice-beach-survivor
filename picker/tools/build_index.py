@@ -19,6 +19,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='powerbean', new=True, cat='puz', pos='50% 50%',
+  en=('Power Bean Fitness','Foot & calf trainer','Coach Mr Bean guides 3-minute daily foot, ankle and calf workouts on a split balance board. Baseline tests, weekly check-ins, charts, left-vs-right analysis and a program that adapts to you. Not medical advice.'),
+  ja=('パワービーン・フィットネス','足とふくらはぎのトレーナー','コーチのミスター・ビーンが、スプリット・バランスボードを使った1日3分の足・足首・ふくらはぎトレーニングをガイド。最初のテスト、毎週のチェック、グラフ、左右の比較分析、あなたに合わせて変わるプログラム。医療アドバイスではありません。')),
  dict(id='driftwood', new=True, cat='adv', pos='50% 50%',
   en=('Driftwood Days','Cozy island life','Start a new life on a tiny island in real time with Mr Bean, Baby Bean, Pinco, Bronny, Mogu Mogu and grumpy Asmon. Shake trees, fish, catch bugs, dig fossils, craft DIY recipes, fill the museum, grow and cross-breed flowers, pay off your tent and decorate your home.'),
   ja=('ドリフトウッド・デイズ','のんびり島ぐらし','ミスター・ビーン、ベビー・ビーン、ピンコ、ブロニー、モグモグ、ちょっと気むずかしいアズモンと、小さな島でリアルタイムの島ぐらし。木をゆすって、魚つり、虫とり、化石ほり、DIYでクラフト、博物館に寄贈、花の交配、テントのローンを返して家をかざろう。')),
@@ -87,11 +90,11 @@ UI = {
  'en': dict(play='Play', open_secret='Unlock', newb='New', jump='Jump back in', last='Last played',
             lang='日本語', lang_label='Switch to Japanese', hint='Swipe the rows · tap a tile twice to play',
             pw_title='Secret Project', pw_sub='Enter the password', pw_wrong='Wrong password', pw_open='Open', pw_cancel='Cancel',
-            skip='Skip to games', count='18 games'),
+            skip='Skip to games', count='20 games'),
  'ja': dict(play='あそぶ', open_secret='ひらく', newb='NEW', jump='つづきから', last='さいごにあそんだ',
             lang='English', lang_label='英語に切り替え', hint='横にスワイプ · タイルを2回タップであそぶ',
             pw_title='シークレット・プロジェクト', pw_sub='パスワードを入力', pw_wrong='パスワードがちがいます', pw_open='ひらく', pw_cancel='キャンセル',
-            skip='ゲーム一覧へ', count='18タイトル'),
+            skip='ゲーム一覧へ', count='20タイトル'),
 }
 E = html.escape
 
