@@ -164,6 +164,7 @@ I.heelcheck=function(k){
 I.boardTop=function(dowel,load){
  var hl=function(on){return on?' stroke="'+AR+'" stroke-width="4"':' stroke="'+BIRD+'" stroke-width="2"'};
  var dw=dowel==='len'?'<rect x="58" y="52" width="74" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="152" y="52" width="40" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/>':
+  dowel==='mix'?'<rect x="58" y="52" width="74" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="168" y="28" width="7" height="56" rx="3.5" fill="'+DOW+'" opacity=".9"/>':
   '<rect x="92" y="22" width="7" height="68" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="168" y="28" width="7" height="56" rx="3.5" fill="'+DOW+'" opacity=".9"/>';
  return '<svg class="ill mini" viewBox="0 0 240 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
   '<rect x="40" y="14" width="104" height="84" rx="22" fill="'+GRIP+'"'+hl(load==='fore'||load==='both')+'/>'+
