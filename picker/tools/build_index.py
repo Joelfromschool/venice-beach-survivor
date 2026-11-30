@@ -6,6 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TZ = ZoneInfo('America/New_York')
+PICKER_VERSION = '20261130b'
 
 def git_meta(game_id):
     """Commit count and last-updated date (America/New_York) for a game folder."""
@@ -90,11 +91,17 @@ UI = {
  'en': dict(play='Play', open_secret='Unlock', newb='New', jump='Jump back in', last='Last played',
             lang='日本語', lang_label='Switch to Japanese', hint='Swipe the rows · tap a tile twice to play',
             pw_title='Secret Project', pw_sub='Enter the password', pw_wrong='Wrong password', pw_open='Open', pw_cancel='Cancel',
-            skip='Skip to games', count='20 games'),
+            skip='Skip to games', count='20 games',
+            tab_home='Home', tab_all='All Games', tabs_label='Pages',
+            sort_featured='Featured', sort_az='A–Z', sort_recent='Recent', sort_label='Sort games',
+            search='Search games', search_ph='Search games', no_match='No games match that search'),
  'ja': dict(play='あそぶ', open_secret='ひらく', newb='NEW', jump='つづきから', last='さいごにあそんだ',
             lang='English', lang_label='英語に切り替え', hint='横にスワイプ · タイルを2回タップであそぶ',
             pw_title='シークレット・プロジェクト', pw_sub='パスワードを入力', pw_wrong='パスワードがちがいます', pw_open='ひらく', pw_cancel='キャンセル',
-            skip='ゲーム一覧へ', count='20タイトル'),
+            skip='ゲーム一覧へ', count='20タイトル',
+            tab_home='ホーム', tab_all='すべてのゲーム', tabs_label='ページ',
+            sort_featured='おすすめ', sort_az='名前順', sort_recent='更新順', sort_label='並び替え',
+            search='ゲームをさがす', search_ph='ゲームをさがす', no_match='一致するゲームがありません'),
 }
 E = html.escape
 
@@ -146,6 +153,7 @@ def build():
       '%%T%%': E(first['en'][0]), '%%G%%': E(first['en'][1]), '%%D%%': E(first['en'][2]),
       '%%ID%%': first['id'],
       '%%META%%': E(fmt_en(r0, u0)),
+      '%%VER%%': PICKER_VERSION,
     }
     for k, v in rep.items(): page = page.replace(k, v)
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(page)
@@ -162,19 +170,27 @@ TEMPLATE = r'''<!doctype html>
 <link rel="icon" href="picker/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="picker/fonts/sora-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="picker/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="picker/picker.css">
+<link rel="stylesheet" href="picker/picker.css?v=%%VER%%">
 <script id="pickerData" type="application/json">%%DATA%%</script>
+<script>(function(){try{if(localStorage.getItem('picker_page')==='all')document.documentElement.classList.add('start-all')}catch(e){}})();</script>
 </head>
 <body>
 <a class="skip" href="#rows" data-i18n="skip">Skip to games</a>
-<header class="top">
+<header class="top" id="topBar">
   <a class="brand" href="./" aria-label="LANZAGAMES">
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 10.2 21 13.1v5.8L16 21.8l-5-2.9v-5.8Z" fill="currentColor"/></svg>
     <span class="brand-word"><span class="brand-name">LANZAGA</span><span class="brand-sub">MES</span></span>
   </a>
+  <nav class="tabs" id="tabs" role="tablist" data-i18n-aria="tabs_label" aria-label="Pages">
+    <button class="tab" id="tabHome" type="button" role="tab" aria-selected="true" aria-controls="pageHome" data-page="home" data-i18n="tab_home">Home</button>
+    <button class="tab" id="tabAll" type="button" role="tab" aria-selected="false" aria-controls="pageAll" data-page="all" data-i18n="tab_all">All Games</button>
+  </nav>
   <button class="lang" id="langBtn" type="button" lang="ja" aria-label="Switch to Japanese">日本語</button>
 </header>
 
+<div class="pager-view" id="pagerView">
+<div class="pager" id="pager">
+<div class="page page-home" id="pageHome" role="tabpanel" aria-labelledby="tabHome">
 <main>
 <section class="hero" id="hero" aria-live="polite">
   <div class="hero-media" aria-hidden="true">
@@ -255,6 +271,26 @@ TEMPLATE = r'''<!doctype html>
 </div>
 <footer class="foot"><span data-i18n="count">17 games</span> · LANZAGAMES</footer>
 </main>
+</div>
+
+<div class="page page-all" id="pageAll" role="tabpanel" aria-labelledby="tabAll">
+  <div class="all-tools">
+    <div class="all-chips" id="allChips" role="group" data-i18n-aria="sort_label" aria-label="Sort games">
+      <button class="chip on" type="button" data-sort="featured" data-i18n="sort_featured">Featured</button>
+      <button class="chip" type="button" data-sort="az" data-i18n="sort_az">A–Z</button>
+      <button class="chip" type="button" data-sort="recent" data-i18n="sort_recent">Recent</button>
+    </div>
+    <label class="all-search">
+      <span class="vh" data-i18n="search">Search games</span>
+      <input id="allSearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-i18n-ph="search_ph" placeholder="Search games">
+    </label>
+  </div>
+  <div class="all-grid" id="allGrid"></div>
+  <p class="all-empty" id="allEmpty" hidden data-i18n="no_match">No games match that search</p>
+  <footer class="foot"><span data-i18n="count">17 games</span> · LANZAGAMES</footer>
+</div>
+</div>
+</div>
 
 <div id="spGate" class="gate" role="dialog" aria-modal="true" aria-labelledby="spTitle" style="display:none">
   <div class="gate-card">
@@ -270,7 +306,7 @@ TEMPLATE = r'''<!doctype html>
   </div>
 </div>
 
-<script src="picker/picker.js" defer></script>
+<script src="picker/picker.js?v=%%VER%%" defer></script>
 </body>
 </html>
 '''
