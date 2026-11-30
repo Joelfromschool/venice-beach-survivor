@@ -1,6 +1,6 @@
 // Original procedural 16x16 pixel textures for every block, painted at startup.
 // Nothing here is copied from any existing game; palettes and patterns are hand-tuned for Blockhaven.
-import {mulberry} from './util.js?v=1.1.5';
+import {mulberry} from './util.js?v=1.2.0';
 export const TS=16, AT=256, PER=AT/TS;
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 const vary=(c,a)=>c.map(v=>Math.max(0,Math.min(255,Math.round(v+a))));
@@ -123,6 +123,14 @@ T('waystone',p=>{const sl=['#3b3f58','#454a66','#343850','#4d5272'].map(hex);p.c
 T('waystone_top',p=>{const sl=['#3b3f58','#454a66','#343850'].map(hex);p.clump(sl,.5);for(let a=0;a<40;a++){const t=a/40*6.283;p.px(Math.round(7.5+Math.cos(t)*5),Math.round(7.5+Math.sin(t)*5),hex('#6af0ff'))}for(const[x,y]of[[7,7],[8,7],[7,8],[8,8]])p.px(x,y,hex('#e8fdff'))});
 T('door_lo',p=>{doorBase(p);const dk=hex('#5e3d1e');for(let x=0;x<16;x++)p.px(x,15,dk);for(const[y0,y1]of[[3,7],[9,13]])for(let y=y0;y<=y1;y++)for(let x=4;x<=11;x++)if(y===y0||y===y1||x===4||x===11)p.px(x,y,hex('#7a5230'));p.px(12,1,hex('#f2c447'));p.px(12,2,hex('#c98f1e'));p.px(11,1,hex('#c98f1e'))});
 T('door_hi',p=>{doorBase(p);const dk=hex('#5e3d1e');for(let x=0;x<16;x++)p.px(x,0,dk);for(let y=3;y<=10;y++)for(let x=4;x<=11;x++){const bar=(x===7||x===8||y===6||y===7);p.px(x,y,bar?dk:(x+y)%5===0?hex('#e8f6ff'):hex('#8fc4e6'))}for(let x=4;x<=11;x++){p.px(x,2,dk);p.px(x,11,dk)}for(let y=2;y<=11;y++){p.px(3,y,dk);p.px(12,y,dk)}for(let y=13;y<=15;y++)for(let x=4;x<=11;x++)if(y===13||x===4||x===11)p.px(x,y,hex('#7a5230'))});
+// v1.2 building set: window, fence, lantern, stucco, roof tiles, glow lichen
+T('window',p=>{p.clear();const fr=hex('#8a5a2e'),dk=hex('#5e3d1e'),gl=hex('#a9d8f2'),hi=hex('#eefaff');for(let y=0;y<16;y++)for(let x=0;x<16;x++){const edge=x<2||x>13||y<2||y>13,bar=x===7||x===8||y===7||y===8;if(edge||bar)p.px(x,y,vary((x===0||y===0||x===15||y===15)?dk:fr,(p.r()-.5)*10));else p.px(x,y,(x+y)%7===0?hi:gl,120)}for(const[x,y]of[[3,4],[4,3],[10,4],[11,3],[3,11],[10,11]])p.px(x,y,hi,200)});
+T('fence',p=>{p.clear();const w=hex('#b8874a'),dk=hex('#6e4a26');for(const x0 of[1,12])for(let y=0;y<16;y++)for(let x=x0;x<x0+3;x++)p.px(x,y,vary(x===x0?dk:w,(p.r()-.5)*12));for(const y0 of[3,10])for(let y=y0;y<y0+3;y++)for(let x=0;x<16;x++)if(x<1||x>2&&x<12||x>14)p.px(x,y,vary(y===y0+2?dk:w,(p.r()-.5)*12))});
+T('lantern',p=>{p.clear();const ir=hex('#3a3a44'),gl=hex('#ffd25a'),hi=hex('#fff6c8');for(let y=1;y<4;y++)p.px(7,y,ir),p.px(8,y,ir);for(let x=4;x<12;x++){p.px(x,4,ir);p.px(x,14,ir)}for(let y=5;y<14;y++){p.px(4,y,ir);p.px(11,y,ir);for(let x=5;x<11;x++)p.px(x,y,(x===7||x===8)&&y>7&&y<12?hi:vary(gl,(p.r()-.5)*20))}for(let x=5;x<11;x++)p.px(x,15,ir)});
+function stucco(p,base){for(let y=0;y<16;y++)for(let x=0;x<16;x++)p.px(x,y,vary(base,(p.r()-.5)*14+(p.r()<.06?-16:0)))}
+T('stucco_white',p=>stucco(p,hex('#efe8da')));T('stucco_coral',p=>stucco(p,hex('#f08a6e')));T('stucco_teal',p=>stucco(p,hex('#4fb8b0')));
+T('roof_tile',p=>{const a=hex('#c4572e'),b=hex('#a84422'),d=hex('#7a2e16');for(let y=0;y<16;y++){const row=Math.floor(y/4),off=row%2?2:0;for(let x=0;x<16;x++){const k=(x+off)%4;let c=k===0?d:k===1?b:a;if(y%4===3)c=d;if(y%4===0&&k===2)c=vary(a,24);p.px(x,y,vary(c,(p.r()-.5)*10))}}});
+T('glow_lichen',p=>{p.clear();const c=[hex('#9ffff0'),hex('#5ef2d2'),hex('#ffffff'),hex('#3cc8a8')];for(let i=0;i<7;i++){const cx=2+Math.floor(p.r()*12),cy=7+Math.floor(p.r()*8);for(const[dx,dy]of[[0,0],[1,0],[0,1],[-1,0],[0,-1]])p.px(cx+dx,cy+dy,dx||dy?c[1]:c[0]);p.px(cx,cy,c[2])}for(let i=0;i<10;i++)p.px(Math.floor(p.r()*16),9+Math.floor(p.r()*7),c[3])});
 export function buildAtlas(){const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');const img=g.createImageData(AT,AT);painters.forEach((fn,i)=>fn(P(img.data,(i%PER)*TS,Math.floor(i/PER)*TS,i+1)));g.putImageData(img,0,0);return c}
 // Break-progress cracks (10 stages), drawn as their own little atlas.
 export function buildCracks(){const c=document.createElement('canvas');c.width=160;c.height=16;const g=c.getContext('2d');const r=mulberry(99);const lines=[];for(let i=0;i<26;i++){let x=8,y=8,pts=[[x,y]];let a=r()*6.28;for(let k=0;k<6;k++){a+=(r()-.5)*1.6;x+=Math.cos(a)*1.6;y+=Math.sin(a)*1.6;pts.push([x,y])}lines.push(pts)}for(let s=0;s<10;s++){g.fillStyle='rgba(20,14,10,.75)';const n=Math.round((s+1)*2.6);for(let i=0;i<n;i++)for(const[x,y]of lines[i].slice(0,2+Math.min(5,s)))g.fillRect(s*16+Math.floor(x),Math.floor(y),1,1)}return c}

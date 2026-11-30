@@ -1,6 +1,6 @@
 // Voxel world: storage, authored-procedural generation, light propagation and edits.
-import {BLOCKS,B} from './blocks.js?v=1.1.5';
-import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.1.5';
+import {BLOCKS,B} from './blocks.js?v=1.2.0';
+import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.2.0';
 export const SEA=20;
 export class World{
  constructor(kind='over',W=256,D=256,H=64){this.kind=kind;this.W=W;this.D=D;this.H=H;const n=W*D*H;this.data=new Uint8Array(n);this.sky=new Uint8Array(n);this.blk=new Uint8Array(n);this.hm=new Uint8Array(W*D);this.edits=new Map();this.meta=new Map();this.pois={};this.dirty=new Set();this.urgent=new Set();this.biome=new Uint8Array(W*D);this.protect=[]}
@@ -90,6 +90,8 @@ export function generateOverworld(seed=7331){const w=new World('over');const N=m
  // cave mushrooms
  for(let n=0;n<2600;n++){const x=Math.floor(R()*W),z=Math.floor(R()*D),y=4+Math.floor(R()*30);if(w.get(x,y,z)===0&&w.get(x,y-1,z)===B.stone)w.raw(x,y,z,B.mushroom)}
  buildStructures(w,heights,R);
+ // v1.2: glow lichen on cave floors (own RNG so older saves keep the same terrain)
+ {const r2=mulberry(seed^0x5eed);for(let n=0;n<14000;n++){const x=Math.floor(r2()*W),z=Math.floor(r2()*D),top=heights[z*W+x]-5,pick=r2();const fl=[];for(let y=4;y<top;y++)if(w.get(x,y,z)===0&&BLOCKS[w.get(x,y-1,z)].solid&&BLOCKS[w.get(x,y-1,z)].opaque)fl.push(y);if(fl.length&&pick<.6)w.raw(x,fl[Math.floor(pick/.6*fl.length)],z,B.glow_lichen)}}
  buildFerryDock(w);
  return w}
 // Ferry dock on Honeyvale's west shore: the bell sails you to the Coast (Venice Beach / Santa Monica).
@@ -291,6 +293,24 @@ export function generateCoast(seed=310){const W=128,D=256,H=64;const w=new World
  for(let n=0;n<70;n++){const x=46+Math.floor(R()*38),z=2+Math.floor(R()*250);if(z>=Z0-1&&z<=Z1+1)continue;const y=w.surface(x,z)-1;if(w.get(x,y,z)===B.sand)w.raw(x,y,z,B.seaglass_sand)}
  // towels & umbrellas
  for(let n=0;n<14;n++){const x=58+Math.floor(R()*20),z=8+Math.floor(R()*240);if(z>Z0-3&&z<Z1+3)continue;const y=w.surface(x,z);if(w.get(x,y-1,z)!==B.sand&&w.get(x,y-1,z)!==B.seaglass_sand)continue;const c=COLS[n%4];w.raw(x,y,z,c);w.raw(x+1,y,z,c);for(let k=1;k<4;k++)w.raw(x+2,y-1+k,z,B.planks);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)w.raw(x+2+dx,y+3,z+dz,n%2?B.awning:B.felt_white)}
+ // ---- v1.2: lifeguard towers along the sand (windows face the sea) ----
+ const tower=(x,z,loot)=>{const y0=w.surface(x,z);for(let dx=0;dx<4;dx++)for(let dz=0;dz<4;dz++)for(let y=y0;y<y0+8;y++)w.raw(x+dx,y,z+dz,0);
+  for(const[dx,dz]of[[0,0],[3,0],[0,3],[3,3]])for(let y=y0;y<y0+3;y++)w.raw(x+dx,y,z+dz,B.palm_log);
+  for(let dx=0;dx<4;dx++)for(let dz=0;dz<4;dz++){w.raw(x+dx,y0+3,z+dz,B.planks);w.raw(x+dx,y0+6,z+dz,(dx+dz)%2?B.felt_red:B.felt_white)}
+  for(let y=y0+4;y<=y0+5;y++)for(let dx=0;dx<4;dx++)for(let dz=0;dz<4;dz++){if(dx>0&&dx<3&&dz>0&&dz<3)continue;let id=B.stucco_teal;if(dx===0&&(dz===1||dz===2)&&y===y0+5)id=B.window;if((dz===0||dz===3)&&(dx===1||dx===2)&&y===y0+5)id=B.window;if(dx===3&&dz===1)id=0;w.raw(x+dx,y,z+dz,id)}
+  for(let k=0;k<3;k++){w.raw(x+6-k,y0+k,z+1,B.planks);for(let y=y0+k+1;y<y0+k+4;y++)w.raw(x+6-k,y,z+1,0)}w.raw(x+3,y0+3,z+1,B.planks);
+  w.raw(x+2,y0+4,z+2,B.lantern);
+  if(loot){w.raw(x+1,y0+4,z+2,B.chest);w.meta.set('chest:'+w.idx(x+1,y0+4,z+2),{items:loot})}
+  return{x:x+2,y:y0+4,z:z+1}};
+ P.towers=[tower(50,124,[[170,1],[112,2],[106,2]]),tower(50,168,[[165,3],[85,8]]),tower(50,218,[[169,1],[105,4]]),tower(50,20,[[84,2],[82,4]])];
+ // ---- v1.2: sunken shipwreck off Venice (mast pokes out of the water) ----
+ {const kz=172,X0=13,X1=31,fy=13;for(let x=X0;x<=X1;x++){const hw=x>=X1-3?X1-x:x<=X0+1?2:3;for(let z=kz-hw-1;z<=kz+hw+1;z++)for(let y=fy-2;y<fy;y++)if(!BLOCKS[w.get(x,y,z)].solid||w.get(x,y,z)===B.water)w.raw(x,y,z,B.sand);
+   for(let z=kz-hw;z<=kz+hw;z++){w.raw(x,fy,z,B.planks);for(let y=fy+1;y<=fy+4;y++){const wall=Math.abs(z-kz)===hw||x===X0;const broken=hash3(x,y,z)<.22||(x>21&&x<25&&y>fy+2);w.raw(x,y,z,wall&&!broken?(y===fy+4?B.log:B.planks):B.water)}}}
+  for(let y=fy+1;y<=SEA+5;y++)w.raw(20,y,kz,B.log);for(let y=SEA+1;y<=SEA+4;y++)for(let z=kz-2;z<=kz+2;z++)if(hash3(20,y,z)>.25&&!(z===kz))w.raw(20,y,z,B.felt_white);w.raw(20,SEA+6,kz,B.lantern);
+  w.raw(16,fy+1,kz,B.chest);w.meta.set('chest:'+w.idx(16,fy+1,kz),{items:[[102,6],[103,3],[166,4],[105,12],[167,1],[84,2]]});w.raw(17,fy+1,kz-1,B.glow_lichen);w.raw(27,fy+1,kz+1,B.glow_lichen);
+  P.wreck={x:16.5,y:fy+1,z:kz+.5,chest:w.idx(16,fy+1,kz)}}
+ // lanterns on the boardwalk edge every few steps
+ for(let z=120;z<D-4;z+=12){if(z>=154&&z<=166)continue;if(w.get(91,24,z)===0&&w.get(91,23,z)===B.concrete)w.raw(91,24,z,B.lantern)}
  // cast hanging out on the coast
  const at=(id,x,z)=>({id,x:x+.5,y:w.surface(x,z),z:z+.5});
  P.npcs=[at('bronny',74,142),at('bean',109,238),at('pooping',72,196),at('pooh',62,52),at('kermit',112,70)];

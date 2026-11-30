@@ -1,12 +1,12 @@
 // Chunky pixel-style DOM UI for Blockhaven: HUD, hotbar, bag, crafting, kiln, chest, shop, dialog, menus.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.1.5';
-import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.1.5';
-import {T,tx,itemName} from './i18n.js?v=1.1.5';
-import * as Tut from './tutorial.js?v=1.1.5';
-import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.1.5';
-import {makeModel,animate} from './models.js?v=1.1.5';
-import {sfx,audioWake} from './audio.js?v=1.1.5';
+import {G,VERSION} from './state.js?v=1.2.0';
+import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.2.0';
+import {T,tx,itemName} from './i18n.js?v=1.2.0';
+import * as Tut from './tutorial.js?v=1.2.0';
+import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.2.0';
+import {makeModel,animate} from './models.js?v=1.2.0';
+import {sfx,audioWake} from './audio.js?v=1.2.0';
 const $=s=>document.querySelector(s);
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -93,7 +93,7 @@ let tickT=0,heldKey=null;export function tick(dt){tickT-=dt;tickToasts(dt);if(!i
 export function action(t){const a=$('#action');if(a._t!==t){a._t=t;a.textContent=t;a.classList.toggle('show',!!t)}}
 const toastQ=[];export function toast(t){const el=h('div','toast',esc(t));$('#toasts').appendChild(el);toastQ.push({el,t:2.8});while(toastQ.length>3){toastQ.shift().el.remove()}}
 function tickToasts(dt){for(let i=toastQ.length-1;i>=0;i--){const q=toastQ[i];q.t-=dt;if(q.t<.4)q.el.style.opacity=Math.max(0,q.t/.4);if(q.t<=0){q.el.remove();toastQ.splice(i,1)}}}
-let banT=null;export function banner(a,b){const el=$('#banner');el.querySelector('.b1').textContent=a;el.querySelector('.b2').textContent=b||'';el.classList.remove('hidden');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>el.classList.add('hidden'),3200)}
+let banT=null;export function banner(a,b){const el=$('#banner');el.querySelector('.b1').textContent=a;el.querySelector('.b2').textContent=b||'';el.classList.remove('hidden');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');document.body.classList.add('bannering');clearTimeout(banT);banT=setTimeout(()=>{el.classList.add('hidden');document.body.classList.remove('bannering')},3200)}
 export function flash(){const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 export function fadeFlash(){const f=$('#fade');f.style.transition='none';f.style.opacity=1;f.style.background='#fff';requestAnimationFrame(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0})}
 export function sleepFade(done){const f=$('#fade');f.style.background='#000';f.style.transition='opacity 1.2s';f.style.opacity=1;setTimeout(()=>{done&&done();f.style.opacity=0},1600)}
@@ -110,8 +110,15 @@ export function isOpen(){return!!panelKind}
 function openPanel(kind,build,refresh){audioWake();if(G.inGame&&G.mode==='play'){G.mode='menu';document.exitPointerLock?.()}panelKind=kind;wrap.classList.remove('hidden');P_.className='panel p-'+kind;panelRefresh=null;build(P_);panelRefresh=refresh||null;if(refresh)refresh();Tut.onPanel(kind,true)}
 export function warpList(here){sfx('pop');openPanel('warp',p=>{p.innerHTML='';p.appendChild(head(T('warpTitle')));p.appendChild(h('div','whelp',esc(T('warpHelp'))));const l=h('div','wlist');
   for(const e of A().waystoneList()){const isHere=!!here&&!e.bed&&e.dim===here.dim&&e.x===here.x&&e.y===here.y&&e.z===here.z;const b=btn('',()=>{if(isHere)return;closePanel(true);A().warpTo(e)},'wbtn'+(isHere?' here':' go'));
-   b.innerHTML=`<span class="wic">${e.bed?'🛏':'✦'}</span><span class="wtx"><b>${esc(e.name)}</b><i>${esc(tx(PLACE[e.dim]))}${isHere?' · '+esc(T('warpHere')):''}</i></span>`;l.appendChild(b)}
+   b.innerHTML=`<span class="wic">${e.bed?'🛏':'✦'}</span><span class="wtx"><b>${esc(e.name)}</b><i>${esc(tx(PLACE[e.dim]))}${isHere?' · '+esc(T('warpHere')):''}</i></span>`;
+   if(e.own!==undefined){const row=h('div','wrow');row.appendChild(b);const ed=btn('✎',()=>renameWarp(e,here),'wren');ed.setAttribute('aria-label',T('wsRename'));ed.title=T('wsRename');row.appendChild(ed);l.appendChild(row)}else l.appendChild(b)}
   p.appendChild(l)})}
+function renameWarp(e,here){sfx('ui');openPanel('wrename',p=>{p.innerHTML='';p.appendChild(head(T('wsRenameTitle')));p.appendChild(h('div','whelp',esc(T('wsRenameHelp'))));
+  const inp=document.createElement('input');inp.type='text';inp.maxLength=20;inp.className='wsname';inp.value=e.name;inp.setAttribute('autocomplete','off');inp.setAttribute('enterkeyhint','done');inp.spellcheck=false;p.appendChild(inp);
+  const done=()=>{const v=inp.value.trim();A().renameWaystone(e.own,v);inp.blur();if(v)toast(T('wsRenamed',{n:v.slice(0,20)}));warpList(here)};
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();done()}});
+  const row=h('div','wrbtns');row.appendChild(btn(T('wsCancel'),()=>{inp.blur();warpList(here)},''));row.appendChild(btn(T('wsSave'),done,'primary'));p.appendChild(row);
+  setTimeout(()=>{try{inp.focus();inp.select()}catch(err){}},60)})}
 export function flashWarp(){const f=$('#fade');if(!f)return;f.style.transition='opacity .22s';f.style.background='radial-gradient(circle,#e8fdff 0%,#6af0ff 45%,#3a2a6a 100%)';f.style.opacity='.85';setTimeout(()=>{f.style.opacity='0';setTimeout(()=>{f.style.background='';f.style.transition=''},400)},380)}
 export function closePanel(silent){if(!panelKind)return;const was=panelKind;panelKind=null;panelRefresh=null;wrap.classList.add('hidden');P_.innerHTML='';selSlot=null;if(!silent)sfx('ui');if(G.inGame&&(G.mode==='menu'||G.mode==='dead'&&false)){G.mode='play'}Tut.onPanel(was,false);const f=afterClose;afterClose=null;f&&f();isDirty=true}
 wrap.addEventListener('click',e=>{if(e.target===wrap&&G.inGame&&panelKind&&panelKind!=='pause')closePanel()});
@@ -134,7 +141,7 @@ export function inventory(tab='inv'){const P=A().P;if(!G.inGame)return;
   const right=h('div','invright');const grid=h('div','grid main');for(let i=9;i<36;i++)grid.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{onDouble:()=>A().equipFromSlot(i)}));right.appendChild(grid);
   const hb=h('div','grid hot');for(let i=0;i<9;i++)hb.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{cls:'hb',onDouble:()=>{if(def(P.inv[i].id).armor!==undefined)A().equipFromSlot(i);else{P.sel=i;closePanel()}}}));right.appendChild(hb);
   const info=h('div','iteminfo');right.appendChild(info);right.appendChild(h('div','help',T('tapmove')));
-  const row=h('div','row');row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.1.5').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
+  const row=h('div','row');row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.2.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
   body.appendChild(right);p.appendChild(body);p._info=info},
  ()=>{P_.querySelectorAll('.slot').forEach(e=>e._draw&&e._draw());const info=P_._info;if(info){const s=selSlot&&selSlot.get();info.innerHTML=s?itemInfo(s):''}})}
 function itemInfo(s){const d=def(s.id);let t=`<b>${esc(itemName(s.id))}</b>`;if(d.dmg&&d.tool==='sword')t+=` · ⚔${d.dmg}`;if(d.def)t+=` · 🛡${d.def}`;if(d.food)t+=` · 🍎+${d.food[0]}`;if(d.dur&&s.dur!==undefined)t+=` · ${s.dur}/${d.dur}`;return t}
@@ -232,6 +239,8 @@ export function howToPlay(){
   bag:`<div class="htp-ill"><div class="htp-grid">${'<i></i>'.repeat(6)}<i class="on"></i>${'<i></i>'.repeat(2)}</div><b>▦</b></div>`,
   craft:`<div class="htp-ill"><div class="htp-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i></div><span class="carrow">➜</span><b style="font-size:28px">⛏</b></div>`,
   house:`<div class="htp-ill"><img src="${iconURL(B.door)}" style="width:56px;height:56px;image-rendering:pixelated"><b style="font-size:28px">✋</b></div>`,
+  build:`<div class="htp-ill">${[B.window,B.stucco_coral,B.roof_tile,B.lantern].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
+  fish:`<div class="htp-ill">${[170,168,169].map(id=>`<img src="${iconURL(id)}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}</div>`,
   warp:`<div class="htp-ill"><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"><span class="carrow">✦➜✦</span><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"></div>`,
   vitals:`<div class="htp-ill"><span class="htp-hearts"><i></i><i></i><i></i><i></i></span><span class="htp-food"><i></i><i></i><i></i></span></div>`,
   night:`<div class="htp-ill"><div class="htp-sky"><span class="sun"></span><span class="lamp"></span><span class="moon"></span></div></div>`,
@@ -239,9 +248,9 @@ export function howToPlay(){
   quests:`<div class="htp-ill"><span class="qarrow">▲</span><b>💬</b><b class="btn sq">🗺</b></div>`,
   coast:`<div class="htp-ill"><b style="font-size:36px">🔔</b></div>`
  };
- const keys=['look','buttons','mine','place','bag','craft','house','warp','vitals','night','save','quests','coast'];
- const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT'};
- const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB'};
+ const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish'];
+ const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT'};
+ const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB'};
  const goBack=()=>{if(from==='pause')pause();else if(from==='options')options();else{closePanel();title()}};
  document.querySelector('#title')?.classList.add('hidden');
  openPanel('howto',p=>{

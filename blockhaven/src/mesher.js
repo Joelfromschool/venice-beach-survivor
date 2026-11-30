@@ -1,7 +1,7 @@
 // Chunk mesher: face culling, per-vertex ambient occlusion and smooth sky/block light.
 import * as THREE from '../vendor/three.module.min.js';
-import {BLOCKS} from './blocks.js?v=1.1.5';
-import {TS,AT,PER} from './textures.js?v=1.1.5';
+import {BLOCKS} from './blocks.js?v=1.2.0';
+import {TS,AT,PER} from './textures.js?v=1.2.0';
 const FACES=[
  {n:[1,0,0],c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],shade:.8,k:'side'},
  {n:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],shade:.8,k:'side'},
@@ -18,7 +18,7 @@ class Buf{constructor(){this.p=[];this.u=[];this.l=[];this.i=[];this.n=0}
 export function meshChunk(w,cx,cz){const solid=new Buf(),water=new Buf();const x0=cx*16,z0=cz*16;const H=w.H;
  const op=(x,y,z)=>{const b=BLOCKS[w.get(x,y,z)];return b.opaque?1:0};
  for(let y=0;y<H;y++)for(let z=z0;z<z0+16;z++)for(let x=x0;x<x0+16;x++){const id=w.get(x,y,z);if(!id)continue;const b=BLOCKS[id];
-  if(b.cross){const sl=w.skyAt(x,y,z)/15,bl=w.blkAt(x,y,z)/15;const[u0,v0,u1,v1]=tileUV(b.tex.side);const L=[[sl,bl,1],[sl,bl,1],[sl,bl,1],[sl,bl,1]];const uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const o=.15,e=.85;
+  if(b.cross){const sl=w.skyAt(x,y,z)/15,bl=b.light?1:w.blkAt(x,y,z)/15;const[u0,v0,u1,v1]=tileUV(b.tex.side);const L=[[sl,bl,1],[sl,bl,1],[sl,bl,1],[sl,bl,1]];const uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const o=.15,e=.85;
    for(const[a,c]of[[[x+o,z+o],[x+e,z+e]],[[x+e,z+o],[x+o,z+e]]]){solid.quad([[a[0],y,a[1]],[c[0],y,c[1]],[c[0],y+1,c[1]],[a[0],y+1,a[1]]],uv,L);solid.quad([[c[0],y,c[1]],[a[0],y,a[1]],[a[0],y+1,a[1]],[c[0],y+1,c[1]]],uv,L)}continue}
   if(b.torch){const sl=w.skyAt(x,y,z)/15,bl=1;const L=[[sl,bl,1],[sl,bl,1],[sl,bl,1],[sl,bl,1]];const[u0,v0,u1,v1]=tileUV(b.tex.side);const du=(u1-u0)/16,dv=(v1-v0)/16;const a=x+7/16,c=x+9/16,za=z+7/16,zc=z+9/16,top=y+10/16;
    const su=[[u0+7*du,v0],[u0+9*du,v0],[u0+9*du,v0+10*dv],[u0+7*du,v0+10*dv]];
@@ -52,10 +52,11 @@ export function meshChunk(w,cx,cz){const solid=new Buf(),water=new Buf();const x
  return{solid:solid.geo(),water:water.geo()}}
 // Shared shader: daylight-scaled sky light, warm block light, fog.
 export function makeMaterials(atlasTex){
- const uniforms={map:{value:atlasTex},uDay:{value:1},uFogColor:{value:new THREE.Color(0x9fd0ff)},uFogNear:{value:30},uFogFar:{value:70},uMinLight:{value:.1},uTime:{value:0},uBright:{value:0}};
+ const uniforms={map:{value:atlasTex},uDay:{value:1},uFogColor:{value:new THREE.Color(0x9fd0ff)},uFogNear:{value:30},uFogFar:{value:70},uMinLight:{value:.14},uTime:{value:0},uBright:{value:0}};
  const vs=`attribute vec3 lt;varying vec3 vL;varying vec2 vUv;varying float vDepth;void main(){vL=lt;vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`;
  const fs=(alpha)=>`uniform sampler2D map;uniform float uDay,uFogNear,uFogFar,uMinLight,uBright;uniform vec3 uFogColor;varying vec3 vL;varying vec2 vUv;varying float vDepth;
  void main(){vec4 t=texture2D(map,vUv);${alpha?'':'if(t.a<.5)discard;'}float sk=pow(.82,(1.-vL.x)*15.)*uDay;float bl=pow(.85,(1.-vL.y)*15.);vec3 lc=max(vec3(sk)*mix(vec3(.55,.6,.85),vec3(1.),uDay),vec3(bl)*vec3(1.,.86,.62));lc=max(lc,vec3(uMinLight+uBright));vec3 c=t.rgb*lc*vL.z;float f=smoothstep(uFogNear,uFogFar,vDepth);gl_FragColor=vec4(mix(c,uFogColor,f),${alpha?'t.a*.78':'1.'});}`;
+ const vsW=`uniform float uTime;attribute vec3 lt;varying vec3 vL;varying vec2 vUv;varying float vDepth;void main(){vL=lt;vUv=uv;vec3 p=position;vec4 wp=modelMatrix*vec4(p,1.);float fy=fract(wp.y+.001);if(fy>.8&&fy<.95){p.y+=(sin(wp.x*1.1+uTime*1.5)+cos(wp.z*.9+uTime*1.2))*.035-.07;vL.z*=.96+.05*sin(wp.x*.7+wp.z*.5+uTime*2.);}vec4 mv=modelViewMatrix*vec4(p,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`;
  const solid=new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:fs(false)});
- const water=new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:fs(true),transparent:true,depthWrite:false,side:THREE.DoubleSide});
+ const water=new THREE.ShaderMaterial({uniforms,vertexShader:vsW,fragmentShader:fs(true),transparent:true,depthWrite:false,side:THREE.DoubleSide});
  return{solid,water,uniforms}}

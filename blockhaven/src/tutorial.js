@@ -1,7 +1,7 @@
 // First-play guided lesson and contextual tips for Blockhaven. Touch-only wording.
-import {G} from './state.js?v=1.1.5';
-import {T,itemName} from './i18n.js?v=1.1.5';
-import {B,def,isBlock} from './blocks.js?v=1.1.5';
+import {G} from './state.js?v=1.2.0';
+import {T,itemName} from './i18n.js?v=1.2.0';
+import {B,def,isBlock} from './blocks.js?v=1.2.0';
 
 const LOGS=[7,35,49,62];
 const TOOLS=[120,121,122,123,124,125,126,127,128,129,130,131]; // wood/stone/iron tools
@@ -397,6 +397,8 @@ function tickTips(dt){
  if(a.nearBlock&&a.nearBlock([B.bed],3))firstTip('nearbed',T('tipNearBed'));
  if(a.nearBlock&&a.nearBlock([B.waystone,B.waystone_fixed],4))firstTip('waystone',T('tipWaystone'));
  if(a.nearBlock&&a.nearBlock([B.chest],3))firstTip('nearchest',T('tipNearChest'));
+ if(a.nearBlock&&a.nearBlock([B.glow_lichen],3))firstTip('lichen',T('tipLichen'));
+ {const hs=p.inv&&p.inv[p.sel];if(hs&&hs.id===170)firstTip('rod',T('tipRod'));if(hs&&hs.id===169)firstTip('surf',T('tipSurf'))}
  if(a.nearBlock&&a.nearBlock([B.ferry_bell],5))firstTip('ferry',T('tipFerry'));
  // hostile nearby
  if(G.mobs&&G.mobs.some(m=>m.d&&m.d.hostile&&Math.hypot(m.pos.x-p.pos.x,m.pos.z-p.pos.z)<9))firstTip('mob',T('tipMob'));

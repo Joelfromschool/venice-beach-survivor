@@ -1,5 +1,5 @@
 // Blocks, items, recipes, smelting and icons for Blockhaven.
-import {TILE,TS,AT,PER} from './textures.js?v=1.1.5';
+import {TILE,TS,AT,PER} from './textures.js?v=1.2.0';
 export const B={};export const BLOCKS=[];
 const t=n=>TILE[n];
 function blk(id,key,o){const d=Object.assign({id,key,solid:true,opaque:true,cross:false,liquid:false,light:0,hard:1,tool:null,tier:0,cutout:false,drop:id,stack:64},o);if(typeof d.tex==='string')d.tex={top:t(d.tex),bottom:t(d.tex),side:t(d.tex)};else{const x=d.tex;d.tex={top:t(x.top||x.side),bottom:t(x.bottom||x.top||x.side),side:t(x.side),front:t(x.front||x.side)}}BLOCKS[id]=d;B[key]=id;return d}
@@ -78,6 +78,12 @@ blk(78,'door',{tex:'door_lo',solid:false,opaque:false,cutout:true,hard:1.5,tool:
 // Waystones (v1.1.4): warp / teleport stones. 81 = pre-placed village/coast stones that cannot be mined
 blk(80,'waystone',{tex:{top:'waystone_top',side:'waystone'},hard:1.5,tool:'pick',light:12,ws:true});
 blk(81,'waystone_fixed',{tex:{top:'waystone_top',side:'waystone'},hard:-1,light:12,ws:true,drop:0});
+blk(82,'window',{tex:'window',opaque:false,cutout:true,hard:.4,tool:'axe'});
+blk(83,'fence',{tex:'fence',opaque:false,cutout:true,hard:1.2,tool:'axe'});
+blk(84,'lantern',{tex:'lantern',solid:false,opaque:false,cross:true,cutout:true,hard:.4,tool:'pick',light:15});
+blk(85,'stucco_white',{tex:'stucco_white',hard:1.2,tool:'pick'});blk(86,'stucco_coral',{tex:'stucco_coral',hard:1.2,tool:'pick'});blk(87,'stucco_teal',{tex:'stucco_teal',hard:1.2,tool:'pick'});
+blk(88,'roof_tile',{tex:'roof_tile',hard:1.4,tool:'pick'});
+blk(89,'glow_lichen',{tex:'glow_lichen',...plant,light:9});
 blk(79,'door_top',{tex:'door_hi',solid:false,opaque:false,cutout:true,hard:1.5,tool:'axe',door:2,drop:78});
 // Items (ids >= 100)
 export const ITEMS={};export const I={};
@@ -90,12 +96,13 @@ TIERS.forEach((tier,ti)=>TOOLS.forEach((tool,k)=>item(120+ti*4+k,tier+'_'+tool,{
 const ARMOR=['felt','iron','star'],SLOTS=['helmet','chest','legs','boots'],DEF=[[1,2,2,1],[2,5,4,2],[3,7,5,3]];
 ARMOR.forEach((m,mi)=>SLOTS.forEach((s,k)=>item(140+mi*4+k,m+'_'+s,{stack:1,armor:k,def:DEF[mi][k],dur:[80,240,520][mi]})));
 item(160,'sun_shard',{stack:1,shard:0});item(161,'frost_shard',{stack:1,shard:1});item(162,'gloom_shard',{stack:1,shard:2});
-item(163,'honey',{food:[6,8],heal:4});item(164,'crown',{stack:1});item(165,'cooked_fish');item(166,'sea_glass');item(167,'tide_pearl',{stack:1});
+item(163,'honey',{food:[6,8],heal:4});item(164,'crown',{stack:1});item(165,'cooked_fish',{food:[6,8]});item(166,'sea_glass');item(167,'tide_pearl',{stack:1});
+item(168,'raw_fish',{food:[2,1]});item(169,'surfboard',{stack:1,surf:true});item(170,'fishing_rod',{stack:1,dur:90,rod:true});
 export const isBlock=id=>id>0&&id<100;
 export const def=id=>id<100?BLOCKS[id]:ITEMS[id];
 export const maxStack=id=>def(id)?.stack||64;
 export const foodOf=id=>def(id)?.food;
-export const fuelOf=id=>id===101?8:id===I.stick?.5:[7,8,35,49,23,25,62,67,78].includes(id)?1.5:0;
+export const fuelOf=id=>id===101?8:id===I.stick?.5:[7,8,35,49,23,25,62,67,78,83].includes(id)?1.5:0;
 // Recipes: ingredients plus a display grid (letters map to ingredient order). bench = needs a workbench nearby.
 const R=[];export const RECIPES=R;
 function rc(out,n,ing,grid,bench=true,cat='blocks'){R.push({out,n,ing,grid,bench,cat})}
@@ -109,6 +116,8 @@ rc(25,1,[[8,8]],'aaaa.aaaa');
 rc(78,3,[[8,6]],'aa.aa.aa.');
 rc(80,1,[[4,4],[100,2]],'aba.b.a.a');rc(80,2,[[4,4],[166,1]],'a.a.b.a.a');
 rc(41,1,[[22,3],[8,3]],'aaabbb');
+rc(82,4,[[10,4],[100,1]],'.a.aba.a.');rc(83,3,[[100,4],[8,2]],'abaaba');rc(84,2,[[26,1],[100,4]],'.b.bab.b.');
+rc(85,4,[[5,4],[4,1]],'a.a.b.a.a');rc(86,4,[[85,4],[27,1]],'a.a.b.a.a',false);rc(87,4,[[85,4],[166,1]],'a.a.b.a.a',false);rc(88,4,[[21,3]],'aaa');
 rc(6,4,[[5,4]],'aa.aa',false);rc(52,4,[[3,4]],'aa.aa',false);rc(21,2,[[3,2],[5,2]],'ab.ba',false);
 rc(43,1,[[22,1],[113,1]],'ab',false);rc(44,1,[[22,1],[58,1]],'ab',false);rc(45,1,[[22,1],[28,1]],'ab',false);rc(46,1,[[22,1],[9,1]],'ab',false);
 rc(47,1,[[10,4],[103,1],[101,1]],'.a.aba.c.');
@@ -118,12 +127,13 @@ TIERS.forEach((tier,ti)=>TOOLS.forEach((tool,k)=>rc(120+ti*4+k,1,[[MAT[ti],TOOL_
 const AMAT=[22,102,104],AG=['aaaa.a','a.aaaaaaa','aaaa.aa.a','a.aa.a'],AN=[5,8,7,4];
 ARMOR.forEach((m,mi)=>SLOTS.forEach((s,k)=>rc(140+mi*4+k,1,[[AMAT[mi],AN[k]]],AG[k],true,'armor')));
 rc(110,1,[[100,3],[106,3]],'.ab a.bab'.replace(' ',''),true,'tools');
+rc(170,1,[[100,3],[106,2]],'..a.aba.b',true,'tools');rc(169,1,[[8,3],[166,1]],'.a.ab..a.',true,'tools');
 rc(109,4,[[100,1],[108,1]],'b..a',false,'tools');
 rc(108,2,[[34,1]],'a',false,'items');
 rc(112,1,[[114,3]],'aaa',false,'food');
 rc(118,2,[[107,1]],'a',false,'items');
 // Smelting
-export const SMELT={16:102,17:103,5:10,4:3,7:101,35:101,49:101,116:117,34:46};
+export const SMELT={16:102,17:103,5:10,4:3,7:101,35:101,49:101,116:117,34:46,168:165};
 // Icon rendering
 let atlasCanvas=null;const iconCache={};
 export function setAtlas(c){atlasCanvas=c}
@@ -172,6 +182,9 @@ function drawItem(id){const d=ITEMS[id];if(!d)return null;const k=d.key;return p
  case'honey':for(let y=5;y<14;y++)for(let x=3;x<13;x++)if((x-8)*(x-8)/25+(y-9.5)*(y-9.5)/20<=1)P(x,y,y<7?'#c98f1e':'#f3a92e');for(let x=5;x<11;x++)P(x,4,'#e8d8b0');P(6,8,'#ffd65a');P(7,9,'#ffd65a');break;
  case'sun_shard':case'frost_shard':case'gloom_shard':{const c={sun_shard:['#ffb52e','#fff1a0','#d9771a'],frost_shard:['#7fd8f4','#e8fbff','#3a9ccc'],gloom_shard:['#a477d8','#eadbff','#5a3b8f']}[k];for(let y=1;y<15;y++){const w=Math.round(3.4-Math.abs(y-7)*.42);for(let x=-w;x<=w;x++)P(8+x+(y>8?1:0),y,x<0?c[1]:x>0?c[2]:c[0])}break}
  case'crown':for(let x=2;x<14;x++)for(let y=8;y<13;y++)P(x,y,y===8?'#fff2a6':'#f4c43a');for(const x of[2,5,8,11,13]){P(x,7,'#f4c43a');P(x,6,'#f4c43a');P(x,5,'#fff2a6')}P(5,10,'#d8306a');P(8,10,'#6d9ae6');P(11,10,'#d8306a');break;
+ case'raw_fish':case'cooked_fish':{const c=k==='raw_fish'?['#7ab0d8','#c8e4f8','#4a7aa8']:['#c8803a','#f2c07a','#8a4e1e'];for(let x=2;x<12;x++){const h=Math.round(Math.sin((x-2)/10*Math.PI)*3.2);for(let y=8-h;y<=8+h;y++)P(x,y,y<8?c[1]:c[0])}for(let i=0;i<4;i++){P(12+i,8-i,c[2]);P(12+i,8+i,c[2])}P(4,7,'#1d1b1a');break}
+ case'surfboard':for(let y=1;y<15;y++){const w=Math.round(Math.sin(y/15*Math.PI)*3.4);for(let x=8-w;x<=8+w;x++)P(x,y,x===8?'#ff7a5a':'#f4e9c8')}P(8,13,'#3a74d6');P(8,14,'#3a74d6');break;
+ case'fishing_rod':line(P,2,14,13,2,'#8c6440','#5e4026');line(P,13,2,13,11,'#e8e8e8');P(13,12,'#d8312c');P(13,13,'#ffffff');break;
  default:disc(P,8,8,4,'#ccc')}})}
 function drawBlockIcon(id){const d=BLOCKS[id];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const tile=i=>[(i%PER)*TS,Math.floor(i/PER)*TS];
  if(d.cross||d.torch){const[sx,sy]=tile(d.tex.side);g.drawImage(atlasCanvas,sx,sy,16,16,0,0,32,32);return c}

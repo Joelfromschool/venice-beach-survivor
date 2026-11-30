@@ -54,7 +54,23 @@ export const QUESTS=[
  {id:'pier',giver:'pooh',title:L('Trouble Under the Pier','桟橋の下のトラブル'),
   offer:[L("Oh bother. Something under the pier keeps pinching my customers. Pinch! Pinch! Bad for business!",'やれやれ。桟橋の下の何かがお客さんをはさむんだ。チョキ！チョキ！商売あがったりだよ！'),L('It is the Tide Crab King. Climb down to the sand under the pier in Santa Monica and send him back to sea. He keeps a pearl. Pearls are money.','タイドクラブ・キングだよ。サンタモニカの桟橋の下の砂浜へおりて、海に追い返して。真珠を持ってるんだ。真珠はお金！')],
   goal:{type:'have',ids:[167],n:1},hint:L('Defeat the Tide Crab King under the Santa Monica pier','サンタモニカの桟橋の下でタイドクラブ・キングをたおす'),
-  done:[L('THE PEARL! Look at it shine. Okay, okay, it is yours. Kermit has news back home.','真珠だ！この光！わかったよ、きみのものだよ。カーミットが村で知らせを待ってる。'),L('Ring the ferry bell on the jetty whenever you want to come back. The Coast is always open.','戻りたくなったら桟橋のフェリーの鐘を鳴らしてね。コーストはいつでも開いてるよ。')],reward:[[105,25],[163,3],[146,1]],marker:'pierUnder'},
+  done:[L('THE PEARL! Look at it shine. Okay, okay, it is yours.','真珠だ！この光！わかったよ、きみのものだよ。'),L('Bronny was yelling something about waves at Flex Beach. Go see him!','ブロニーがフレックスビーチで波がどうとかさけんでたよ。行ってみて！')],reward:[[105,25],[163,3],[146,1]],marker:'pierUnder'},
+ {id:'surf',giver:'bronny',title:L('Catch a Wave','波に乗れ'),
+  offer:[L("Pinco! You beat the Crab King. Now let's train balance. Surfing!",'ピンコ！クラブ・キングをたおしたな。次はバランスの特訓だ。サーフィン！'),L('Make a Surfboard at a workbench: 3 planks and 1 sea glass. Hold it, run into the sea and ride 40 blocks over the water.','作業台でサーフボードを作れ：板3枚とシーグラス1つ。持って海に入って、水の上を40ブロック進め。')],
+  goal:{type:'flag',flag:'surfed'},hint:L('Craft a Surfboard (3 planks + 1 sea glass), hold it and surf 40 blocks','サーフボード（板3＋シーグラス1）を作って持ち、40ブロック波乗りする'),
+  done:[L('LOOK AT THAT FORM! Ocean cardio is the best cardio. Here, protein!','いいフォームだ！海の有酸素運動は最高だ。ほら、プロテイン！'),L('Bean was asking for a fishing buddy by the canals.','ビーンが運河で釣り仲間を探してたぞ。')],reward:[[165,4],[105,8]],marker:'npc'},
+ {id:'fish',giver:'bean',title:L('Canal Catch','運河でつり'),
+  offer:[L('Mm! (Bean holds up a tiny fishing line and wiggles his one tooth hopefully.)','ん！（ビーンは小さな釣り糸をかかげ、一本の歯をうれしそうに見せた）'),L('Craft a Fishing Rod: 3 sticks and 2 yarn. Cast into the canals or the sea, wait for the bobber to dip, then tap Use. Bring 4 fish!','つりざおを作ろう：棒3本と毛糸2つ。運河か海に投げて、うきがしずんだら使うをタップ。魚を4ひき持ってきて！')],
+  goal:{type:'turnin',ids:[168],n:4},hint:L('Catch 4 raw fish with a Fishing Rod (3 sticks + 2 yarn)','つりざお（棒3＋毛糸2）で生の魚を4ひきつる'),
+  done:[L('*happy pod wiggle* Fish party! Cook yours in a kiln and they fill you right up.','（さやがうれしそうにゆれる）おさかなパーティー！かまどで焼くとおなかいっぱいになるよ。'),L('Pooping saw something big sink off the coast...','プーピングが沖で何か大きいものがしずむのを見たって…')],reward:[[163,2],[106,4],[105,8]],marker:'npc'},
+ {id:'wreck',giver:'pooping',title:L('The Sunken Wreck','沈没船'),
+  offer:[L("Hmph. A ship went down off the beach. Not mine. I'm not saying it was mine.",'ふん。浜の沖で船がしずんだ。おれのじゃない。おれのだったとは言ってない。'),L('Swim out west from the lifeguard towers, dive down and open the chest in the wreck. Whatever is inside, keep it.','ライフガードの見はり台から西へ泳いで、もぐって沈没船の宝箱を開けろ。中身はやる。')],
+  goal:{type:'flag',flag:'wreckFound'},hint:L('Swim west from the lifeguard towers and open the chest in the shipwreck','ライフガードの見はり台から西へ泳ぎ、沈没船の宝箱を開ける'),
+  done:[L('...You found it. Fine. It WAS my old skate-shop boat. Keep the loot.','…見つけたか。いいだろう。おれの昔のスケート屋の船だった。お宝は持っていけ。'),L('Pooh says he wants a beach house. Of course he does.','プーがビーチハウスをほしがってる。そりゃそうだろうな。')],reward:[[105,12],[102,4]],marker:'wreck'},
+ {id:'house',giver:'pooh',title:L('A House by the Sea','海辺の家'),
+  offer:[L("Oh bother, I have no house here! Every beach bear needs a beach house. Property is money!",'やれやれ、ここには家がないんだ！ビーチのくまにはビーチハウスが必要。不動産はお金！'),L('Build a little house: walls, a door, a bed and at least 2 windows close by. Then tap the bed. Stucco and roof tiles look very Venice!','小さな家を建てて：壁、ドア、ベッド、近くに窓を2つ以上。それからベッドをタップ。しっくいと屋根がわらでベニスっぽくなるよ！')],
+  goal:{type:'flag',flag:'houseBuilt'},hint:L('Build a house with a door, a bed and 2+ windows near the bed, then tap the bed','ドア・ベッド・窓2つ以上の家を建て、ベッドをタップする'),
+  done:[L('A real house! Can I visit? I will bring honey. And a bill for the honey.','本物の家だ！遊びに行っていい？はちみつ持っていくよ。はちみつの請求書もね。'),L('Kermit has news back home. Ring the ferry bell on the jetty whenever you want to come back. The Coast is always open.','カーミットが村で知らせを待ってる。戻りたくなったら桟橋のフェリーの鐘を鳴らしてね。コーストはいつでも開いてるよ。')],reward:[[84,4],[86,16],[88,16],[105,15]],marker:'npc'},
  {id:'sun',giver:'kermit',title:L('The Sun Shard','太陽のかけら'),
   offer:[L('Hi-ho. Pinco, see this old gate? It once held the Great Honey Lantern.','やあ。ピンコ、この古い門が見える？昔は大はちみつランタンがあったんだ。'),L('Asmon, the Hoard King, stole it to light his pile of treasure. It cracked into three shards that ran off on their own.','財宝王アズモンが宝の山を照らすために盗んだんだ。ランタンは3つのかけらに割れて、ばらばらに飛んでいった。'),L('The Sun Shard is guarded inside the Sunken Shrine, in the southern desert.','太陽のかけらは南の砂漠、しずんだ神殿の中で守られている。')],
   goal:{type:'have',ids:[160],n:1},hint:L('Defeat the guardian of the Sunken Shrine (south)','南の「しずんだ神殿」の守護者をたおす'),
@@ -121,10 +137,12 @@ export const AWAY={
   coast:[L('I am needed at Flex Beach, the outdoor gym in Venice on the Coast. Ring the ferry bell on the west jetty.','おれはコーストのベニスにあるアウトドアジム、フレックスビーチに行く。西の桟橋のフェリーの鐘を鳴らせ。')]},
  asmon:{over:[],coast:[]}};
 // Where each quest is offered (at) and turned in (doneAt).
-const COASTQ=['flex','seaglass','murals','pier'];
+const COASTQ=['flex','seaglass','murals','pier','surf','fish','wreck','house'];
+export const QUEST_INSERT={at:11,n:4,ver:'1.2.0'};
 for(const q of QUESTS){q.at=COASTQ.includes(q.id)?'coast':'over';q.doneAt=q.id==='ferry'?'coast':q.at}
 export const PLACE={over:L('Honeyvale','ハニーヴェイル'),coast:L('the Coast','コースト')};
 // Pooh's shop and Mr Pooping's services
 export const TRADES=[
  {give:[[105,6]],get:[112,3]},{give:[[105,5]],get:[163,2]},{give:[[105,8]],get:[109,16]},{give:[[105,12]],get:[47,2]},{give:[[105,25]],get:[146,1]},{give:[[105,45]],get:[104,1]},
- {give:[[103,1]],get:[105,5]},{give:[[114,8]],get:[105,3]},{give:[[22,3]],get:[105,2]},{give:[[104,1]],get:[105,18]},{give:[[106,4]],get:[105,2]}];
+ {give:[[103,1]],get:[105,5]},{give:[[114,8]],get:[105,3]},{give:[[22,3]],get:[105,2]},{give:[[104,1]],get:[105,18]},{give:[[106,4]],get:[105,2]},
+ {give:[[168,3]],get:[105,2]},{give:[[165,2]],get:[105,3]},{give:[[105,6]],get:[170,1]},{give:[[105,10]],get:[169,1]},{give:[[105,4]],get:[82,4]},{give:[[105,4]],get:[84,2]},{give:[[105,5]],get:[86,8]},{give:[[105,5]],get:[87,8]},{give:[[105,5]],get:[88,8]}];

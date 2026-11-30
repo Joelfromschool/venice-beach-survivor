@@ -247,3 +247,10 @@ body.lesson #panelwrap{padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 8
 .p-warp .wbtn .wtx{display:flex;flex-direction:column;line-height:1.25}
 .p-warp .wbtn .wtx b{font-size:15px}.p-warp .wbtn .wtx i{font-style:normal;font-size:12px;opacity:.85}
 .p-warp .wbtn.here{opacity:.6}
+body.underwater::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(40,120,190,.12),rgba(10,50,110,.38));pointer-events:none;z-index:1}
+.p-warp .wrow{display:flex;gap:6px;align-items:stretch}.p-warp .wrow .wbtn{flex:1 1 auto;width:auto;min-width:0}
+.p-warp .wren{flex:0 0 52px;min-height:52px;padding:0;font-size:20px}
+.p-wrename .whelp{font-size:13px;margin:4px 0 10px}
+.p-wrename input.wsname{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border:2px solid #000;background:#fff;color:#222;-webkit-user-select:text;user-select:text;touch-action:manipulation;border-radius:0}
+.p-wrename .wrbtns{display:flex;gap:8px;margin-top:12px}.p-wrename .wrbtns .btn{flex:1 1 0;min-height:48px}
+body.bannering .gametip{opacity:0!important;transition:opacity .2s}

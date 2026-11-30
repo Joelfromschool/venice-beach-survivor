@@ -1,5 +1,5 @@
 // Original WebAudio sound effects and generative ambient music (no samples, no speech).
-import {G} from './state.js?v=1.1.5';
+import {G} from './state.js?v=1.2.0';
 let ctx=null,master,sfxBus,musicBus,verb,started=false;
 export function audioWake(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);sfxBus=ctx.createGain();sfxBus.connect(master);musicBus=ctx.createGain();musicBus.gain.value=.0;musicBus.connect(master);
  // simple feedback-delay "room" for music
@@ -53,6 +53,7 @@ const MOODS={
  cave:{scale:[0,1,5,7,8,12],root:45,tempo:1.1,density:.25,pad:false},
  boss:{scale:[0,3,5,6,7,10,12],root:45,tempo:.22,density:.9,pad:false,drum:true},
  realm:{scale:[0,2,3,7,8,12,14],root:52,tempo:.55,density:.45,pad:true},
+ beach:{scale:[0,2,4,7,9,10,12,14,16],root:62,tempo:.36,density:.42,pad:true,shaker:true},
  ending:{scale:[0,2,4,5,7,9,11,12,14,16],root:60,tempo:.45,density:.7,pad:true}};
 let mood=null,next=0,step=0,timer=null,chord=0;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -62,6 +63,7 @@ function drum(t,k){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency
 function tick(){if(!ctx||!mood)return;const M=MOODS[mood];while(next<ctx.currentTime+.6){const t=next;if(G.opt.music){
   if(M.pad&&step%16===0){chord=(chord+[0,5,3,4][step/16%4|0])%7;const base=M.root-12+M.scale[chord%M.scale.length];pad(t,[base,base+7,base+12+(M.scale[2]||4)],M.tempo*16)}
   if(Math.random()<M.density){const deg=M.scale[Math.floor(Math.random()*M.scale.length)];piano(t,M.root+deg+(Math.random()<.2?12:0),.05+Math.random()*.03);if(Math.random()<.25)piano(t+M.tempo/2,M.root+M.scale[Math.floor(Math.random()*M.scale.length)],.035)}
+  if(M.shaker&&step%2===1)nz(t,.04,7000,1,.018,'highpass');
   if(M.drum){drum(t,step%4===2);if(step%2)nz(t,.05,6000,1,.04,'highpass')}}
   step++;next+=M.tempo}}
 export function setMood(m){if(!ctx)return;if(m===mood)return;mood=m;if(!timer){next=ctx.currentTime+.1;timer=setInterval(tick,200)}musicBus.gain.cancelScheduledValues(ctx.currentTime);musicBus.gain.setValueAtTime(musicBus.gain.value,ctx.currentTime);musicBus.gain.linearRampToValueAtTime(G.opt.music?.9:0,ctx.currentTime+1.5)}
