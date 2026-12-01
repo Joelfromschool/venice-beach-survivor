@@ -11,7 +11,7 @@ const CHARS={
  dkermit:{en:'Dark Kermit',ja:'ダーク・カーミット',h:1.95,sp:{en:'Ukulele song',ja:'ウクレレの歌'},eat:false,col:'#5aa83a'},
  max:{en:'Max',ja:'マックス',h:1.76,sp:{en:'Frisbee catch',ja:'フリスビーキャッチ'},eat:true,col:'#c07a3a'},
  party:{en:'Party Hat Guy',ja:'パーティーハットガイ',h:2.41,sp:{en:'Party horn',ja:'パーティーホーン'},eat:false,col:'#ffd23a'},
- mogu:{en:'Mogu Mogu',ja:'モグモグ',h:1.69,sp:{en:'Cool apple snack',ja:'クールなりんごおやつ'},eat:true,col:'#b0988a',noIdle0:true},
+ mogu:{en:'Mogu Mogu',ja:'モグモグ',h:2.05,sp:{en:'Cool apple snack',ja:'クールなりんごおやつ'},eat:true,col:'#b0988a',mound:true},
 };
 const CAST_ORDER=['pinco','pooh','bean','pooping','bronny','asmon','dkermit','max','party','mogu'];
 
