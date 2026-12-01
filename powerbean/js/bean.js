@@ -44,21 +44,26 @@ function plate(x,y,w,deg,px,py,dow,anims){ // plate with grip; rotate around (px
 }
 function boardSide(bx,d,pf,ph,dur){ // heel plate bx-22..bx-6, fore plate bx-4..bx+24; top at G-13
  var y=G-13,s='';
- var dowF=d==='cross'||d==='mixF'?'circ':'bar',dowH=d==='cross'||d==='mixH'||d==='mix'?'circ':'bar';
- if(d==='mix'){dowF='bar';dowH='circ'}
- function dw(cx,w,t){return t==='circ'?'<circle cx="'+cx+'" cy="'+(G-3.5)+'" r="3.8" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>':'<rect x="'+(cx-w/2)+'" y="'+(G-6.5)+'" width="'+w+'" height="6" rx="3" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>'}
- s+=dw(bx-14,13,dowH)+dw(bx+10,24,dowF);
+ var M={len:['bar','bar'],cross:['circ','circ'],mix:['bar','circ'],mixF:['circ','bar'],mixH:['bar','circ'],mix2:['circ','bar'],ff:['bar','lock'],rf:['lock','bar'],med:['bar','bar'],off:['bar','bar'],dgf:['ang','bar'],dgh:['bar','ang']};
+ var m=M[d]||M.len,dowF=m[0],dowH=m[1];
+ function dw(cx,w,t,x0,x1){if(t==='lock')return '<circle cx="'+x0+'" cy="'+(G-3.5)+'" r="3.2" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/><circle cx="'+x1+'" cy="'+(G-3.5)+'" r="3.2" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>';
+  if(t==='ang')w=w*.55;
+  return t==='circ'?'<circle cx="'+cx+'" cy="'+(G-3.5)+'" r="3.8" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>':'<rect x="'+(cx-w/2)+'" y="'+(G-6.5)+'" width="'+w+'" height="6" rx="3" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>'}
+ s+=dw(bx-14,13,dowH,bx-19,bx-9)+dw(bx+10,24,dowF,bx,bx+20);
  s+=plate(bx-22,y+1,16,ph,bx-14,G-6,0,dur)+plate(bx-4,y+1,28,pf,bx+10,G-6,0,dur);
  s+='<path d="M'+(bx-7)+','+(y+3)+' q1.5,3 3,0" stroke="#d6a537" stroke-width="2" fill="none"/>';
  return s;
 }
 function boardFront(bx,d,pf,ph,dur){ // seen from the front: heel plate behind (narrower, higher), fore plate in front
  var s='',top=G-13;
- var dowF=(d==='len'||d==='mix')?'circ':'bar',dowH=(d==='len'||d==='mixF')?'circ':'bar';
- if(d==='mix'){dowF='circ';dowH='bar'}
- function dw(t,y,w,op){return '<g opacity="'+op+'">'+(t==='circ'?'<circle cx="'+bx+'" cy="'+y+'" r="3.8" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>':'<rect x="'+(bx-w/2)+'" y="'+(y-3)+'" width="'+w+'" height="6" rx="3" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>')+'</g>'}
- s+=dw(dowH,G-5.5,18,.7)+plate(bx-11,top-2,22,ph,bx,G-7,0,dur).replace('fill="'+BIR+'"','fill="#d8b77f"');
- s+=dw(dowF,G-3.5,22,1)+plate(bx-14,top+1,28,pf,bx,G-5,0,dur);
+ var M={len:['circ','circ'],cross:['bar','bar'],mix:['circ','bar'],mixF:['bar','circ'],mixH:['bar','bar'],mix2:['bar','circ'],ff:['circ','lock'],rf:['lock','circ'],med:['edge','circ'],off:['offc','circ'],dgf:['ang','circ'],dgh:['circ','ang']};
+ var m=M[d]||M.len,dowF=m[0],dowH=m[1];
+ function pv(t){return t==='edge'?bx-11:t==='offc'?bx+7:bx}
+ function dw(t,y,w,op,half){var cx=pv(t);var c=function(x,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>'};
+  var g=t==='lock'?c(bx-half,3.2)+c(bx+half,3.2):t==='bar'?'<rect x="'+(bx-w/2)+'" y="'+(y-3)+'" width="'+w+'" height="6" rx="3" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>':t==='ang'?'<rect x="'+(bx-6)+'" y="'+(y-3)+'" width="12" height="6" rx="3" fill="'+DOW+'" stroke="#6b3f2a" stroke-width="1.4"/>':c(cx,3.8);
+  return '<g opacity="'+op+'">'+g+'</g>'}
+ s+=dw(dowH,G-5.5,18,.7,8)+plate(bx-11,top-2,22,ph,pv(dowH),G-7,0,dur).replace('fill="'+BIR+'"','fill="#d8b77f"');
+ s+=dw(dowF,G-3.5,22,1,10)+plate(bx-14,top+1,28,pf,pv(dowF),G-5,0,dur);
  return s;
 }
 /* ---------- feet ---------- */
@@ -73,6 +78,7 @@ function chair(x){return '<rect x="'+(x-22)+'" y="'+(G-46)+'" width="44" height=
 function wallR(x){return '<rect x="'+x+'" y="0" width="'+(240-x)+'" height="'+G+'" fill="#cfd8e3"/><line x1="'+x+'" y1="0" x2="'+x+'" y2="'+G+'" stroke="#9fb0c3" stroke-width="2"/>'}
 function step(x,w,h){return '<rect x="'+x+'" y="'+(G-h)+'" width="'+w+'" height="'+h+'" rx="3" fill="#b9a38a" stroke="#7a6550" stroke-width="2"/><line x1="'+(x+3)+'" y1="'+(G-h/2)+'" x2="'+(x+w-3)+'" y2="'+(G-h/2)+'" stroke="#9c8670" stroke-width="1.5"/>'}
 function cap(t,y){return t?'<rect x="6" y="'+(y-12)+'" width="'+Math.min(228,t.length*(/[^\x00-\x7f]/.test(t)?11:6.2)+14)+'" height="17" rx="8.5" fill="#fff" stroke="#f0d6bf" stroke-width="1.5"/><text x="13" y="'+(y+1)+'" font-size="10.5" font-weight="800" fill="#b2441b" font-family="system-ui,sans-serif">'+t+'</text>':''}
+function table(x){return '<rect x="'+x+'" y="'+(G-62)+'" width="46" height="8" rx="3" fill="#c98b52" stroke="#7a4a2b" stroke-width="2"/><rect x="'+(x+4)+'" y="'+(G-55)+'" width="5" height="55" fill="#a86c38"/><rect x="'+(x+37)+'" y="'+(G-55)+'" width="5" height="55" fill="#a86c38"/>'}
 function arrowP(d){return '<path d="'+d+'" fill="none" stroke="'+AR+'" stroke-width="3" stroke-linecap="round" marker-end="url(#bah)"/>'}
 /* ---------- frame builder ---------- */
 // spec: {v:'side'|'front', st: stance, d: dowel ('len','cross','mix', null = floor), k: motion kind, dur, p: params}
@@ -105,6 +111,10 @@ KIN.stretch=function(t,p){var u=t<.25?ease(t/.25):t<.85?1:1-ease((t-.85)/.15);re
 KIN.krock=function(t,p){var u=tri(t);return {shift:u*9,drop:u*8,pf:-u*4,ph:-u*4}};
 KIN.dome=function(t,p){var u=tri(t);return {dome:u}};
 KIN.circ2=function(t,p){return {pf:Math.sin(t*Math.PI*2)*10,ph:Math.cos(t*Math.PI*2)*10}};
+KIN.plane=function(t,p){var u=t<.3?ease(t/.3):t<.8?1:1-ease((t-.8)/.2);u*=(p.a||1);return {plane:u,lean:u*62,pf:wave(2,t),ph:wave(1.5,t)}};
+KIN.tree=function(t,p){return {tree:1,pf:wave(2,t),ph:wave(2,t),lean:wave(1,t)}};
+KIN.pistol=function(t,p){var u=tri(t)*(p.a||1);return {deep:u,lean:u*22,pf:wave(1.5,t)}};
+KIN.bridge=function(t,p){var u=t<.35?ease(t/.35):t<.75?1:1-ease((t-.75)/.25);return {bridge:u,pf:p.tilt?wave(3,t):0,ph:p.tilt?wave(3,t):0}};
 KIN.free=function(t,p){var u=tri(t);return {fl:u}};
 /* ---------- render ---------- */
 function render(sp,o){
@@ -114,10 +124,14 @@ function render(sp,o){
  var bx=v==='side'?(st==='seated'?132:st==='splitB'?150:120):(st==='double'?104:112);
  var out={legN:[],legF:[],footN:[],footF:[],body:[],face:[],pf:[],ph:[],ball:[],board:[]};
  frames.forEach(function(f){
-  var pf=f.pf||0,ph=f.ph||0,drop=f.drop||0,lean=f.lean||0,shift=f.shift||0,jump=f.jump||0,dx=f.dx||0;
+  var pf=f.pf||0,ph=f.ph||0;if(d==='ff')ph=0;if(d==='rf')pf=0;if(d==='med')pf=-Math.abs(pf)*1.3;if(d==='dgf'||d==='dgh'){if(d==='dgf')pf=pf*.8;else ph=ph*.8}
+  var drop=f.drop||0,lean=f.lean||0,shift=f.shift||0,jump=f.jump||0,dx=f.dx||0;
   out.pf.push(pf);out.ph.push(ph);
   var onB=!!d,top=onB?G-14:G,H,legs=[];
   if(v==='side'){
+   if(st==='supine'){var bu=f.bridge||0;var hipS=[bx-42,G-22-bu*16];var ballS=rot([bx+10,top],(pf+ph)/2,[bx+2,G-5]);var anS=ankleSide(ballS,(pf+ph)/2),fS=footSide(ballS,(pf+ph)/2);
+    var kS=ik(hipS,anS,26,26,-1);out.legF.push(ptsD([[hipS[0]-3,hipS[1]+2],[kS[0]-4,kS[1]],[anS[0]-6,anS[1]]]));out.footF.push(ptsD(fS.map(function(q){return [q[0]-6,q[1]]}),1));
+    out.legN.push(ptsD([hipS,kS,anS]));out.footN.push(ptsD(fS,1));out.body.push([hipS[0],hipS[1],-90+bu*14]);return}
    if(st==='seated'){
     var hip=[bx-44,G-50],ball=[bx+10,top];ball=rot(ball,(pf+ph)/2,[bx+2,G-5]);
     var th=(f.raise||0)-(f.toe||0)*0;var piv=f.toe?'heel':'ball';var thv=f.toe?-(f.toe):(f.raise||0);
@@ -134,8 +148,11 @@ function render(sp,o){
     if(onB){ballN=rot(ballN,mid,[bx+2,G-5]);thN+=mid}
     var anN=ankleSide(ballN,thN,pivN),fN2=footSide(ballN,thN,pivN);
     var hy=Math.min(anN[1]-45+drop,anN[1]-30),hx=anN[0]-2+shift;
+    if(f.deep!=null){hy=anN[1]-45+f.deep*25;hx=anN[0]-2-f.deep*14}
     var farA=null,farFoot=null,farTh=0;
-    if(st==='single'){var hip0=[hx,hy-jump];farA=[hx-22+(f.fl||0)*-6,hy+24-jump-(f.fl||0)*6];}
+    if(st==='single'){var hip0=[hx,hy-jump];farA=[hx-22+(f.fl||0)*-6,hy+24-jump-(f.fl||0)*6];
+     if(f.plane!=null){var pu=f.plane;farA=[hx-22-pu*24,hy+24-pu*22]}
+     if(f.deep!=null){var du=f.deep;farA=[hx-10+du*52,hy+30-du*24]}}
     else if(st==='double'){farA=[bx-30,G-8];}
     else if(st==='split'){farA=[bx-58,G-9];farTh=24}
     else if(st==='splitB'){ // rear foot on board (toes), front foot on floor forward
@@ -170,7 +187,7 @@ function render(sp,o){
     var Hh=[hx,hy-jump];anN=[anN[0],anN[1]-jump];fN2=fN2.map(function(q){return [q[0],q[1]-jump]});
     out.legN.push(ptsD([Hh,ik(Hh,anN,24,24,1),anN]));out.footN.push(ptsD(fN2,1));
     var Hf=[Hh[0]-2,Hh[1]];
-    if(st==='single'){var fa2=[farA[0],farA[1]];out.legF.push(ptsD([Hf,ik(Hf,fa2,24,24,1),fa2]));out.footF.push(ptsD(footSide([fa2[0]+15,fa2[1]+10],38),1))}
+    if(st==='single'){var fa2=[farA[0],farA[1]];out.legF.push(ptsD([Hf,ik(Hf,fa2,24,24,1),fa2]));out.footF.push(ptsD(f.deep!=null&&f.deep>.4?footSide([fa2[0]+17,fa2[1]-4],-20):footSide([fa2[0]+15,fa2[1]+10],38+(f.plane||0)*40),1))}
     else {var fb2=[farA[0]+14,G];var th2=farTh;if(st==='double'&&f.raise)th2=f.raise;var fa3=ankleSide(fb2,th2);out.legF.push(ptsD([Hf,ik(Hf,fa3,24,24,1),fa3]));out.footF.push(ptsD(footSide(fb2,th2),1))}
     out.body.push([Hh[0],Hh[1],lean]);
    }
@@ -195,7 +212,8 @@ function render(sp,o){
     if(rc!=null){var dirs=[[22,8],[30,30],[-6,34]];aR=[hR[0]+4+dirs[rc][0]*ru,hR[1]+34-ru*2];if(rc===2)aR=[hR[0]+2,hR[1]+36+ru*0];}
     if(f.hike!=null)aR=[hR[0]+3,hR[1]+33];
     var kR=[lerp(hR[0],aR[0],.5)+6,lerp(hR[1],aR[1],.5)-4];
-    out.legF.push(ptsD([hR,kR,aR]));out.footF.push(ptsD(footFront(aR,10),1));
+    if(f.tree){aR=[kL[0]+7,kL[1]+2];kR=[hR[0]+26,hR[1]+20]}
+    out.legF.push(ptsD([hR,kR,aR]));out.footF.push(ptsD(footFront(aR,f.tree?-70:10),1));
    }else{ // double: right foot on the floor beside the board
     var aR2=[bx+30+(f.dx||0),G-7-(f.lift||0)-jump];var kR2=[lerp(hR[0],aR2[0],.5)+(drop*.12)+(f.valg?-f.valg:0),lerp(hR[1],aR2[1],.5)];
     out.legF.push(ptsD([hR,kR2,aR2]));out.footF.push(ptsD(footFront(aR2,0),1));
@@ -217,6 +235,7 @@ function render(sp,o){
  if(st==='stepdown'&&v==='side')s+=step(bx-68,46,26);
  if(sp.stepbox&&sp.stepbox.length)s+=step(sp.stepbox[0],sp.stepbox[1],sp.stepbox[2]);
  if(sp.guide)s+=sp.guide;
+if(sp.table)s+=table(v==='side'?bx+40:bx+56);
  if(d){s+=v==='side'?boardSide(bx,d,out.pf,out.ph,dur):boardFront(bx,d,out.pf,out.ph,dur)}
  var fillL='fill="none" stroke-linecap="round" stroke-linejoin="round"';
  function leg(ds,far){return pathA(ds,dur,fillL+' stroke="'+OLB+'" stroke-width="12"'+(far?' opacity=".9"':''))+pathA(ds,dur,fillL+' stroke="'+(far?LEGF:LEG)+'" stroke-width="7.5"')}
@@ -233,7 +252,7 @@ function render(sp,o){
  s+='</g>';
  // overlays (not mirrored): arrows, ball, captions
  if(sp.arrows){s+='<g'+mir+'>'+sp.arrows.map(arrowP).join('')+'</g>'}
- if(sp.ball){var bp=sp.ball==='toss'?'M200,40 Q150,0 '+(o.mirror?140:100)+',58 Q150,10 200,40':sp.ball==='wall'?'M222,30 L'+(o.mirror?150:90)+',62 L222,30':'M196,70 Q170,20 120,52 Q170,20 196,70';
+ if(sp.ball){var bx2=o.mirror?60:180;var bp=sp.ball==='bounce'?'M'+bx2+',96 L'+bx2+',146 L'+bx2+',96':sp.ball==='toss'?'M200,40 Q150,0 '+(o.mirror?140:100)+',58 Q150,10 200,40':sp.ball==='wall'?'M222,30 L'+(o.mirror?150:90)+',62 L222,30':'M196,70 Q170,20 120,52 Q170,20 196,70';
   s+='<circle r="7" fill="#ff9f4a" stroke="#b2441b" stroke-width="2"><animateMotion dur="'+(dur*1.2)+'s" repeatCount="indefinite" path="'+bp+'"/></circle>'}
  if(sp.tgt){s+=sp.tgt.map(function(q){return '<circle cx="'+(o.mirror?240-q[0]:q[0])+'" cy="'+q[1]+'" r="6" fill="#fff" stroke="'+BL+'" stroke-width="2.5"/><circle cx="'+(o.mirror?240-q[0]:q[0])+'" cy="'+q[1]+'" r="2" fill="'+BL+'"/>'}).join('')}
  if(sp.head==='turn'||sp.head==='nod'){var hc=out.body[0][0],hy0=out.body[0][1]-40;if(o.mirror)hc=240-hc;

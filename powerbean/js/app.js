@@ -171,7 +171,7 @@ Object.assign(T.en,{
  readyQ:'Pain in the problem area right now? (0–10)',respQ:'After your last session, by the next morning it felt…',resp:['Better','Same','Worse'],
  pgNext:function(d){return 'Ready to progress! Day '+d+' is unlocked.'},pgRepeat:'Let’s repeat this day once more before moving on.',pgBack:'Pain is up, so I stepped you back a day. Rest if you need to, and see a physio if it keeps rising.',pgGrad:'Program complete! Keep 2–3 sessions a week to hold the gains.',
  progDone:'Completed',
- libSearch:'Search moves',dMix:'Split axes · forefoot side to side, heel front to back',mixT:'Split axes',mixS:'Forefoot dowel lengthwise, heel dowel crosswise: the two halves rock in different directions. Used for the hardest control moves.',lvlL:'Level',bodyL:'Body',goalL:'Goal',buseL:'Board',easier:'Easier',harder:'Harder',orig:'Close-up',nMoves:function(a,b){return a+' moves · '+b+' on the board'},clearF:'Clear filters',demoL:'Coach Bean demo',allAreas:'All',favs:'★ Favorites',byProg:'Program',noMoves:'No moves match.',inProgs:'Used in',
+ libSearch:'Search moves',setupL:'Setup',setupMore:'More setups (move the hook-and-loop peg strips). Each one has a 10-level ladder in the library: seated, kickstand, one leg, arms folded, eyes closed, corner taps, airplane, airplane + ball, tree pose, deep one-leg squat.',dMix:'Split axes · forefoot side to side, heel front to back',mixT:'Split axes',mixS:'Forefoot dowel lengthwise, heel dowel crosswise: the two halves rock in different directions. Used for the hardest control moves.',lvlL:'Level',bodyL:'Body',goalL:'Goal',buseL:'Board',easier:'Easier',harder:'Harder',orig:'Close-up',nMoves:function(a,b){return a+' moves · '+b+' on the board'},clearF:'Clear filters',demoL:'Coach Bean demo',allAreas:'All',favs:'★ Favorites',byProg:'Program',noMoves:'No moves match.',inProgs:'Used in',
  remT:'Daily reminder',remS:'Coach Bean nudges you in the app at this time.',remOn:'Reminder',remTime:'Time',remIcs:'Add to calendar (.ics)',remIcsS:'Creates a repeating daily event with an alert. Works even when the app is closed.',
  remNotif:'Allow notifications',remNotifS:'Phone pop-ups only appear while the app is open or was just used (no server). Install to the home screen first on iPhone. For a sure daily alert use the calendar event.',
  remNotifOn:'Notifications allowed',remNotifNo:'Notifications not available here',nudge:'It’s your Power Bean time! Three minutes, let’s go!',remIcsDone:'Calendar file saved',
@@ -222,7 +222,7 @@ Object.assign(T.ja,{
  readyQ:'今、気になる部分の痛みは？（0〜10）',respQ:'前回のセッションのあと、翌朝の感じは…',resp:['良くなった','変わらない','悪くなった'],
  pgNext:function(d){return '次へ進む準備OK！'+d+'日目が解放されました。'},pgRepeat:'次へ進む前に、この日をもう一度やろう。',pgBack:'痛みが増えたので、1日もどしました。必要なら休んで、痛みが続くなら理学療法士に相談してね。',pgGrad:'プログラム完了！週2〜3回続けて、成果をキープしよう。',
  progDone:'完了',
- libSearch:'動きを検索',dMix:'ミックス軸 · 前は左右、かかとは前後',mixT:'ミックス軸',mixS:'前のダボはたて、かかとのダボは横向き。前とうしろが別の方向にゆれます。いちばんむずかしいコントロール用。',lvlL:'レベル',bodyL:'部位',goalL:'目的',buseL:'ボード',easier:'やさしく',harder:'むずかしく',orig:'アップ図',nMoves:function(a,b){return '全'+a+'種目 · ボード使用'+b},clearF:'条件をクリア',demoL:'コーチ・ビーンのお手本',allAreas:'すべて',favs:'★ お気に入り',byProg:'プログラム',noMoves:'該当する動きがありません。',inProgs:'使われているプログラム',
+ libSearch:'動きを検索',setupL:'設定',setupMore:'ほかの設定（面ファスナーのストリップを動かす）。それぞれ10段階のレベルがライブラリにあります：座って、キックスタンド、片足、腕組み、目を閉じる、コーナータップ、エアプレーン、エアプレーン＋ボール、ツリーポーズ、深い片足スクワット。',dMix:'ミックス軸 · 前は左右、かかとは前後',mixT:'ミックス軸',mixS:'前のダボはたて、かかとのダボは横向き。前とうしろが別の方向にゆれます。いちばんむずかしいコントロール用。',lvlL:'レベル',bodyL:'部位',goalL:'目的',buseL:'ボード',easier:'やさしく',harder:'むずかしく',orig:'アップ図',nMoves:function(a,b){return '全'+a+'種目 · ボード使用'+b},clearF:'条件をクリア',demoL:'コーチ・ビーンのお手本',allAreas:'すべて',favs:'★ お気に入り',byProg:'プログラム',noMoves:'該当する動きがありません。',inProgs:'使われているプログラム',
  remT:'毎日のリマインダー',remS:'この時間にアプリ内でコーチ・ビーンがお知らせします。',remOn:'リマインダー',remTime:'時間',remIcs:'カレンダーに追加（.ics）',remIcsS:'通知つきの毎日くり返す予定を作ります。アプリを閉じていても届きます。',
  remNotif:'通知を許可',remNotifS:'スマホの通知は、アプリを開いている時や使った直後だけ表示されます（サーバーなし）。iPhoneは先にホーム画面に追加してください。確実に通知したい場合はカレンダーの予定を使ってください。',
  remNotifOn:'通知は許可されています',remNotifNo:'この環境では通知を使えません',nudge:'パワービーンの時間だよ！3分、いこう！',remIcsDone:'カレンダーファイルを保存しました',
@@ -343,8 +343,9 @@ function applyLang(){document.documentElement.lang=S.lang;$('langBtn').textConte
 function musicIcon(){$('musicBtn').innerHTML=S.music?'<svg viewBox="0 0 24 24"><path d="M9 18a3 3 0 1 1-2-2.8V5l12-2v12a3 3 0 1 1-2-2.8V6.3L9 7.6z" fill="#ff7a45"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 18a3 3 0 1 1-2-2.8V5l12-2v12a3 3 0 1 1-2-2.8V6.3L9 7.6z" fill="#bba893"/><path d="M3 3l18 18" stroke="#bba893" stroke-width="2.4"/></svg>';
  $('musicBtn').setAttribute('aria-label',L().music)}
 function render(){applyLang();if(tab==='today')vToday();else if(tab==='progress')vProgress();else if(tab==='moves')vMoves();else vOptions()}
-function dName(d){var l=L();return d==='len'?l.dLen:d==='mix'?l.dMix:l.dCross}
-function dSym(d){return d==='len'?'↔':d==='mix'?'↔↕':'↕'}
+function setupOf(d){var r=null;(D.SETUPS||[]).forEach(function(S){if(S.d===d)r=S});return r}
+function dName(d){var l=L();if(d==='len')return l.dLen;if(d==='mix')return l.dMix;if(d==='cross')return l.dCross;var S=setupOf(d);return S?tx(S)[0]:l.dCross}
+function dSym(d){return ({len:'↔',mix:'↔↕',cross:'↕',ff:'◐',rf:'◑',med:'◿',off:'⇥',dgf:'⤢',dgh:'⤡',mix2:'↕↔'})[d]||'↕'}
 function tagsFor(x){var l=L(),h='';if(x.board){h+='<span class="tag or">'+l.board+'</span><span class="tag">'+dName(x.board.d)+'</span><span class="tag gr">'+({heel:l.lHeel,fore:l.lFore,both:l.lBoth})[x.board.load]+'</span>'}else h+='<span class="tag">'+l.offBoard+'</span>';return h}
 function tagsShort(x){var l=L(),lv=x.lvl?'<span class="tag lv'+x.lvl+'">'+tx(D.LV[x.lvl])+'</span>':'';if(!x.board)return lv+'<span class="tag">'+l.offBoard+'</span>';return lv+'<span class="tag or">'+l.board+' '+dSym(x.board.d)+'</span><span class="tag gr">'+({heel:l.lHeelS,fore:l.lForeS,both:l.lBothS})[x.board.load]+'</span>'}
 function illOf(x,side,still){if(x.demo&&window.PB_BEAN)return PB_BEAN.render(x.demo,{mirror:side==='L',still:still});var h=ILL[x.ill]?ILL[x.ill]():'';if(side==='L')h=h.replace('<svg class="ill"','<svg class="ill" style="transform:scaleX(-1)"');return h}
@@ -498,16 +499,18 @@ function pgOpen(id){
 }
 function pgAdd(id){if(!S.progs[id])S.progs[id]={active:true,day:1,max:1,started:Date.now(),log:[]};else S.progs[id].active=true;save()}
 /* ---------- library ---------- */
-var libF={q:'',area:null,prog:null,fav:false,body:null,goal:null,lvl:null,buse:null};
+var libF={q:'',area:null,prog:null,fav:false,body:null,goal:null,lvl:null,buse:null,setup:null};
+function setupObj(){var o={};(D.SETUPS||[]).forEach(function(S){o[S.id]={en:S.en[0],ja:S.ja[0]}});return o}
 function vMoves(){
  var l=L(),h='<h2 style="font-size:22px;font-weight:900;margin:6px 0">'+l.movesT+'</h2><p class="muted">'+l.movesSub+'</p>';
  h+='<div class="search"><input id="mvq" type="search" placeholder="🔍 '+l.libSearch+'" value="'+esc(libF.q)+'" autocomplete="off" enterkeyhint="search"></div>';
- h+='<div class="chips"><button data-act="lf" data-k="fav" class="'+(libF.fav?'sel':'')+'">'+l.favs+'</button><button data-act="lf" data-k="area" data-v="" class="'+(!libF.area&&!libF.prog&&!libF.fav&&!libF.body&&!libF.goal&&!libF.lvl&&!libF.buse?'sel':'')+'">'+l.allAreas+'</button>'+Object.keys(AREAS).map(function(a){return '<button data-act="lf" data-k="area" data-v="'+a+'" class="'+(libF.area===a?'sel':'')+'">'+tx(AREAS[a])+'</button>'}).join('')+'</div>';
+ h+='<div class="chips"><button data-act="lf" data-k="fav" class="'+(libF.fav?'sel':'')+'">'+l.favs+'</button><button data-act="lf" data-k="area" data-v="" class="'+(!libF.area&&!libF.prog&&!libF.fav&&!libF.body&&!libF.goal&&!libF.lvl&&!libF.buse&&!libF.setup?'sel':'')+'">'+l.allAreas+'</button>'+Object.keys(AREAS).map(function(a){return '<button data-act="lf" data-k="area" data-v="'+a+'" class="'+(libF.area===a?'sel':'')+'">'+tx(AREAS[a])+'</button>'}).join('')+'</div>';
  h+='<div class="chips"><span class="muted small" style="align-self:center;flex:none;white-space:nowrap">'+l.byProg+':</span>'+['main'].concat(Object.keys(PG)).map(function(p){return '<button data-act="lf" data-k="prog" data-v="'+p+'" class="'+(libF.prog===p?'sel':'')+'">'+progName(p)+'</button>'}).join('')+'</div>';
  function frow(k,lab,obj){return '<div class="chips"><span class="muted small" style="align-self:center;flex:none;white-space:nowrap">'+lab+':</span>'+Object.keys(obj).map(function(v){return '<button data-act="lf" data-k="'+k+'" data-v="'+v+'" class="'+(String(libF[k])===v?'sel':'')+'">'+tx(obj[v])+'</button>'}).join('')+'</div>'}
- h+=frow('buse',l.buseL,D.BUSE)+frow('lvl',l.lvlL,D.LV)+frow('body',l.bodyL,D.BODY)+frow('goal',l.goalL,D.GOALS);
+ h+=frow('setup',l.setupL,setupObj())+frow('buse',l.buseL,D.BUSE)+frow('lvl',l.lvlL,D.LV)+frow('body',l.bodyL,D.BODY)+frow('goal',l.goalL,D.GOALS);
  h+='<p class="muted small" id="mvcount"></p><div class="card" id="mvlist"></div>';
- h+='<div class="card"><h3>'+l.boardSetup+'</h3><p class="muted">'+l.boardSetupSub+'</p><div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow">'+ILL.boardTop('len','both')+'<b class="small">'+l.lenT+'</b><p class="muted small">'+l.lenS+'</p></div><div class="grow">'+ILL.boardTop('cross','both')+'<b class="small">'+l.crossT+'</b><p class="muted small">'+l.crossS+'</p></div></div><div class="row" style="align-items:flex-start"><div class="grow">'+ILL.boardTop('mix','both')+'<b class="small">'+l.mixT+'</b><p class="muted small">'+l.mixS+'</p></div></div></div>';
+ h+='<div class="card"><h3>'+l.boardSetup+'</h3><p class="muted">'+l.boardSetupSub+'</p><div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow">'+ILL.boardTop('len','both')+'<b class="small">'+l.lenT+'</b><p class="muted small">'+l.lenS+'</p></div><div class="grow">'+ILL.boardTop('cross','both')+'<b class="small">'+l.crossT+'</b><p class="muted small">'+l.crossS+'</p></div></div><div class="row" style="align-items:flex-start"><div class="grow">'+ILL.boardTop('mix','both')+'<b class="small">'+l.mixT+'</b><p class="muted small">'+l.mixS+'</p></div></div>'+
+  '<p class="muted small" style="margin-top:8px">'+l.setupMore+'</p>'+(D.SETUPS||[]).filter(function(S){return S.d!=='cross'}).map(function(S){var t=tx(S);return '<div class="row" style="align-items:flex-start"><div class="grow">'+ILL.boardTop(S.d,S.load)+'<b class="small">'+t[0]+'</b><p class="muted small">'+t[1]+' '+t[2]+'</p></div></div>'}).join('')+'</div>';
  view.innerHTML=h;moveList();
  [].forEach.call(view.querySelectorAll('.chips'),function(c){var sl=c.querySelector('button.sel');if(sl)c.scrollLeft=Math.max(0,sl.offsetLeft-c.offsetLeft-60)});
  var q=$('mvq');q.addEventListener('input',function(){libF.q=q.value;moveList()});
@@ -516,12 +519,15 @@ function progMoves(p){if(p==='main'){var o={};[1,2,3,4].forEach(function(k){var 
  var r={};PG[p].st.forEach(function(st){st.forEach(function(m){r[m]=1})});(PG[p].add||[]).forEach(function(st){st.forEach(function(m){r[m]=1})});return r}
 function moveList(){
  var l=L(),q=libF.q.trim().toLowerCase(),pm=libF.prog?progMoves(libF.prog):null;
- var ids=Object.keys(X).filter(function(id){var x=X[id];if(libF.fav&&!S.fav[id])return false;if(libF.area&&x.area!==libF.area)return false;if(pm&&!pm[id])return false;
+ var ids=Object.keys(X).filter(function(id){var x=X[id];if(libF.fav&&!S.fav[id])return false;if(libF.area&&x.area!==libF.area&&!(libF.area==='setup'&&x.setup))return false;if(libF.setup&&x.setup!==libF.setup)return false;if(pm&&!pm[id])return false;
   if(libF.body&&(x.areas||[]).indexOf(libF.body)<0)return false;if(libF.goal&&(x.goals||[]).indexOf(libF.goal)<0)return false;if(libF.lvl&&String(x.lvl)!==libF.lvl)return false;if(libF.buse&&D.buse(x)!==libF.buse)return false;
   if(q){var hay=(x.en.n+' '+x.en.sub+' '+x.ja.n+' '+x.ja.sub+' '+tx(AREAS[x.area])+' '+(x.tags||[]).map(function(g){return D.TAGS[g]?D.TAGS[g].en+' '+D.TAGS[g].ja:''}).join(' ')+' '+(x.areas||[]).map(function(g){return D.BODY[g].en+' '+D.BODY[g].ja}).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false}return true});
- var order=Object.keys(AREAS);var all=Object.keys(X);ids.sort(function(a,b){return (order.indexOf(X[a].area)-order.indexOf(X[b].area))||((X[a].lvl||1)-(X[b].lvl||1))||(all.indexOf(a)-all.indexOf(b))});
+ var order=Object.keys(AREAS);var all=Object.keys(X);var SU=(D.SETUPS||[]).map(function(S){return S.id});
+ function grp(x){return x.setup&&(x.area==='setup'||libF.area==='setup'||libF.setup)?'S:'+x.setup:x.area}
+ function gord(g){return g.indexOf('S:')===0?order.indexOf('setup')*100+SU.indexOf(g.slice(2)):order.indexOf(g)*100}
+ ids.sort(function(a,b){var ga=grp(X[a]),gb=grp(X[b]);return (gord(ga)-gord(gb))||(ga.indexOf('S:')===0?(X[a].level||0)-(X[b].level||0):0)||((X[a].lvl||1)-(X[b].lvl||1))||(all.indexOf(a)-all.indexOf(b))});
  var cnt=$('mvcount');if(cnt){var nb=ids.filter(function(i){return X[i].board}).length;cnt.textContent=l.nMoves(ids.length,nb)}
- var h='',last=null;ids.forEach(function(id){var x=X[id];if(x.area!==last){last=x.area;h+='<div class="pstate" style="margin-top:8px">'+tx(AREAS[x.area])+'</div>'}
+ var h='',last=null,SO=setupObj();ids.forEach(function(id){var x=X[id],g=grp(x);if(g!==last){last=g;h+='<div class="pstate" style="margin-top:8px">'+(g.indexOf('S:')===0?tx(AREAS.setup)+' · '+tx(SO[x.setup]):tx(AREAS[x.area]))+'</div>'}
   h+='<div class="mvr"><button class="mv" data-act="info" data-id="'+id+'"><div class="th">'+thumbOf(x)+'</div><div class="grow"><b>'+tx(x).n+'</b><div class="muted small">'+tx(x).sub+'</div><div>'+tagsShort(x)+(x.opt==='band'?'<span class="tag rd">'+l.needsBand+'</span>':'')+'</div></div></button><button class="star'+(S.fav[id]?' on':'')+'" data-act="fav" data-id="'+id+'" aria-label="favorite">'+(S.fav[id]?'★':'☆')+'</button></div>'});
  var e=$('mvlist');if(e)e.innerHTML=h||'<p class="muted">'+l.noMoves+'</p>';
 }
@@ -1036,7 +1042,7 @@ document.addEventListener('click',function(e){
   case 'pgrem':S.progs[b.dataset.id].active=false;save();var pgo2=$('pg');if(pgo2)pgo2.remove();render();break;
   case 'pgday':var pid=b.dataset.id;if(!S.progs[pid]||!S.progs[pid].active)pgAdd(pid);var pgo3=$('pg');if(pgo3)pgo3.remove();startSession({kind:'prog',prog:pid,day:+b.dataset.d});break;
   case 'gotoday':var aso=$('assess');if(aso)aso.remove();A=null;setTab('today');break;
-  case 'lf':var k=b.dataset.k;if(k==='fav'){libF.fav=!libF.fav}else if(k==='area'){libF.area=b.dataset.v||null;libF.prog=null;if(!b.dataset.v){libF.fav=false;libF.body=libF.goal=libF.lvl=libF.buse=null}}else if(k==='body'||k==='goal'||k==='lvl'||k==='buse'){libF[k]=libF[k]===b.dataset.v?null:b.dataset.v}else{libF.prog=libF.prog===b.dataset.v?null:b.dataset.v;libF.area=null}var st0=view.scrollTop;vMoves();view.scrollTop=st0;break;
+  case 'lf':var k=b.dataset.k;if(k==='fav'){libF.fav=!libF.fav}else if(k==='area'){libF.area=b.dataset.v||null;libF.prog=null;if(!b.dataset.v){libF.fav=false;libF.body=libF.goal=libF.lvl=libF.buse=libF.setup=null}}else if(k==='body'||k==='goal'||k==='lvl'||k==='buse'||k==='setup'){libF[k]=libF[k]===b.dataset.v?null:b.dataset.v}else{libF.prog=libF.prog===b.dataset.v?null:b.dataset.v;libF.area=null}var st0=view.scrollTop;vMoves();view.scrollTop=st0;break;
   case 'fav':var fid=b.dataset.id;if(S.fav[fid])delete S.fav[fid];else S.fav[fid]=1;save();AU.beep('tap');if(tab==='moves'&&!b.closest('.sheet'))moveList();else{b.innerHTML=(S.fav[fid]?'★':'☆')+' '+L().favs.replace('★ ','');if(tab==='moves')moveList()}break;
   case 'tband':S.band=!S.band;save();render();break;
   case 'trem':S.rem.on=!S.rem.on;S.rem.last=null;save();render();if(S.rem.on&&window.Notification&&Notification.permission==='default')askNotif();break;

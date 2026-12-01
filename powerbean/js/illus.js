@@ -163,6 +163,15 @@ I.heelcheck=function(k){
 /* board setup diagram (top view): which plate, dowel orientation */
 I.boardTop=function(dowel,load){
  var hl=function(on){return on?' stroke="'+AR+'" stroke-width="4"':' stroke="'+BIRD+'" stroke-width="2"'};
+ var R=function(x,y,w,h,rot){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3.5" fill="'+DOW+'" opacity=".9"'+(rot?' transform="rotate('+rot+' '+(x+w/2)+' '+(y+h/2)+')"':'')+'/>'};
+ var FL=R(58,52,74,7),FC=R(92,22,7,68),HL=R(152,52,40,7),HC=R(168,28,7,56),FLK=R(50,20,86,6)+R(50,86,86,6),HLK=R(154,26,38,6)+R(154,80,38,6);
+ var NEWD={ff:FL+HLK,rf:FLK+HL,med:R(58,84,74,7)+HL,off:R(58,70,74,7)+HL,dgf:R(58,52,74,7,-30)+HL,dgh:FL+R(152,52,40,7,-30),mix2:FC+HL};
+ if(NEWD[dowel])return '<svg class="ill mini" viewBox="0 0 240 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+  '<rect x="40" y="14" width="104" height="84" rx="22" fill="'+GRIP+'"'+hl(load==='fore'||load==='both')+'/>'+
+  '<rect x="150" y="22" width="46" height="68" rx="10" fill="'+GRIP+'"'+hl(load==='heel'||load==='both')+'/>'+
+  '<path d="M144,48 C147,52 147,60 144,64 M150,48 C147,52 147,60 150,64" stroke="'+ROPE+'" stroke-width="4" fill="none"/>'+NEWD[dowel]+
+  (dowel==='med'||dowel==='off'?'<circle cx="52" cy="'+(dowel==='med'?88:74)+'" r="4" fill="'+AR+'"/>':'')+
+  (dowel==='ff'||dowel==='rf'?'<text x="'+(dowel==='ff'?173:93)+'" y="61" font-size="16" text-anchor="middle" fill="#fff">🔒</text>':'')+'</svg>';
  var dw=dowel==='len'?'<rect x="58" y="52" width="74" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="152" y="52" width="40" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/>':
   dowel==='mix'?'<rect x="58" y="52" width="74" height="7" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="168" y="28" width="7" height="56" rx="3.5" fill="'+DOW+'" opacity=".9"/>':
   '<rect x="92" y="22" width="7" height="68" rx="3.5" fill="'+DOW+'" opacity=".9"/><rect x="168" y="28" width="7" height="56" rx="3.5" fill="'+DOW+'" opacity=".9"/>';
