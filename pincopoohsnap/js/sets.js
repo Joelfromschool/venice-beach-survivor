@@ -112,8 +112,8 @@ const SETS={
   const gp=W.place(cv.A,.12,0,0);const gry=W.yawAt(cv.A,.12);const g=PB(W,mb,gp.x,0,gp.z,gry+Math.PI/2);
   for(const z of[-5.6,5.6])for(const x of[-1.6,1.6])g.P(W.cyl(12),x,0,z,0,.75,6.4,.75,0xd8322a,'std',{ao:.8});for(const z of[-5.6,5.6])g.P(W.rbox(4.2,5,3,.15),0,0,z*1.18,0,1,1,1,0xd8322a,'std',{ao:.8});
   g.P(W.rbox(4.6,.8,16,.2),0,6.3,0,0,1,1,1,0xd8322a,'std');g.P(W.prism(),0,7.1,0,0,6.4,2.4,18,0x3a3a40,'std');g.P(W.rbox(6.8,.3,18.4,.1),0,7,0,0,1,1,1,0x2a2a30,'std');
-  g.P(W.sph(16),0,4.8,0,0,2.6,3.2,2.6,0xe8322a,'glow');g.P(W.cyl(12),0,6.2,0,0,1.8,.35,1.8,0x2a2a2a,'std');g.P(W.cyl(12),0,3.15,0,0,1.8,.35,1.8,0x2a2a2a,'std');
-  const uv=W.signUV('ピンコ門','#e8322a','#1a1a1a',{w:256,h:128,edge:'#e8322a'});g.signQuad(uv,1.32,4.8,0,Math.PI/2,1.8,.9,1);g.signQuad(uv,-1.32,4.8,0,-Math.PI/2,1.8,.9,1);
+  g.P(W.sph(16),0,5.3,0,0,2.6,2.6,2.6,0xe8322a,'glow');g.P(W.cyl(12),0,6.35,0,0,1.8,.35,1.8,0x2a2a2a,'std');g.P(W.cyl(12),0,3.95,0,0,1.8,.35,1.8,0x2a2a2a,'std');
+  const uv=W.signUV('ピンコ門','#e8322a','#1a1a1a',{w:256,h:128,edge:'#e8322a'});g.signQuad(uv,1.32,5.3,0,Math.PI/2,1.8,.9,1);g.signQuad(uv,-1.32,5.3,0,-Math.PI/2,1.8,.9,1);
   // five-storey pagoda
   SK.fit(W,.42,1,26,6,(p,ry)=>{const b=PB(W,mb,p.x,0,p.z,ry);b.P(W.rbox(9,1.2,9,.1),0,0,0,0,1,1,1,0xd8d2c4,'std');for(let k=0;k<5;k++){const s=6.4-k*.8,y=1.2+k*3.4;b.P(W.rbox(s*.62,2.4,s*.62,.1),0,y,0,0,1,1,1,0xd8322a,'std',{ao:.85});b.P(W.cone(4),0,y+2.2,0,Math.PI/4,s*1.5,1.3,s*1.5,0x3a3a40,'std');}
    b.P(W.cyl(8),0,18.2,0,0,.3,6,.3,0xd8a03a,'std');for(let k=0;k<6;k++)b.P(W.tor(Math.PI*2,.08),0,19+k*.75,0,0,.9,.9,.9,0xd8a03a,'std',{},Math.PI/2);b.occ(0,9,0,5,18,5);},{pd:16});

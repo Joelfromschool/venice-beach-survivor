@@ -167,6 +167,26 @@ GFX.motes=function(S,kind){if(!kind)return null;const n={petal:240,leaf:170,neon
     if(a<.02)discard;gl_FragColor=vec4(c,a*vA);}`});
  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=8;S.add(pts);return pts;};
 
+// ---------- v1.4.1: scenery next to the rail dissolves (dither) instead of clipping the camera ----------
+GFX.nfU={value:1};
+GFX.nearFade=function(mat){if(!mat||mat.userData.nf||mat.transparent)return;mat.userData.nf=1;const prev=mat.onBeforeCompile,pk=mat.customProgramCacheKey&&mat.customProgramCacheKey!==THREE.Material.prototype.customProgramCacheKey?mat.customProgramCacheKey.bind(mat):null;
+ mat.onBeforeCompile=function(s,r){if(prev)prev.call(this,s,r);
+  s.vertexShader='varying float vNfD;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvNfD=length(mvPosition.xyz);');
+  s.uniforms.uNfK=GFX.nfU;s.fragmentShader='varying float vNfD;uniform float uNfK;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float nf=smoothstep(.8*uNfK,1.5*uNfK,vNfD);if(nf<.999){vec2 q=floor(gl_FragCoord.xy);vec2 h=floor(q*.5);float b=fract(h.x*.5+h.y*h.y*.75)*.25+fract(q.x*.5+q.y*q.y*.75)+.03;if(nf<b)discard;}}');};
+ mat.customProgramCacheKey=()=>(pk?pk():'')+'|nf';mat.needsUpdate=true;};
+// ---------- v1.4.1: 2x sign/mural atlas so banner lettering stays crisp ----------
+W.atlasInit=function(){const k=2;const c=document.createElement('canvas');c.width=c.height=1024*k;this.atC=c;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.fillStyle='#fff';g.fillRect(0,0,1024,1024);this.atG=g;this.atX=0;this.atY=0;this.atRow=0;
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=GFX.aniso||8;this.atT=t;};
+// crisp sign lettering: solid darker outline + hard drop instead of a soft translucent halo
+const darker=(c,k)=>{const x=new C();try{x.setStyle(c);}catch(e){return 'rgba(0,0,0,.6)';}x.multiplyScalar(k);return '#'+x.getHexString();};
+const signOrig=W.signUV;
+W.signUV=function(text,bg,fg,opt){opt=opt||{};if(opt.neon)return signOrig.call(this,text,bg,fg,opt);const w=opt.w||256,h=opt.h||64;const r=this.atAlloc(w,h);const g=this.atG;g.save();g.translate(r.x,r.y);
+ g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=opt.edge||'rgba(255,255,255,.9)';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
+ const F=fs=>`900 ${fs}px "Chewy","Hiragino Sans","Arial Rounded MT Bold","Arial Black",sans-serif`;g.textAlign='center';g.textBaseline='middle';let fs=opt.fs||h*.62;g.font=F(fs);while(g.measureText(text).width>w*.86&&fs>10){fs-=2;g.font=F(fs);}
+ const ol=darker(fg,.42);g.lineJoin='round';g.miterLimit=2;
+ g.fillStyle=ol;g.fillText(text,w/2+fs*.03,h/2+2+fs*.05);
+ g.lineWidth=Math.max(2,fs*.1);g.strokeStyle=ol;g.strokeText(text,w/2,h/2+2);g.fillStyle=fg;g.fillText(text,w/2,h/2+2);
+ g.restore();this.atT.needsUpdate=true;return this.atUV(r);};
 // ---------- course build hook ----------
 const buildOrig=W.build;
 W.build=function(co,S){GFX.cfg=GC[co.id]||GC.venice;const cv=buildOrig.call(this,co,S);const V=this.VIS,g=GFX.cfg,R=G.renderer;
@@ -179,9 +199,10 @@ W.build=function(co,S){GFX.cfg=GC[co.id]||GC.venice;const cv=buildOrig.call(this
  // micro detail on ground / paths / strips
  S.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const m=o.material;if(m.isMeshLambertMaterial&&m.map&&o.receiveShadow&&!o.castShadow){GFX.addDetail(m,o===this.ground?9:2.2,o===this.ground?.34:.26);}});
  this.motes=GFX.motes(S,g.motes);
+ if(!/[?&]nonf/.test(location.search)){const M=this.MATS||{};for(const k of['std','fol','glass','glow','sign','signB','scr'])GFX.nearFade(M[k]);S.traverse(o=>{if(o.isInstancedMesh&&o.material&&!Array.isArray(o.material))GFX.nearFade(o.material);});}
  return cv;};
 const updOrig=W.update;
-W.update=function(dt,t,cam){updOrig.call(this,dt,t,cam);if(this.motes)this.motes.material.uniforms.uCam.value.copy(cam.position);GFX.tick(dt);};
+W.update=function(dt,t,cam){updOrig.call(this,dt,t,cam);if(this.motes)this.motes.material.uniforms.uCam.value.copy(cam.position);GFX.nfU.value=1+((typeof G!=='undefined'&&G.zoom)||1)*.6-.6;GFX.tick(dt);};
 
 // ---------- rounder, friendlier crowd folk (instanced: clothes, skin, pants, hair) ----------
 W.makeCrowd=function(S){const L=this.CR;if(!L.length)return;const n=L.length;const night=this.VIS.night;
