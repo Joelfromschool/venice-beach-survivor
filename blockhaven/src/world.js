@@ -1,6 +1,6 @@
 // Voxel world: storage, authored-procedural generation, light propagation and edits.
-import {BLOCKS,B} from './blocks.js?v=1.4.0';
-import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.4.0';
+import {BLOCKS,B} from './blocks.js?v=1.5.0';
+import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.5.0';
 export const SEA=20;
 export class World{
  constructor(kind='over',W=256,D=256,H=64){this.kind=kind;this.W=W;this.D=D;this.H=H;const n=W*D*H;this.data=new Uint8Array(n);this.sky=new Uint8Array(n);this.blk=new Uint8Array(n);this.hm=new Uint8Array(W*D);this.edits=new Map();this.meta=new Map();this.pois={};this.dirty=new Set();this.urgent=new Set();this.biome=new Uint8Array(W*D);this.protect=[]}
@@ -363,6 +363,11 @@ export function generateCoast(seed=310){const W=128,D=256,H=64;const w=new World
  {const hx=62,hz=100;for(let x=hx-4;x<=hx+4;x++)for(let z=hz-4;z<=hz+4;z++){const y=w.surface(x,z);for(let yy=y;yy<y+6;yy++)w.raw(x,yy,z,0)}for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const y=w.surface(hx+dx,hz+dz);w.raw(hx+dx,y,hz+dz,B.fence);w.raw(hx+dx,y+1,hz+dz,B.lantern)}P.housePlot={x:hx,y:w.surface(hx,hz),z:hz}}
  // lanterns on the boardwalk edge every few steps
  for(let z=120;z<D-4;z+=12){if(z>=154&&z<=166)continue;if(w.get(91,24,z)===0&&w.get(91,23,z)===B.concrete)w.raw(91,24,z,B.lantern)}
+ // ---- v1.5: beach volleyball court next to Flex Beach (Bronny's games) ----
+ {const X0=64,X1=80,Z0=117,Z1=130,ZN=123,Y=22;for(let x=X0-1;x<=X1+2;x++)for(let z=Z0-1;z<=Z1;z++){for(let y=Y-3;y<=Y;y++)w.raw(x,y,z,B.sand);for(let y=Y+1;y<Y+9;y++)w.raw(x,y,z,0)}
+  for(let x=X0;x<=X1;x++){w.raw(x,Y,Z0,B.felt_white);w.raw(x,Y,Z1,B.felt_white)}for(let z=Z0;z<=Z1;z++){w.raw(X0,Y,z,B.felt_white);w.raw(X1,Y,z,B.felt_white)}
+  for(const x of[X0-1,X1+1]){for(let y=Y+1;y<=Y+2;y++)w.raw(x,y,ZN,B.fence);w.raw(x,Y+3,ZN,B.lantern)}
+  P.court={x0:X0,x1:X1,z0:Z0,z1:Z1,zn:ZN+.5,y:Y+1,box:[X0-2,Y-4,Z0-2,X1+3,Y+10,Z1+1]}}
  // cast hanging out on the coast
  const at=(id,x,z)=>({id,x:x+.5,y:w.surface(x,z),z:z+.5});
  P.npcs=[at('bronny',74,142),at('bean',109,238),at('pooping',72,196),at('pooh',62,52),at('kermit',112,70)];

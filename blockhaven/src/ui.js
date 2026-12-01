@@ -1,12 +1,12 @@
 // Chunky pixel-style DOM UI for Blockhaven: HUD, hotbar, bag, crafting, kiln, chest, shop, dialog, menus.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.4.0';
-import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.4.0';
-import {T,tx,itemName} from './i18n.js?v=1.4.0';
-import * as Tut from './tutorial.js?v=1.4.0';
-import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.4.0';
-import {makeModel,animate} from './models.js?v=1.4.0';
-import {sfx,audioWake} from './audio.js?v=1.4.0';
+import {G,VERSION} from './state.js?v=1.5.0';
+import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.5.0';
+import {T,tx,itemName} from './i18n.js?v=1.5.0';
+import * as Tut from './tutorial.js?v=1.5.0';
+import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.5.0';
+import {makeModel,animate} from './models.js?v=1.5.0';
+import {sfx,audioWake} from './audio.js?v=1.5.0';
 const $=s=>document.querySelector(s);
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -38,7 +38,7 @@ const root=$('#ui');
 root.innerHTML=`
 <div id="hud" class="hidden">
  <div id="crosshair"></div>
- <div id="topbar"><button id="bPause" class="btn sq" aria-label="pause">❚❚</button><div id="questbox"></div><div id="topright"><button id="bMap" class="btn sq">🗺</button><button id="bView" class="btn sq">👁</button></div></div>
+ <div id="topbar"><button id="bPause" class="btn sq" aria-label="pause">❚❚</button><div id="questbox"></div><div id="topright"><button id="bPhoto" class="btn sq" aria-label="photo">📷</button><button id="bMap" class="btn sq">🗺</button><button id="bView" class="btn sq">👁</button></div></div>
  <div id="bossbar" class="hidden"><div class="bname"></div><div class="btrack"><div class="bfill"></div></div></div>
  <div id="action"></div>
  <div id="toasts"></div>
@@ -73,7 +73,7 @@ root.innerHTML=`
 $('#loading .llogo').src=logo('BLOCKHAVEN');
 const hotbar=$('#hotbar');for(let i=0;i<9;i++){const s=h('div','slot hb');s.dataset.i=i;s.addEventListener('click',()=>{A().P.sel=i;dirty()});s.addEventListener('touchstart',e=>{e.preventDefault();A().P.sel=i;dirty()},{passive:false});hotbar.appendChild(s)}
 const tapBtn=(id,fn)=>{const el=$(id);el.addEventListener('click',e=>{e.preventDefault();audioWake();sfx('ui');fn()});el.addEventListener('touchend',e=>{e.preventDefault();audioWake();sfx('ui');fn()},{passive:false})};
-tapBtn('#bPause',()=>pause());tapBtn('#bBag',()=>inventory('inv'));tapBtn('#bMap',()=>inventory('map'));tapBtn('#bView',()=>{G.view=(G.view+1)%3});tapBtn('#questbox',()=>inventory('quests'));
+tapBtn('#bPause',()=>pause());tapBtn('#bBag',()=>inventory('inv'));tapBtn('#bMap',()=>inventory('map'));tapBtn('#bPhoto',()=>A().startPhoto());tapBtn('#bView',()=>{G.view=(G.view+1)%3});tapBtn('#questbox',()=>inventory('quests'));
 Tut.attach({toast,inventory,isOpen:()=>!!panelKind,closePanel,dirty,banner,getPanelKind:()=>panelKind});
 Tut.bindLessonDom();
 // ---------- slot rendering ----------
@@ -141,7 +141,7 @@ export function inventory(tab='inv'){const P=A().P;if(!G.inGame)return;
   const right=h('div','invright');const grid=h('div','grid main');for(let i=9;i<36;i++)grid.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{onDouble:()=>A().equipFromSlot(i)}));right.appendChild(grid);
   const hb=h('div','grid hot');for(let i=0;i<9;i++)hb.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{cls:'hb',onDouble:()=>{if(def(P.inv[i].id).armor!==undefined)A().equipFromSlot(i);else{P.sel=i;closePanel()}}}));right.appendChild(hb);
   const info=h('div','iteminfo');right.appendChild(info);right.appendChild(h('div','help',T('tapmove')));
-  const row=h('div','row');row.appendChild(btn('⇅ '+T('sortInv'),()=>{A().sortInv();selSlot=null;sfx('ui');dirty()}));row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.4.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
+  const row=h('div','row');row.appendChild(btn('⇅ '+T('sortInv'),()=>{A().sortInv();selSlot=null;sfx('ui');dirty()}));row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.5.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
   body.appendChild(right);p.appendChild(body);p._info=info},
  ()=>{P_.querySelectorAll('.slot').forEach(e=>e._draw&&e._draw());const info=P_._info;if(info){const s=selSlot&&selSlot.get();info.innerHTML=s?itemInfo(s):''}})}
 function itemInfo(s){const d=def(s.id);let t=`<b>${esc(itemName(s.id))}</b>`;if(d.dmg&&d.tool==='sword')t+=` · ⚔${d.dmg}`;if(d.def)t+=` · 🛡${d.def}`;if(d.food)t+=` · 🍎+${d.food[0]}`;if(d.dur&&s.dur!==undefined)t+=` · ${s.dur}/${d.dur}`;return t}
@@ -220,7 +220,7 @@ const fmtTime=s=>{s=Math.floor(s);const hh=Math.floor(s/3600),mm=Math.floor(s/60
 export function ending(){document.exitPointerLock?.();openPanel('ending',p=>{const cast=['pinco','bean','pooh','pooping','bronny','kermit','asmon'];p.innerHTML=`<img class="elogo" src="${logo('BLOCKHAVEN')}"><div class="deadt">${T('theend')}</div><div class="cast">${cast.map(c=>`<div><img src="${portrait(c)}"><span>${esc(tx(NPC[c].name))}</span></div>`).join('')}</div><div class="help">${T('credits')}</div><div class="help">${T('stats',{t:fmtTime(G.playtime),k:G.stats.kills,m:G.stats.mined,c:G.stats.crafted})}</div>`;
   p.appendChild(btn(T('keepplaying'),()=>{closePanel(true);G.mode='play';A().save()},'go big'));p.appendChild(btn(T('quit'),()=>{closePanel(true);A().toTitle()}))})}
 // ---------- pause & options ----------
-export function pause(){if(!G.inGame||panelKind==='pause'||G.mode==='dialog'||G.mode==='dead'||G.mode==='cinema')return;openPanel('pause',p=>{p.innerHTML='';p.appendChild(h('div','ptitle center',T('paused')));const col=h('div','col');col.appendChild(btn(T('resume'),()=>closePanel(),'go big'));col.appendChild(btn(T('inventory'),()=>inventory('inv'),'big'));col.appendChild(btn(T('quests'),()=>inventory('quests'),'big'));col.appendChild(btn(T('howto'),()=>howToPlay(),'big'));col.appendChild(btn(T('options'),()=>options(),'big'));col.appendChild(btn(T('quit'),()=>{closePanel(true);A().toTitle()},'big'));col.appendChild(pickerLink());col.appendChild(h('div','help',T('version',{v:VERSION})));p.appendChild(col)})}
+export function pause(){if(!G.inGame||panelKind==='pause'||G.mode==='dialog'||G.mode==='dead'||G.mode==='cinema')return;openPanel('pause',p=>{p.innerHTML='';p.appendChild(h('div','ptitle center',T('paused')));const col=h('div','col');col.appendChild(btn(T('resume'),()=>closePanel(),'go big'));col.appendChild(btn(T('inventory'),()=>inventory('inv'),'big'));col.appendChild(btn(T('quests'),()=>inventory('quests'),'big'));{const r3=h('div','row prow3');r3.appendChild(btn('🏆 '+T('achT'),()=>achievements()));r3.appendChild(btn('🐾 '+T('petsT'),()=>pets()));r3.appendChild(btn('📷 '+T('phT'),()=>{closePanel(true);A().startPhoto()}));col.appendChild(r3)}col.appendChild(btn(T('howto'),()=>howToPlay(),'big'));col.appendChild(btn(T('options'),()=>options(),'big'));col.appendChild(btn(T('quit'),()=>{closePanel(true);A().toTitle()},'big'));col.appendChild(pickerLink());col.appendChild(h('div','help',T('version',{v:VERSION})));p.appendChild(col)})}
 function pickerLink(){const a=h('a','btn big picker',T('picker'));a.href='https://joelfromschool.github.io/venice-beach-survivor/';a.onclick=()=>{try{A().save()}catch(e){}};return a}
 export function options(){const O=G.opt;const from=panelKind==='pause'?'pause':G.inGame?'pause':'title';openPanel('options',p=>{p.innerHTML='';p.appendChild(head(T('options')));const l=h('div','opts');
   const row=(label,ctrl)=>{const r=h('div','orow');r.appendChild(h('span','olab',label));r.appendChild(ctrl);l.appendChild(r)};
@@ -251,6 +251,10 @@ export function howToPlay(){
   house:`<div class="htp-ill"><img src="${iconURL(B.door)}" style="width:56px;height:56px;image-rendering:pixelated"><b style="font-size:28px">✋</b></div>`,
   build:`<div class="htp-ill">${[B.window,B.stucco_coral,B.roof_tile,B.lantern].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   home:`<div class="htp-ill">${[174,175,176,177,179].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
+  pets:`<div class="htp-ill"><img src="${portrait('cat')}" style="width:64px;height:64px;image-rendering:pixelated"><img src="${portrait('dog')}" style="width:64px;height:64px;image-rendering:pixelated"></div>`,
+  honey:`<div class="htp-ill">${[180,163,176].map(id=>`<img src="${iconURL(id)}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}<img src="${portrait('pooh')}" style="width:60px;height:60px"></div>`,
+  games:`<div class="htp-ill"><img src="${portrait('bronny')}" style="width:64px;height:64px"><b style="font-size:30px">🏐 💪</b><img src="${portrait('bean')}" style="width:64px;height:64px"></div>`,
+  photo:`<div class="htp-ill"><b style="font-size:34px">📷 🏆</b></div>`,
   pet:`<div class="htp-ill"><img src="${portrait('cat')}" style="width:72px;height:72px;image-rendering:pixelated">${[168,173].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   reef:`<div class="htp-ill">${[B.coral_pink,B.glow_coral,172,171].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   fish:`<div class="htp-ill">${[170,168,169].map(id=>`<img src="${iconURL(id)}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}</div>`,
@@ -261,9 +265,9 @@ export function howToPlay(){
   quests:`<div class="htp-ill"><span class="qarrow">▲</span><b>💬</b><b class="btn sq">🗺</b></div>`,
   coast:`<div class="htp-ill"><b style="font-size:36px">🔔</b></div>`
  };
- const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish','reef','home','pet'];
- const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT',reef:'htpReefT',home:'htpHomeT',pet:'htpPetT'};
- const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB',reef:'htpReefB',home:'htpHomeB',pet:'htpPetB'};
+ const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish','reef','home','pet','pets','honey','games','photo'];
+ const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT',reef:'htpReefT',home:'htpHomeT',pet:'htpPetT',pets:'htpPetsT',honey:'htpHoneyT',games:'htpGamesT',photo:'htpPhotoT'};
+ const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB',reef:'htpReefB',home:'htpHomeB',pet:'htpPetB',pets:'htpPetsB',honey:'htpHoneyB',games:'htpGamesB',photo:'htpPhotoB'};
  const goBack=()=>{if(from==='pause')pause();else if(from==='options')options();else{closePanel();title()}};
  document.querySelector('#title')?.classList.add('hidden');
  openPanel('howto',p=>{
@@ -307,3 +311,26 @@ async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now
 $('#update button').addEventListener('click',()=>{try{A().save()}catch(e){}location.reload()});
 setTimeout(checkVersion,4000);setInterval(checkVersion,90000);
 export function map(){inventory('map')}
+// ---------- v1.5: achievements, pets, pet names ----------
+let achQ=[],achBusy=false;
+export function achPop(icon,name){achQ.push([icon,name]);if(!achBusy)nextAch()}
+function nextAch(){const q=achQ.shift();if(!q){achBusy=false;return}achBusy=true;const el=h('div','achpop',`<img src="${iconURL(q[0])}"><div><i>🏆 ${esc(T('achGot'))}</i><b>${esc(q[1])}</b></div>`);document.querySelector('#ui').appendChild(el);requestAnimationFrame(()=>el.classList.add('in'));setTimeout(()=>el.classList.remove('in'),2800);setTimeout(()=>{el.remove();nextAch()},3200)}
+export function achievements(){const back=G.inGame;sfx('pop');openPanel('ach',p=>{p.innerHTML='';p.appendChild(head(T('achT')));const L=A().achList();const got=L.filter(a=>a.done).length;
+ p.appendChild(h('div','bdpct',`<b>${got}/${L.length}</b><span>${esc(T('achSub'))}</span>`));const l=h('div','achlist');
+ for(const a of L){const prog=a.goal&&!a.done?`<div class="bdbar"><i style="width:${Math.round(Math.min(1,a.have/a.goal)*100)}%"></i><span>${Math.min(a.have,a.goal)}/${a.goal}</span></div>`:'';l.appendChild(h('div','achrow'+(a.done?' done':''),`<img src="${iconURL(a.icon)}"><div><b>${a.done?'✔ ':''}${esc(T('ach_'+a.id))}</b><span>${esc(T('achd_'+a.id))}</span>${prog}</div>`))}
+ p.appendChild(l);const r=h('div','row');r.appendChild(btn(T('back'),()=>{if(back)pause();else closePanel()},'go'));p.appendChild(r)})}
+export function pets(){sfx('pop');openPanel('pets',p=>{p.innerHTML='';p.appendChild(head(T('petsT')));const L=A().petApi('list');
+ if(!L.length){p.appendChild(h('div','whelp',esc(T('petsNone'))))}
+ else{p.appendChild(h('div','whelp',esc(T('petsHelp',{n:String(L.length)}))));const l=h('div','petlist');
+  for(const r of L){const row=h('div','petrow',`<img src="${portrait(r.kind||'cat')}"><div class="ptx"><b>${esc(r.label)}</b><span>${esc(T(r.kind==='dog'?'petDog':'petCat'))} · ${esc(r.sit?T('petWaiting',{place:tx(PLACE[r.dim]||'')}):T('petWithYou'))}</span></div>`);
+   const bs=h('div','petbtns');bs.appendChild(btn('✎',()=>petRename(r,false),'sq'));bs.appendChild(btn(r.sit?T('petFollow'):T('petSit'),()=>{A().petApi('toggle',r.uid);pets()},'chip'));if(r.sit)bs.appendChild(btn(T('petCall'),()=>{A().petApi('call',r.uid);toast(T('petCalled',{name:r.label}));pets()},'chip go'));
+   bs.appendChild(btn('✕',()=>confirmPet(r),'sq'));row.appendChild(bs);l.appendChild(row)}p.appendChild(l)}
+ const rr=h('div','row');rr.appendChild(btn(T('back'),()=>pause(),'go'));p.appendChild(rr)})}
+function confirmPet(r){openPanel('confirm',p=>{p.innerHTML=`<div class="ctxt">${esc(T('petReleaseQ',{name:r.label}))}</div>`;const row=h('div','row');row.appendChild(btn(T('yes'),()=>{A().petApi('release',r.uid);toast(T('petReleased',{name:r.label}));pets()},'go'));row.appendChild(btn(T('no'),()=>pets()));p.appendChild(row)})}
+export function petRename(r,isNew){sfx('ui');openPanel('wrename',p=>{p.innerHTML='';p.appendChild(head(isNew?T('petNameNew'):T('petRenameT')));p.appendChild(h('div','htp-ill',`<img src="${portrait(r.kind||'cat')}" style="width:84px;height:84px;image-rendering:pixelated">`));p.appendChild(h('div','whelp',esc(T('petRenameHelp'))));
+ const inp=document.createElement('input');inp.type='text';inp.maxLength=16;inp.className='wsname';inp.value=r.name||'';inp.placeholder=T(r.kind==='dog'?'dogName':'petName');inp.setAttribute('autocomplete','off');inp.setAttribute('enterkeyhint','done');inp.spellcheck=false;p.appendChild(inp);
+ const after=()=>{if(isNew)closePanel();else pets()};
+ const done=()=>{const v=inp.value.trim();A().petApi('rename',r.uid,v);inp.blur();toast(T('petRenamed',{name:v||T(r.kind==='dog'?'dogName':'petName')}));after()};
+ inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();done()}});
+ const row=h('div','wrbtns');row.appendChild(btn(isNew?T('petKeep'):T('wsCancel'),()=>{inp.blur();after()},''));row.appendChild(btn(T('wsSave'),done,'go'));p.appendChild(row);
+ if(!isNew)setTimeout(()=>{try{inp.focus();inp.select()}catch(err){}},60)})}

@@ -1,5 +1,5 @@
 // Original WebAudio sound effects and generative ambient music (no samples, no speech).
-import {G} from './state.js?v=1.4.0';
+import {G} from './state.js?v=1.5.0';
 let ctx=null,master,sfxBus,musicBus,verb,started=false;
 export function audioWake(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);sfxBus=ctx.createGain();sfxBus.connect(master);musicBus=ctx.createGain();musicBus.gain.value=.0;musicBus.connect(master);
  // simple feedback-delay "room" for music
@@ -44,7 +44,14 @@ export function sfx(name,arg){if(!ctx||!G.opt.sound)return;const t=ctx.currentTi
  case'coin':tone(t,1568,.06,.15,'square');tone(t+.06,2093,.18,.12,'square');break;
  case'sleep':[392,330,262].forEach((f,i)=>tone(t+i*.3,f,.6,.1,'sine'));break;
  case'quest':[523,659,784,1046,1318].forEach((f,i)=>tone(t+i*.08,f,.4,.13,'triangle'));break;
- case'fanfare':[392,523,659,784,659,784,1046].forEach((f,i)=>tone(t+i*.14,f,.45,.16,'triangle'));break}}
+ case'fanfare':[392,523,659,784,659,784,1046].forEach((f,i)=>tone(t+i*.14,f,.45,.16,'triangle'));break
+ case'beat':{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g);g.connect(sfxBus);env(g,t,.003,.16,.5);o.start(t);o.stop(t+.25);nz(t,.03,7000,1,.06,'highpass');break}
+ case'perfect':tone(t,1046,.08,.13,'triangle');tone(t+.05,1568,.12,.11,'triangle');break;
+ case'bump':nz(t,.07,600,1.2,.45);tone(t,260,.09,.25,'sine',.6);break;
+ case'buzz':{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(210+r*30,t);o.frequency.linearRampToValueAtTime(240+r*40,t+.5);f.type='bandpass';f.frequency.value=900;f.Q.value=2;o.connect(f);f.connect(g);g.connect(sfxBus);env(g,t,.08,.55,.06);o.start(t);o.stop(t+.7);break}
+ case'shutter':nz(t,.04,3000,1,.4);nz(t+.07,.05,2200,1,.3);tone(t,1800,.03,.08,'square');break;
+ case'woof':tone(t,300,.07,.3,'sawtooth',.55);nz(t,.06,700,1.5,.25);tone(t+.13,280,.08,.25,'sawtooth',.5);nz(t+.13,.06,650,1.5,.2);break;
+ case'meow':{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(620+r*80,t);o.frequency.linearRampToValueAtTime(860+r*80,t+.12);o.frequency.exponentialRampToValueAtTime(520,t+.38);f.type='lowpass';f.frequency.value=2200;o.connect(f);f.connect(g);g.connect(sfxBus);env(g,t,.03,.36,.16);o.start(t);o.stop(t+.45);break}}}
 // ---------- generative music ----------
 const MOODS={
  title:{scale:[0,2,4,7,9,12,14,16],root:57,tempo:.62,density:.55,pad:true},

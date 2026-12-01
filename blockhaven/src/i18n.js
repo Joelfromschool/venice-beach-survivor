@@ -1,6 +1,6 @@
 // English + Japanese strings for Blockhaven UI, items and the intro captions.
-import {G} from './state.js?v=1.4.0';
-import {def} from './blocks.js?v=1.4.0';
+import {G} from './state.js?v=1.5.0';
+import {def} from './blocks.js?v=1.5.0';
 const S={
  title:['Blockhaven','ブロックヘイブン'],subtitle:['A voxel adventure in Honeyvale','ハニーヴェイルのボクセル冒険'],
  newgame:['New Adventure','新しい冒険'],cont:['Continue','つづきから'],options:['Options','設定'],picker:['◀ Game Picker','◀ ゲーム選択'],intro:['Watch Intro','オープニング'],
@@ -161,3 +161,43 @@ export const lang=()=>G.opt&&G.opt.lang==='ja'?1:0;
 export function T(k,vars){const e=S[k];let s=e?e[lang()]:k;if(vars)for(const[a,b]of Object.entries(vars))s=s.split('{'+a+'}').join(b);return s}
 export function tx(o){if(!o)return'';if(typeof o==='string')return o;return lang()?(o.ja||o.en):o.en}
 export function itemName(id){const d=def(id);if(!d)return'?';let k=d.key||'';if(/^wheat\d/.test(k))k='wheat0';if(N[k])return N[k][lang()];const m=k.match(/^(wood|stone|iron|star|felt)_(\w+)$/);if(m&&PART[m[2]]){const t=TIER[m[1]][lang()],p=PART[m[2]][lang()];return lang()?t+p:t+' '+p}return k}
+// ---------- v1.5 strings: pets, honey farm, volleyball, workout, photo mode, achievements ----------
+Object.assign(S,{
+ dogName:['Biscuit','ビスケ'],sitNoRoom:['No headroom: clear the block above the chair to sit.','頭の上がつかえている：いすの上のブロックをどかそう。'],petMax:['You already have 3 pets. Release one in Pause › Pets to make room.','なかまはもう3匹いるよ。一時停止 › なかま から1匹お別れすると空きができる。'],
+ dogNeedMeatT:['This pup wants meat. Hold raw or cooked mutton and tap ✋ Use.','この子犬はお肉がほしいみたい。生か焼いたマトンを持って✋で使おう。'],dogMore:['Woof! One more bite!','ワン！もう一口！'],
+ dogTamedB:['Tap ✋ Use on {name} to stay or follow. Pups dig up little treasures every few minutes.','{name}に✋で「まて／ついてきて」。子犬は数分ごとに小さなお宝をほり出すよ。'],
+ dogFeed:['Feed mutton','マトンをあげる'],dogNeedMeat:['Hold mutton to befriend','マトンを持つと仲良くなれる'],
+ petsT:['Pets','なかま'],petsNone:['No pets yet. Stray cats roam Honeyvale (they love fish) and pups play in the Coast parks (they love mutton).','まだなかまはいないよ。ハニーヴェイルにはノラネコ（魚が好き）、コーストの公園には子犬（マトンが好き）がいるよ。'],
+ petsHelp:['{n}/3 pets. Tap ✎ to rename.','なかま {n}/3。✎で名前を変えられるよ。'],petDog:['Dog','イヌ'],petCat:['Cat','ネコ'],petWaiting:['waiting in {place}','{place}で待っている'],petWithYou:['with you','いっしょ'],
+ petCall:['Call','よぶ'],petCalled:['{name} is on the way!','{name}がかけつけた！'],petReleaseQ:['Say goodbye to {name}? They will go back to the wild.','{name}とお別れする？野生にもどるよ。'],petReleased:['{name} waved goodbye.','{name}は手をふって去っていった。'],
+ petNameNew:['Name your new friend','新しいなかまに名前を'],petRenameT:['Rename pet','名前を変える'],petRenameHelp:['Up to 16 letters. The name floats above your pet.','16文字まで。名前はなかまの頭の上に出るよ。'],petRenamed:['Hello, {name}!','よろしくね、{name}！'],petKeep:['Keep default','このままでOK'],
+ hiveTake:['Collect honey ×{n}','はちみつを取る ×{n}'],hiveCheck:['Check the hive','巣箱を見る'],hiveBusy:['The bees are busy ({n} flowers nearby). Come back when honey drips.','ハチががんばってる（近くの花 {n}）。はちみつが垂れてきたらまた来てね。'],
+ hiveNoFlowers:['No flowers nearby! Plant flowers or place flower pots within 4 blocks.','近くに花がない！4ブロック以内に花か植木ばちを置こう。'],hiveSellTip:['Pooh buys honey jars. Talk to him and pick 🍯 Sell honey.','プーははちみつを買ってくれる。話しかけて「🍯 はちみつを売る」を選ぼう。'],
+ hiveAsk:['🐝 Honey farm?','🐝 はちみつ作り？'],hiveSell:['🍯 Sell honey ({n})','🍯 はちみつを売る（{n}）'],hiveNoHoney:['No honey jars to sell yet.','売れるはちみつがまだないよ。'],hiveSold:['Sold {n} honey for {c} coins.','はちみつ{n}個を{c}コインで売った。'],
+ vbPlay:['🏐 Volleyball','🏐 ビーチバレー'],vbCoastOnly:['Bronny plays at the beach court next to Flex Beach on the Coast.','ブロニーはコーストのフレックスビーチ横のコートでプレーしているよ。'],vbYou:['You','あなた'],vbThem:['Bronny','ブロニー'],vbRally:['Rally','ラリー'],
+ vbHow:['Stand on the yellow ring, tap ✋ or ⛏ to bump. First to 5!','黄色い輪に立って✋か⛏でトス。5点先取！'],vbNice:['Nice set!','ナイストス！'],vbHit:['Bump!','トス！'],vbWait:['Wait for it...','まだまだ…'],vbFar:['Too far!','遠すぎる！'],
+ vbPointYou:['Your point!','あなたの得点！'],vbPointThem:['Bronny scores!','ブロニーの得点！'],vbQuit:['Game called off.','試合は中止。'],vbWinT:['You beat Bronny!','ブロニーに勝った！'],vbLoseT:['Bronny wins this one','ブロニーの勝ち'],vbScore:['{a} – {b} · best rally {r}','{a} – {b} ・ 最高ラリー {r}'],vbBump:['🏐 Bump!','🏐 トス！'],
+ wkPlay:['💪 Muscle Beach workout','💪 マッスルビーチ・トレーニング'],wkTitle:['Muscle Beach Workout','マッスルビーチ・トレーニング'],wkLift:['LIFT!','あげる！'],wkHi:['Pea power! Tap when the 💪 hits the ring!','ピーパワー！💪が輪に重なったらタップ！'],
+ wkPerfect:['PERFECT','パーフェクト'],wkGood:['GOOD','グッド'],wkMiss:['MISS','ミス'],wkCheer1:['Hnnng! Strong!','ふんっ！強い！'],wkCheer2:['Like a bean pole!','インゲン並みにまっすぐ！'],wkCheer3:['Pod squad!','さやチーム最高！'],
+ wkSquat:['Squats','スクワット'],wkPress:['Overhead press','ショルダープレス'],wkJump:['Star jumps','ジャンピングジャック'],wkSay1:['Squats! Down... and up!','スクワット！下げて…上げて！'],wkSay2:['Press it to the sky! Off-beat too!','空まで持ち上げて！裏拍もあるよ！'],wkSay3:['Last set! Faster!','ラストセット！もっと速く！'],
+ wkQuit:['Workout stopped.','トレーニング中止。'],wkPumped:['💪 Pumped! You run faster and jump higher for a while.','💪 パンプアップ！しばらく速く走れて高くジャンプできる。'],wkPumpedEnd:['The pump wore off.','パンプアップが切れた。'],
+ wkRank:['Workout rank {r}!','トレーニング ランク {r}！'],wkResult:['Perfect {p} · Good {g} · Miss {m} · best combo {c}','パーフェクト {p} ・ グッド {g} ・ ミス {m} ・ 最大コンボ {c}'],
+ phT:['Photo','写真'],phf_none:['Normal','ふつう'],phf_warm:['Warm','あたたか'],phf_mono:['Mono','モノクロ'],phf_retro:['Retro','レトロ'],phf_dream:['Dream','ゆめいろ'],
+ phHint:['Drag to look around · slider to zoom · 👤 hide yourself · 🙌 pose','ドラッグで回す・スライダーでズーム・👤で自分を消す・🙌でポーズ'],phSave:['Save','保存'],phShare:['Share','共有'],phBack:['Back','もどる'],phTip:['On iPhone, press and hold the photo to save it.','iPhoneでは写真を長押しすると保存できるよ。'],
+ achT:['Achievements','実績'],achGot:['Achievement!','実績解除！'],achSub:['unlocked','解除'],
+ ach_craft:['Handy','ものづくり'],achd_craft:['Craft anything.','何かをクラフトする。'],ach_miner:['Deep Digger','ほりほり名人'],achd_miner:['Mine 250 blocks.','ブロックを250個こわす。'],
+ ach_hunter:['Gloom Buster','グルーム退治'],achd_hunter:['Defeat 30 creatures.','モンスターを30体たおす。'],ach_home:['Homeowner','マイホーム'],achd_home:['Build a real house.','本物の家を建てる。'],
+ ach_warp:['Shortcut','ちかみち'],achd_warp:['Place 2 waystones.','ワープ石を2つ置く。'],ach_comfy:['Comfy','くつろぎ'],achd_comfy:['Sit on a chair.','いすにすわる。'],
+ ach_decor:['Decorator','インテリア上手'],achd_decor:['Place 10 pieces of furniture.','家具を10個置く。'],ach_fisher:['Angler','つり人'],achd_fisher:['Catch 10 fish.','魚を10ぴきつる。'],
+ ach_surfer:['Surf\'s Up','波乗り'],achd_surfer:['Ride a wave on the surfboard.','サーフボードで波に乗る。'],ach_wreck:['Salvager','サルベージ'],achd_wreck:['Open the chest in the sunken ship.','沈没船の宝箱を開ける。'],
+ ach_diver:['Deep Diver','深海ダイバー'],achd_diver:['Swim to the floor of the deep reef.','深いサンゴ礁の底まで泳ぐ。'],ach_shells:['Beachcomber','貝がらひろい'],achd_shells:['Find 10 pearl shells.','真珠貝を10個見つける。'],
+ ach_rainbow:['After the Rain','雨のあとに'],achd_rainbow:['See a rainbow.','虹を見る。'],ach_pet:['Best Friend','親友'],achd_pet:['Befriend a cat or a dog.','ネコかイヌと仲良くなる。'],
+ ach_pack:['Full House','にぎやか'],achd_pack:['Have 3 pets at once.','なかまを3匹にする。'],ach_honey:['Beekeeper','養蜂家'],achd_honey:['Collect 10 honey from your hives.','巣箱からはちみつを10個取る。'],
+ ach_gym:['Pea Power','ピーパワー'],achd_gym:['Get rank A or S in the Muscle Beach workout.','マッスルビーチ・トレーニングでランクA以上。'],ach_volley:['Spike It','スパイク'],achd_volley:['Beat Bronny at beach volleyball.','ビーチバレーでブロニーに勝つ。'],
+ ach_photo:['Say Cheese','はいチーズ'],achd_photo:['Take a photo in photo mode.','写真モードで写真をとる。'],ach_hero:['Hero of Honeyvale','ハニーヴェイルの英雄'],achd_hero:['Finish the story.','ストーリーをクリアする。'],
+ ach_reefking:['Reef Champion','サンゴ礁の王者'],achd_reefking:['Defeat the Old Conch.','オールドコンクをたおす。'],
+ htpPetsT:['Pets: cats and dogs','なかま：ネコとイヌ'],htpPetsB:['Keep up to 3 pets. Cats in Honeyvale like fish; pups in the Coast parks (the bluff park and Canal Row) like raw or cooked mutton. Feed one twice to befriend it, then give it a name. Pause › Pets lets you rename, call or say goodbye.','なかまは3匹まで。ハニーヴェイルのネコは魚、コーストの公園（崖の上の公園とカナル通り）の子犬は生か焼いたマトンが好き。2回あげると仲良しになって名前をつけられる。一時停止 › なかま で名前の変更・よぶ・お別れができるよ。'],
+ htpHoneyT:['Honey farm','はちみつ作り'],htpHoneyB:['Ask Pooh about the honey farm to get a free beehive (or craft one at the bench: 6 planks + 2 wheat). Place it within 4 blocks of flowers or flower pots. Bees fill it during sunny days; more flowers make honey faster. Tap ✋ when honey drips to collect up to 5 jars, then sell them to Pooh.','プーに「はちみつ作り」を聞くと巣箱がもらえる（作業台で板6＋小麦2でも作れる）。花や植木ばちから4ブロック以内に置こう。晴れた昼にハチがはちみつをためる。花が多いほど速い。はちみつが垂れたら✋で最大5ビン取って、プーに売ろう。'],
+ htpGamesT:['Beach games','ビーチのあそび'],htpGamesB:['Talk to Bronny for beach volleyball at the court next to Flex Beach: stand on the yellow ring and tap ✋ to bump, first to 5 wins. Talk to Mr Bean for the Muscle Beach workout: tap LIFT when each 💪 reaches the ring. Good results give coins and a Pumped boost.','ブロニーに話しかけるとフレックスビーチ横のコートでビーチバレー。黄色い輪に立って✋でトス、5点先取。ミスター・ビーンに話しかけるとマッスルビーチ・トレーニング。💪が輪に来たら「あげる！」をタップ。いい結果だとコインとパンプアップがもらえる。'],
+ htpPhotoT:['Photo mode & achievements','写真モードと実績'],htpPhotoB:['Tap 📷 at the top to freeze the moment: drag to move the camera, zoom with the slider, pick a filter, hide yourself or strike a pose, then press the big button. Pause › Achievements shows 21 goals to chase.','上の📷で時間を止めて撮影。ドラッグでカメラを回し、スライダーでズーム、フィルターを選んで、自分を消したりポーズしたりして大きなボタンを押そう。一時停止 › 実績 で21個の目標が見られるよ。']});
+Object.assign(N,{beehive:['Beehive','ミツバチの巣箱']});

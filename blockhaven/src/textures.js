@@ -1,6 +1,6 @@
 // Original procedural 16x16 pixel textures for every block, painted at startup.
 // Nothing here is copied from any existing game; palettes and patterns are hand-tuned for Blockhaven.
-import {mulberry} from './util.js?v=1.4.0';
+import {mulberry} from './util.js?v=1.5.0';
 export const TS=16, AT=256, PER=AT/TS;
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 const vary=(c,a)=>c.map(v=>Math.max(0,Math.min(255,Math.round(v+a))));
@@ -147,6 +147,9 @@ const rugP=(p,a,b,c)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const e=x===0|
 T('rug_a',p=>rugP(p,hex('#e86a94'),hex('#ffd0e0'),hex('#b8406a')));
 T('rug_b',p=>rugP(p,hex('#2a9a96'),hex('#c8f0e8'),hex('#1a6a68')));
 T('books',p=>{const fr=hex('#7a5028'),dk=hex('#4a3018');for(let y=0;y<16;y++)for(let x=0;x<16;x++)p.px(x,y,fr);for(const r0 of[1,9]){for(let x=1;x<15;x++)p.px(x,r0+6,dk);let x=1;while(x<15){const w=1+Math.floor(p.r()*2),h=4+Math.floor(p.r()*3);const c=hex(['#c8302c','#3a74d6','#4f9530','#e8a92c','#a477d8','#f2a3c1','#2a9a96'][Math.floor(p.r()*7)]);for(let xx=x;xx<Math.min(15,x+w);xx++)for(let y=r0+6-h;y<r0+6;y++)p.px(xx,y,xx===x?vary(c,20):c);x+=w}}});
+T('hive_side',p=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const band=y%4===3;p.px(x,y,band?vary(hex('#b8862e'),(p.r()-.5)*12):vary(hex(x%5===0?'#d8a440':'#e8b84a'),(p.r()-.5)*16))}});
+T('hive_hole',p=>{p.noise([hex('#2a1a10'),hex('#1d140c')],8)});
+T('hive_honey',p=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const h=((x+(y>>1)%2*2)%4===0)||(y%2===0&&x%4===2);p.px(x,y,h?hex('#c98f1e'):vary(hex('#f3a92e'),(p.r()-.5)*20))}p.px(5,4,hex('#fff2a6'));p.px(10,9,hex('#fff2a6'))});
 T('flower_core',p=>{p.noise([hex('#ffd25a'),hex('#f4c43a'),hex('#ffe89a')],10)});
 export function buildAtlas(){const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');const img=g.createImageData(AT,AT);painters.forEach((fn,i)=>fn(P(img.data,(i%PER)*TS,Math.floor(i/PER)*TS,i+1)));g.putImageData(img,0,0);return c}
 // Break-progress cracks (10 stages), drawn as their own little atlas.

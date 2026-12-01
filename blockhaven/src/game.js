@@ -1,18 +1,19 @@
 // Blockhaven main game: renderer, chunk streaming, player, interaction, survival, quests, saving, cinema.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.4.0';
-import {buildAtlas,buildCracks} from './textures.js?v=1.4.0';
-import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels,FURN,FURN_BY_ITEM} from './blocks.js?v=1.4.0';
-import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.4.0';
-import {meshChunk,makeMaterials,modelBoxes} from './mesher.js?v=1.4.0';
-import {makeModel,animate,extrudeIcon} from './models.js?v=1.4.0';
-import {audioWake,sfx,setMood,musicVolume,audioSuspend,rainLevel} from './audio.js?v=1.4.0';
-import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.4.0';
-import * as E from './entities.js?v=1.4.0';
-import * as UI from './ui.js?v=1.4.0';
-import {T,tx,itemName} from './i18n.js?v=1.4.0';
-import * as Tut from './tutorial.js?v=1.4.0';
-import {clamp,angleWrap,mulberry} from './util.js?v=1.4.0';
+import {G,VERSION} from './state.js?v=1.5.0';
+import {buildAtlas,buildCracks} from './textures.js?v=1.5.0';
+import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels,FURN,FURN_BY_ITEM} from './blocks.js?v=1.5.0';
+import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.5.0';
+import {meshChunk,makeMaterials,modelBoxes} from './mesher.js?v=1.5.0';
+import {makeModel,animate,extrudeIcon} from './models.js?v=1.5.0';
+import {audioWake,sfx,setMood,musicVolume,audioSuspend,rainLevel} from './audio.js?v=1.5.0';
+import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.5.0';
+import * as E from './entities.js?v=1.5.0';
+import * as UI from './ui.js?v=1.5.0';
+import {T,tx,itemName} from './i18n.js?v=1.5.0';
+import * as Tut from './tutorial.js?v=1.5.0';
+import * as Fun from './fun.js?v=1.5.0';
+import {clamp,angleWrap,mulberry} from './util.js?v=1.5.0';
 const $=s=>document.querySelector(s);
 const QA=new URLSearchParams(location.search).has('qa');
 const forceTouch=new URLSearchParams(location.search).has('touch');
@@ -115,7 +116,7 @@ export function breakBlock(x,y,z,byPlayer=true){const w=G.world;let id=w.get(x,y
  if(id===B.waystone)unregisterWaystone(x,y,z);
  if(BLOCKS[id].shell){collectShell(x,y,z);return}
  if(BLOCKS[id].door){const ly=BLOCKS[id].door===2?y-1:y;w.meta.delete('door:'+w.idx(x,ly,z));const other=BLOCKS[id].door===2?ly:ly+1;if(BLOCKS[w.get(x,other,z)].door)w.set(x,other,z,0);if(BLOCKS[id].door===2){y=ly;id=B.door;w.set(x,y+1,z,0);w.set(x,y,z,id)}}
- let drops=!byPlayer||harvestable(id)?dropsFor(id):[];if(BLOCKS[id].furn){const fi=w.idx(x,y,z);const m=w.meta.get('fx:'+fi);drops=[[(FURN[m&&m.k]||FURN.chair).item,1]];w.meta.delete('fx:'+fi);if(P.sitting&&P.sitting.x===x&&P.sitting.y===y&&P.sitting.z===z)P.sitting=null}w.set(x,y,z,0);for(const[d,n]of drops)E.dropItem(d,n,x+.5,y+.4,z+.5);
+ let drops=!byPlayer||harvestable(id)?dropsFor(id):[];if(BLOCKS[id].furn){const fi=w.idx(x,y,z);const m=w.meta.get('fx:'+fi);drops=[[(FURN[m&&m.k]||FURN.chair).item,1]];if(m&&m.hv)drops.push([163,m.hv]);w.meta.delete('fx:'+fi);if(P.sitting&&P.sitting.x===x&&P.sitting.y===y&&P.sitting.z===z)P.sitting=null}w.set(x,y,z,0);for(const[d,n]of drops)E.dropItem(d,n,x+.5,y+.4,z+.5);
  const i=w.idx(x,y,z);const ch=w.meta.get('chest:'+i);if(ch){for(const s of chestSlots(i))if(s)E.dropItem(s.id,s.count,x+.5,y+.5,z+.5,null,s.dur);w.meta.delete('chest:'+i)}
  const kl=w.meta.get('kiln:'+i);if(kl){for(const[a,n]of kl.out)E.dropItem(a,n,x+.5,y+.5,z+.5);for(const[a,n]of kl.q)E.dropItem(a,n,x+.5,y+.5,z+.5);w.meta.delete('kiln:'+i)}
  if(id===B.bed&&P.spawn&&Math.floor(P.spawn.x)===x&&Math.floor(P.spawn.z)===z)P.spawn=null;
@@ -149,7 +150,7 @@ function placeSpot(id,allowFallback=true){let pid=id;const it=def(id);if(it&&it.
 function placeBlock(id,allowFallback=true){const sp=placeSpot(id,allowFallback);if(!sp)return false;return placeAt(sp.x,sp.y,sp.z,sp.pid)}
 let placeHintT=0;
 function updateGhost(dt){placeHintT=Math.max(0,placeHintT-dt);const s=heldStack();let sp=null;const useHits=target&&!(input.keys.ShiftLeft||input.sneak)&&(BLOCKS[target.id].door||BLOCKS[target.id].ws||[B.workbench,B.kiln,B.kiln_lit,B.chest,B.bed,B.socket,B.ferry_bell].includes(target.id));if(G.mode==='play'&&placeable(s)&&!P.dead&&!useHits&&!targetEnt)sp=placeSpot(s.id,true);ghost.visible=!!sp;if(sp){const tall=sp.pid===B.door?2:1;ghost.scale.set(1,tall,1);ghost.position.set(sp.x+.5,sp.y+tall/2,sp.z+.5);ghost.children[0].material.opacity=.22+Math.sin(G.time*6)*.08}}
-export function placeAt(x,y,z,pid,free){if(!canPlaceSpot(x,y,z,pid))return false;const w=G.world;if(pid===B.waystone&&!free)registerWaystone(x,y,z);if(pid===B.door){w.meta.set('door:'+w.idx(x,y,z),{f:facingEdge(),o:0});w.set(x,y+1,z,B.door_top)}if(pid===B.furniture){const hs=heldStack();const k=hs&&FURN_BY_ITEM[hs.id]||'chair';w.meta.set('fx:'+w.idx(x,y,z),{k,f:facingEdge()})}w.set(x,y,z,pid);if(BLOCKS[pid].crop!==undefined){if(w.get(x,y-1,z)!==B.dirt)w.set(x,y-1,z,B.dirt);G.growing.add(w.idx(x,y,z))}if(BLOCKS[pid].sapling)G.growing.add(w.idx(x,y,z));
+export function placeAt(x,y,z,pid,free){if(!canPlaceSpot(x,y,z,pid))return false;const w=G.world;if(pid===B.waystone&&!free)registerWaystone(x,y,z);if(pid===B.door){w.meta.set('door:'+w.idx(x,y,z),{f:facingEdge(),o:0});w.set(x,y+1,z,B.door_top)}if(pid===B.furniture){const hs=heldStack();const k=hs&&FURN_BY_ITEM[hs.id]||'chair';w.meta.set('fx:'+w.idx(x,y,z),{k,f:facingEdge()});if(!free)G.stats.furn=(G.stats.furn||0)+1}w.set(x,y,z,pid);if(BLOCKS[pid].crop!==undefined){if(w.get(x,y-1,z)!==B.dirt)w.set(x,y-1,z,B.dirt);G.growing.add(w.idx(x,y,z))}if(BLOCKS[pid].sapling)G.growing.add(w.idx(x,y,z));
  if(!free)G.stats.placed=(G.stats.placed||0)+1;if(!G.opt.cheat&&!free){const s=heldStack();if(s){s.count--;if(s.count<=0)P.inv[P.sel]=null}}sfx('place',pid);P.swing=.25;if(!free)E.burst(x+.5,y+.05,z+.5,E.blockColors(pid),10,1.6,.07,.45,3);UI.dirty();questCheck();Tut.onPlace(pid);return true}
 export function growAt(i,force){const w=G.world;const id=w.data[i];const b=BLOCKS[id];if(!b||id===undefined){G.growing.delete(i);return}const y=Math.floor(i/(w.W*w.D)),r=i-y*w.W*w.D,z=Math.floor(r/w.W),x=r-z*w.W;
  if(b.crop!==undefined){if(b.crop<3){w.set(x,y,z,force?33:id+1);if(force)E.glowBurst(x+.5,y+.5,z+.5,['#e9f7c8','#9ccf5a'],12,2)}if(BLOCKS[w.data[i]].crop===3)G.growing.delete(i)}
@@ -186,7 +187,7 @@ export function spawnNPCs(){for(const n of G.npcs)scene.remove(n.root);G.npcs=[]
  for(const s of list){const model=makeModel(s.id);const root=model.root;
   const mk=new THREE.Sprite(new THREE.SpriteMaterial({map:MARK['!'],depthTest:false,transparent:true}));mk.scale.set(.4,.6,1);mk.position.y=model.height+.6;mk.visible=false;mk.renderOrder=5;root.add(mk);
   root.position.set(s.x,s.y,s.z);scene.add(root);G.npcs.push({id:s.id,npc:true,pos:new THREE.Vector3(s.x,s.y,s.z),home:new THREE.Vector3(s.x,s.y,s.z),yaw:0,root,model,mk,t:Math.random()*9,vel:new THREE.Vector3(),w:.3,h:1.8,wander:2})}}
-function updateNPCs(dt){for(const n of G.npcs){n.t+=dt;const dx=P.pos.x-n.pos.x,dz=P.pos.z-n.pos.z,d=Math.hypot(dx,dz);let spd=0;
+function updateNPCs(dt){for(const n of G.npcs){if(n.fun)continue;n.t+=dt;const dx=P.pos.x-n.pos.x,dz=P.pos.z-n.pos.z,d=Math.hypot(dx,dz);let spd=0;
   if(d<5&&G.mode!=='title'){n.yaw+=angleWrap(Math.atan2(dx,dz)-n.yaw)*Math.min(1,dt*5);n.vel.x*=.5;n.vel.z*=.5}
   else{n.wander-=dt;if(n.wander<=0){n.wander=3+Math.random()*4;const hd=Math.hypot(n.pos.x-n.home.x,n.pos.z-n.home.z);n.wdir=hd>3?Math.atan2(n.home.x-n.pos.x,n.home.z-n.pos.z):Math.random()<.5?Math.random()*6.28:null}if(n.wdir!=null&&n.wander>1.5){spd=1;n.yaw+=angleWrap(n.wdir-n.yaw)*Math.min(1,dt*4);n.vel.x=Math.sin(n.yaw)*spd;n.vel.z=Math.cos(n.yaw)*spd}else{n.vel.x=n.vel.z=0}}
   n.vel.y-=26*dt;E.moveBody(n,dt);if((n.hitX||n.hitZ)&&n.onGround)n.vel.y=7.5;
@@ -209,6 +210,7 @@ export function talkTo(n){const id=n.id;const q=curQuest();const st=npcQuestStat
  const lines=(IDLE[id]||[]).filter(l=>!l.at||l.at===here);const line=lines[Math.floor(Math.random()*lines.length)];const extra=[];
  if(id==='pooh'&&G.flags.shop)extra.push({label:T('shop'),fn:()=>UI.trade()});
  if(id==='pooping')extra.push({label:T('repair4'),fn:()=>repairHeld()});
+ if(id==='pooh')extra.push(...Fun.poohChips());if(id==='bean')extra.push(...Fun.workoutChips());if(id==='bronny')extra.push(...Fun.volleyChips());
  if(q&&G.quest.stage==='active')extra.push({label:T('hint'),fn:()=>UI.toast(tx(q.hint))});
  if(id==='asmon'&&G.flags.finished&&!G.flags.rematch&&G.dim==='over')extra.push({label:T('rematch'),fn:()=>rematch()});
  UI.dialog([{who:id,t:line}],null,extra)}
@@ -252,7 +254,7 @@ export function switchDim(dim,place){const from=G.dim;if(dim==='realm'&&!G.world
  ocean.visible=dim!=='realm';clouds.visible=dim!=='realm';
  if(place){if(dim==='realm'){const s=G.world.pois.spawn;P.pos.set(s.x,s.y,s.z);P.yaw=0}else if(dim==='coast'){const s=G.world.pois.spawn;P.pos.set(s.x,s.y,s.z);P.yaw=-Math.PI/2}else if(from==='coast'){const f=G.world.pois.ferry.stand;P.pos.set(f.x,f.y,f.z);P.yaw=-Math.PI/2}else{const g=G.world.pois.gate;P.pos.set(g.x+2,g.y,g.z+3.5);P.yaw=Math.PI}}
  P.vel.set(0,0,0);P.fallStart=null;spawnNPCs();refreshSocketGems();updateChunks(400,P.pos.x,P.pos.z);G.region=null;if(dim==='realm'&&place)UI.banner(T('realm'),T('realmsub'));if(dim==='coast'&&place){UI.banner(T('coast'),T('coastsub'));G.region='ferry'}
- if(G.mode==='play')setMood(dim==='realm'?'realm':isNight()?'night':'day')}
+ Fun.onDimChange();if(G.mode==='play')setMood(dim==='realm'?'realm':isNight()?'night':'day')}
 // Ferry: ring the bell to sail between Honeyvale and the Coast.
 function sail(){if(G.sailing)return;G.sailing=true;sfx('level');UI.toast(T('sailing'));const to=G.dim==='coast'?'over':'coast';setTimeout(()=>{G.sailing=false;switchDim(to,true);if(to==='coast'&&!G.flags.coastVisited){G.flags.coastVisited=true;questCheck()}if(to==='over')UI.banner(T('honeyvale'),T('honeyvalesub'));save()},QA?50:700)}
 // Region banners on the Coast (one continuous shoreline: Santa Monica north, Venice south)
@@ -262,7 +264,8 @@ let lastKills=-1;function trackKills(){const q=curQuest();if(q&&q.goal.type==='k
 let spawnT=0;function updateSpawning(dt){spawnT-=dt;if(spawnT>0)return;spawnT=.8;const w=G.world;updateRegion();trackKills();
  const hostile=G.mobs.filter(m=>m.d.hostile&&!m.boss).length,sheep=G.mobs.filter(m=>m.type==='sheep').length;
  if(w.kind==='over'&&sheep<8){const a=Math.random()*6.28,r=20+Math.random()*30;const x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;const y=w.surface(x,z);if(w.get(Math.floor(x),y-1,Math.floor(z))===B.grass&&Math.hypot(x-128,z-128)>24&&!w.get(Math.floor(x),y,Math.floor(z)))E.spawnMob('sheep',x,y,z)}
- if(w.kind==='over'&&!G.flags.pet&&Math.hypot(P.pos.x-128,P.pos.z-128)<80&&G.mobs.filter(m=>m.type==='cat').length<2&&Math.random()<.3){const a=Math.random()*6.28,r=10+Math.random()*12;const x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;const y=w.surface(x,z);const g=w.get(Math.floor(x),y-1,Math.floor(z));if((g===B.grass||g===B.stone_bricks||g===B.cobble)&&!w.get(Math.floor(x),y,Math.floor(z))&&!w.get(Math.floor(x),y+1,Math.floor(z)))E.spawnMob('cat',x,y,z)}
+ if(w.kind==='over'&&petsList().length<PET_MAX&&Math.hypot(P.pos.x-128,P.pos.z-128)<80&&G.mobs.filter(m=>m.type==='cat'&&!m.tame).length<2&&Math.random()<.3){const a=Math.random()*6.28,r=10+Math.random()*12;const x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;const y=w.surface(x,z);const g=w.get(Math.floor(x),y-1,Math.floor(z));if((g===B.grass||g===B.stone_bricks||g===B.cobble)&&!w.get(Math.floor(x),y,Math.floor(z))&&!w.get(Math.floor(x),y+1,Math.floor(z)))E.spawnMob('cat',x,y,z)}
+ if(w.kind==='coast'&&petsList().length<PET_MAX&&((P.pos.x>94&&P.pos.z<108)||(P.pos.x>92&&P.pos.z>208))&&G.mobs.filter(m=>m.type==='dog'&&!m.tame).length<2&&Math.random()<.3){const a=Math.random()*6.28,r=8+Math.random()*12;const x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;if(w.inb(Math.floor(x),1,Math.floor(z))){const y=w.surface(x,z);const g=w.get(Math.floor(x),y-1,Math.floor(z));if(g===B.grass&&!w.get(Math.floor(x),y,Math.floor(z))&&!w.get(Math.floor(x),y+1,Math.floor(z)))E.spawnMob('dog',x,y,z)}}
  if(G.opt.difficulty===0||G.activeBoss)return;const cap=[0,9,13,18][G.opt.difficulty];if(hostile>=cap)return;
  for(let tries=0;tries<4;tries++){const a=Math.random()*6.28,r=14+Math.random()*26;const x=Math.floor(P.pos.x+Math.cos(a)*r),z=Math.floor(P.pos.z+Math.sin(a)*r);if(!w.inb(x,1,z))continue;
   let y;if(Math.random()<.5){y=w.surface(x+.5,z+.5)}else{y=Math.floor(P.pos.y)+Math.floor(Math.random()*24)-12;let ok=false;for(let k=0;k<10;k++,y--){if(y>0&&!w.get(x,y,z)&&!w.get(x,y+1,z)&&BLOCKS[w.get(x,y-1,z)].solid){ok=true;break}}if(!ok)continue}
@@ -292,9 +295,9 @@ const rainbow=new THREE.Group();['#ff5a5a','#ffa04a','#ffe25a','#6ad86a','#5ab0f
 function updateWeather(dt){const W=G.wx;if(G.opt.weather===false||G.dim==='realm'){W.target=0}else{W.t-=dt;if(W.t<=0){if(W.target>0){W.target=0;W.t=360+Math.random()*420;if(G.day>.6)W.bow=90}else{W.target=1;W.t=100+Math.random()*120;if(!G.flags.rainTip&&G.mode==='play'){G.flags.rainTip=true;UI.toast(T('rainTip'))}}}}
  W.rain+=(W.target-W.rain)*Math.min(1,dt*.22);if(W.rain<.002)W.rain=0;
  const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;const w=G.world;const covered=G.inGame&&w.skyAt(Math.floor(cx),Math.floor(cy),Math.floor(cz))<14;const show=W.rain>.02&&!G.underwater;rainMesh.visible=show;
- if(show){rainMat.opacity=(covered?.22:.8)*W.rain;const n=Math.floor(RAIN_N*Math.min(1,W.rain*1.2));for(let i=0;i<RAIN_N;i++){let oy=rainOff[i*3+1]-24*dt;if(oy<-6)oy+=22;rainOff[i*3+1]=oy;const k=i*6;if(i>=n){rainPos[k+1]=rainPos[k+4]=-999;continue}const x=Math.floor(cx)+rainOff[i*3],z=Math.floor(cz)+rainOff[i*3+2];rainPos[k]=x;rainPos[k+1]=cy+oy;rainPos[k+2]=z;rainPos[k+3]=x+.08;rainPos[k+4]=cy+oy+1;rainPos[k+5]=z}rainGeo.attributes.position.needsUpdate=true}
+ if(show){rainMat.opacity=.8*W.rain;const n=Math.floor(RAIN_N*Math.min(1,W.rain*1.2));for(let i=0;i<RAIN_N;i++){let oy=rainOff[i*3+1]-24*dt;if(oy<-6)oy+=22;rainOff[i*3+1]=oy;const k=i*6;const x=Math.floor(cx)+rainOff[i*3],z=Math.floor(cz)+rainOff[i*3+2];if(i>=n||(G.inGame&&w.skyAt(Math.floor(x),Math.floor(cy+oy+.5),Math.floor(z))<15)){rainPos[k+1]=rainPos[k+4]=-999;continue}rainPos[k]=x;rainPos[k+1]=cy+oy;rainPos[k+2]=z;rainPos[k+3]=x+.08;rainPos[k+4]=cy+oy+1;rainPos[k+5]=z}rainGeo.attributes.position.needsUpdate=true}
  rainLevel(G.inGame&&G.mode!=='menu'?W.rain*(covered?.45:1)*(G.underwater?.2:1):0);
- if(W.bow>0)W.bow-=dt;const bo=W.bow>0&&!W.target?Math.min(1,W.bow/10,(90-W.bow)/8)*.32*G.day:0;rainbow.visible=bo>.01&&!G.underwater&&G.dim!=='realm';if(rainbow.visible){const a=G.clock*Math.PI*2;rainbow.position.set(-Math.cos(a)*110,-18,40);rainbow.lookAt(camera.position);rainbow.children.forEach(m=>m.material.opacity=bo)}}
+ if(W.bow>0)W.bow-=dt;const bo=W.bow>0&&!W.target?Math.min(1,W.bow/10,(90-W.bow)/8)*.32*G.day:0;rainbow.visible=bo>.01&&!G.underwater&&G.dim!=='realm';if(rainbow.visible){if(bo>.2&&G.mode==='play')G.flags.sawRainbow=true;const a=G.clock*Math.PI*2;rainbow.position.set(-Math.cos(a)*110,-18,40);rainbow.lookAt(camera.position);rainbow.children.forEach(m=>m.material.opacity=bo)}}
 // ---------------- v1.4 ambient reef fish: small schools circling the reef caves, the ruins, the wreck and the island ----------------
 const FISH_N=72;const fishMesh=new THREE.InstancedMesh((()=>{const g=new THREE.BoxGeometry(.5,.24,.1);return g})(),new THREE.MeshBasicMaterial({color:0xffffff}),FISH_N);fishMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fishMesh.frustumCulled=false;fishMesh.visible=false;scene.add(fishMesh);
 const fishTail=new THREE.InstancedMesh(new THREE.BoxGeometry(.16,.22,.05),new THREE.MeshBasicMaterial({color:0xffffff}),FISH_N);fishTail.instanceMatrix.setUsage(THREE.DynamicDrawUsage);fishTail.frustumCulled=false;fishTail.visible=false;scene.add(fishTail);
@@ -319,14 +322,14 @@ function updatePlayer(dt){const w=G.world;if(P.dead)return;
  let f=0,s=0;const k=input.keys;if(k.KeyW||k.ArrowUp)f+=1;if(k.KeyS||k.ArrowDown)f-=1;if(k.KeyA||k.ArrowLeft)s-=1;if(k.KeyD||k.ArrowRight)s+=1;f+=-input.stickY;s+=input.stickX;const mag=Math.min(1,Math.hypot(f,s));if(mag>0){const n=Math.hypot(f,s);f=f/n*mag;s=s/n*mag}
  const sneak=input.sneak||k.ShiftLeft;const sprint=(input.sprint||k.ControlLeft||(isTouch&&Math.hypot(input.stickX,input.stickY)>.97))&&P.hunger>6&&!sneak&&f>.5;
  const heldS=heldStack();const wt=heldS&&heldS.id===169?waterTop(P.pos.x,P.pos.y,P.pos.z):null;P.surfing=wt!==null&&!P.dead&&P.pos.y<wt+.35&&P.pos.y>wt-1.6;
- let spd=sneak?1.4:sprint?5.7:4.3;if(inW&&!P.surfing)spd*=.55;if(P.surfing)spd=sprint?8.2:7;if(inWeb)spd*=.22;if(P.slow>0)spd*=.5;if(P.eating||P.bow)spd*=.35;
+ let spd=sneak?1.4:sprint?5.7:4.3;if(inW&&!P.surfing)spd*=.55;if(P.surfing)spd=sprint?8.2:7;if(inWeb)spd*=.22;if(P.slow>0)spd*=.5;if(P.eating||P.bow)spd*=.35;if(P.pumped>0){P.pumped-=dt;if(!P.surfing)spd*=1.18;if(P.pumped<=0)UI.toast(T('wkPumpedEnd'))}
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);const tvx=(fx*f+rx*s)*spd,tvz=(fz*f+rz*s)*spd;const acc=P.onGround?16:5;
  P.vel.x+=(tvx-P.vel.x)*Math.min(1,acc*dt);P.vel.z+=(tvz-P.vel.z)*Math.min(1,acc*dt);
  const jumpHeld=input.jump||k.Space;
  if(P.sitting){const st=P.sitting;if(mag>.35||jumpHeld||!BLOCKS[w.get(st.x,st.y,st.z)].furn){P.sitting=null;P.vel.set(0,0,0)}else{P.pos.set(st.x+.5,st.y+.05,st.z+.5);P.vel.set(0,0,0);P.onGround=true;P.fallStart=null;P.sitT=(P.sitT||0)+dt;if(P.sitT>3){P.sitT=0;if(P.hp<maxHp()&&P.hunger>0)P.hp=Math.min(maxHp(),P.hp+1)}return}}
  if(P.surfing){P.vel.y=clamp((wt-.1-P.pos.y)*7,-3,4);if(jumpHeld)P.vel.y=4;P.fallStart=null;const hs=Math.hypot(P.vel.x,P.vel.z);if(hs>2){P.surfD=(P.surfD||0)+hs*dt;G.stats.surf=(G.stats.surf||0)+hs*dt;if(P.surfD>40&&!G.flags.surfed){G.flags.surfed=true;sfx('level');UI.banner(T('surfDone'),'');questCheck()}}if(!G.flags.surfTip){G.flags.surfTip=true;UI.toast(T('surfOn'))}}
  else if(inW){P.vel.y-=7*dt;if(jumpHeld)P.vel.y=Math.min(P.vel.y+22*dt,3.2);P.vel.y=Math.max(P.vel.y,-3);P.fallStart=null}else if(inWeb){P.vel.y=Math.max(P.vel.y-6*dt,-1);P.fallStart=null}else P.vel.y-=28*dt;
- if(P.onGround&&!inW){if(jumpHeld){P.vel.y=8.6;P.exh+=sprint?.2:.05}else if(G.opt.autojump&&mag>.2&&(lastHitX||lastHitZ)){const ax=Math.floor(P.pos.x+(fx*f+rx*s)*.7),az=Math.floor(P.pos.z+(fz*f+rz*s)*.7),ay=Math.floor(P.pos.y+.1);if(BLOCKS[w.get(ax,ay,az)].solid&&!BLOCKS[w.get(ax,ay+1,az)].solid&&!BLOCKS[w.get(ax,ay+2,az)].solid&&!E.boxHits(P.pos.x,P.pos.y+1.05,P.pos.z,PW,PH))P.vel.y=8.6}}
+ if(P.onGround&&!inW){if(jumpHeld){P.vel.y=P.pumped>0?9.6:8.6;P.exh+=sprint?.2:.05}else if(G.opt.autojump&&mag>.2&&(lastHitX||lastHitZ)){const ax=Math.floor(P.pos.x+(fx*f+rx*s)*.7),az=Math.floor(P.pos.z+(fz*f+rz*s)*.7),ay=Math.floor(P.pos.y+.1);if(BLOCKS[w.get(ax,ay,az)].solid&&!BLOCKS[w.get(ax,ay+1,az)].solid&&!BLOCKS[w.get(ax,ay+2,az)].solid&&!E.boxHits(P.pos.x,P.pos.y+1.05,P.pos.z,PW,PH))P.vel.y=8.6}}
  if(inW&&(lastHitX||lastHitZ)&&(jumpHeld||P.surfing))P.vel.y=5;
  const wasGround=P.onGround,prevY=P.pos.y,ox=P.pos.x,oz=P.pos.z;E.moveBody(P,dt);{const m=.6;if(P.pos.x<m){P.pos.x=m;P.vel.x=0}if(P.pos.z<m){P.pos.z=m;P.vel.z=0}if(P.pos.x>w.W-m){P.pos.x=w.W-m;P.vel.x=0}if(P.pos.z>w.D-m){P.pos.z=w.D-m;P.vel.z=0}}lastHitX=P.hitX;lastHitZ=P.hitZ;
  if(sneak&&wasGround&&!inW&&!P.onGround&&P.vel.y<=0){P.pos.x=ox;P.pos.z=oz;P.pos.y=prevY;P.vel.set(0,0,0);P.onGround=true}
@@ -344,9 +347,9 @@ function updatePlayer(dt){const w=G.world;if(P.dead)return;
 // ---------------- actions ----------------
 let useHoldT=0;
 function weaponCD(d){if(!d||!d.tool)return .32;return d.tool==='sword'?.55:d.tool==='axe'?.85:.4}
-export function doAttack(){if(!targetEnt||targetEnt.npc)return false;if(targetEnt.d&&targetEnt.d.pet){if(P.atkCD<=0){P.atkCD=.5;P.swing=.25;E.glowBurst(targetEnt.pos.x,targetEnt.pos.y+.9,targetEnt.pos.z,['#ff7ab0','#ffd0e0'],6,1.2,.4);sfx('pop')}return true}if(P.atkCD>0)return true;const d=heldDef();let dmg=d&&d.dmg?d.dmg:1;const crit=!P.onGround&&P.vel.y<-1;if(crit){dmg*=1.5;E.glowBurst(targetEnt.pos.x,targetEnt.pos.y+targetEnt.h*.7,targetEnt.pos.z,['#fff6a8','#ffffff'],8,3,.5)}if(G.opt.cheat)dmg*=3;
+export function doAttack(){if(!targetEnt||targetEnt.npc)return false;if(targetEnt.d&&targetEnt.d.pet){if(P.atkCD<=0){P.atkCD=.5;P.swing=.25;E.glowBurst(targetEnt.pos.x,targetEnt.pos.y+.9,targetEnt.pos.z,['#ff7ab0','#ffd0e0'],6,1.2,.4);sfx(targetEnt.type==='dog'?'woof':targetEnt.type==='cat'?'meow':'pop')}return true}if(P.atkCD>0)return true;const d=heldDef();let dmg=d&&d.dmg?d.dmg:1;const crit=!P.onGround&&P.vel.y<-1;if(crit){dmg*=1.5;E.glowBurst(targetEnt.pos.x,targetEnt.pos.y+targetEnt.h*.7,targetEnt.pos.z,['#fff6a8','#ffffff'],8,3,.5)}if(G.opt.cheat)dmg*=3;
  E.hurtMob(targetEnt,dmg,P.pos,targetEnt.boss?0:6.5);P.atkCD=weaponCD(d);P.swing=.3;sfx('swing');if(d&&d.dur)useDurability(d.tool==='sword'?1:2);P.exh+=.1;return true}
-function updateActions(dt){updateTarget();updateGhost(dt);
+function updateActions(dt){if(Fun.volleyActive()){ghost.visible=false;outline.visible=false;crack.visible=false;breaking=null;if(input.useEdge||input.attackEdge)Fun.volleyBump();input.useEdge=input.attackEdge=false;UI.action(T('vbBump'));return}updateTarget();updateGhost(dt);
  const attacking=input.attack||input.mouseL;
  if(attacking){if(targetEnt&&!targetEnt.npc){doAttack();breaking=null}
   else if(target){const key=target.x+','+target.y+','+target.z;if(!breaking||breaking.key!==key)breaking={key,x:target.x,y:target.y,z:target.z,id:target.id,t:0,need:breakTime(target.id),snd:0};
@@ -364,9 +367,9 @@ function updateActions(dt){updateTarget();updateGhost(dt);
  else{if(P.bow){const ch=Math.min(1,P.bow.t);if(ch>.15&&(G.opt.cheat||removeItem(109,1))){const[o,dv]=lookRay();const sp=10+22*ch;E.fire('arrow',o.x+dv.x*.5,o.y+dv.y*.5-.1,o.z+dv.z*.5,dv.x*sp,dv.y*sp+1,dv.z*sp,'player',2+Math.round(7*ch));sfx('shoot');useDurability(1)}P.bow=null}P.eating=null}
  UI.action(contextLabel())}
 function contextLabel(){const b=baseLabel();const hs=heldStack();if(hs&&hs.id===170&&(FISH.on||!b))return FISH.on?(FISH.biting?T('fishBite'):T('ctxReel')):T('ctxFish');return b}
-function baseLabel(){if(targetEnt&&targetEnt.d&&targetEnt.d.pet){if(targetEnt.tame)return G.flags.pet&&G.flags.pet.sit?T('petFollow'):T('petSit');return FISHY.includes(heldStack()?.id)?T('petFeed'):T('petNeedFish')}if(target&&BLOCKS[target.id].furn){const m=G.world.meta.get('fx:'+G.world.idx(target.x,target.y,target.z));if(m&&FURN[m.k]&&FURN[m.k].sit&&!(heldStack()&&FURN_BY_ITEM[heldStack().id]))return T('sitDown')}if(targetEnt&&targetEnt.npc)return T('talkto',{name:tx(NPC[targetEnt.id].name)});const n=nearestNPC();if(n)return T('talkto',{name:tx(NPC[n.id].name)});if(!target)return'';const id=target.id;if(BLOCKS[id].ws)return T('wsUse');if(BLOCKS[id].board)return T('bdOpen');if(BLOCKS[id].shell)return T('shellPick');if(BLOCKS[id].door)return E.doorOpen(target.x,target.y,target.z)?T('doorClose'):T('doorOpen');if(id===B.workbench)return T('usebench');if(id===B.kiln||id===B.kiln_lit)return T('usekiln');if(id===B.chest)return T('openchest');if(id===B.bed)return T('sleep');if(id===B.socket)return T('setshard');if(id===B.ferry_bell)return T('ringbell');if(G.dim==='coast'&&(G.world.pois.murals||[]).some(m=>target.x>=m.box[0]&&target.x<=m.box[3]&&target.y>=m.box[1]&&target.y<=m.box[4]&&target.z>=m.box[2]&&target.z<=m.box[5]))return T('viewmural');return''}
+function baseLabel(){if(targetEnt&&targetEnt.d&&targetEnt.d.pet){if(targetEnt.tame){const r=petRec(targetEnt);return r&&r.sit?T('petFollow'):T('petSit')}const dg=targetEnt.type==='dog';return targetEnt.d.treats.includes(heldStack()?.id)?T(dg?'dogFeed':'petFeed'):T(dg?'dogNeedMeat':'petNeedFish')}if(target&&BLOCKS[target.id].furn){const m=G.world.meta.get('fx:'+G.world.idx(target.x,target.y,target.z));if(m&&m.k==='hive'&&!(heldStack()&&FURN_BY_ITEM[heldStack().id]))return m.hv?T('hiveTake',{n:String(m.hv)}):T('hiveCheck');if(m&&FURN[m.k]&&FURN[m.k].sit&&!(heldStack()&&FURN_BY_ITEM[heldStack().id]))return T('sitDown')}if(targetEnt&&targetEnt.npc)return T('talkto',{name:tx(NPC[targetEnt.id].name)});const n=nearestNPC();if(n)return T('talkto',{name:tx(NPC[n.id].name)});if(!target)return'';const id=target.id;if(BLOCKS[id].ws)return T('wsUse');if(BLOCKS[id].board)return T('bdOpen');if(BLOCKS[id].shell)return T('shellPick');if(BLOCKS[id].door)return E.doorOpen(target.x,target.y,target.z)?T('doorClose'):T('doorOpen');if(id===B.workbench)return T('usebench');if(id===B.kiln||id===B.kiln_lit)return T('usekiln');if(id===B.chest)return T('openchest');if(id===B.bed)return T('sleep');if(id===B.socket)return T('setshard');if(id===B.ferry_bell)return T('ringbell');if(G.dim==='coast'&&(G.world.pois.murals||[]).some(m=>target.x>=m.box[0]&&target.x<=m.box[3]&&target.y>=m.box[1]&&target.y<=m.box[4]&&target.z>=m.box[2]&&target.z<=m.box[5]))return T('viewmural');return''}
 function nearestNPC(){let best=null,bd=3;for(const n of G.npcs){const d=Math.hypot(n.pos.x-P.pos.x,n.pos.z-P.pos.z);if(d<bd&&Math.abs(n.pos.y-P.pos.y)<2){bd=d;best=n}}return best}
-export function interactNearest(){updateTarget();if(targetEnt&&targetEnt.npc){talkTo(targetEnt);return true}const n=nearestNPC();if(n){talkTo(n);return true}if(target&&interactBlock(target))return true;return false}
+export function interactNearest(){if(Fun.volleyActive()){Fun.volleyBump();return true}if(Fun.busy())return true;updateTarget();if(targetEnt&&targetEnt.npc){talkTo(targetEnt);return true}const n=nearestNPC();if(n){talkTo(n);return true}if(target&&interactBlock(target))return true;return false}
 // ---------------- waystones (warp / teleport) ----------------
 function wsList(){const f=G.flags;if(!Array.isArray(f.waystones))f.waystones=[];return f.waystones}
 function registerWaystone(x,y,z){const l=wsList();G.flags.wsCount=(G.flags.wsCount||0)+1;const home=!!(P.spawn&&(P.spawnDim||'over')===G.dim&&Math.hypot(P.spawn.x-x,P.spawn.z-z)<16);l.push({dim:G.dim,x,y,z,n:G.flags.wsCount,home});sfx('warp');E.glowBurst(x+.5,y+.8,z+.5,['#6af0ff','#e8fdff','#ffd25a'],16,2.5,.8);setTimeout(()=>UI.toast(T('wsPlaced')),300)}
@@ -386,26 +389,42 @@ export function warpTo(e){if(G.warping)return;G.warping=true;sfx('warp');E.glowB
 function toggleDoor(x,y,z){const w=G.world,b=BLOCKS[w.get(x,y,z)];const ly=b.door===2?y-1:y;const k='door:'+w.idx(x,ly,z);const m=w.meta.get(k)||{f:0,o:0};
  if(m.o&&(overlapsBody(x,ly,z)||overlapsBody(x,ly+1,z))){UI.toast(T('doorStepOut'));return}
  m.o=m.o?0:1;w.meta.set(k,m);w.markDirty(x,ly,z);w.markDirty(x,ly+1,z);sfx('door',m.o);Tut.onDoor&&Tut.onDoor(m.o)}
-// ---------------- v1.4 pet: Mochi the beach cat ----------------
-const FISHY=[168,165,173];
-function petName(){return T('petName')}
-function petUse(m){const pf=G.flags.pet;
- if(m.tame){pf.sit=!pf.sit;if(pf.sit){pf.dim=G.dim;pf.pos=[m.pos.x,m.pos.y,m.pos.z]}sfx('pop');UI.toast(T(pf.sit?'petSitting':'petFollowing',{name:petName()}));save();return}
- if(pf){UI.toast(T('petOne'));return}
- const s=heldStack();if(!s||!FISHY.includes(s.id)){UI.toast(T('petNeedFishT'));return}
+// ---------------- v1.5 pets: up to 3 cats and dogs, each with its own name ----------------
+const FISHY=[168,165,173],PET_MAX=3;
+function petsList(){const f=G.flags;if(f.pet&&!f.pets){f.pets=[{uid:1,kind:'cat',name:'',sit:!!f.pet.sit,gift:f.pet.gift||0,dim:f.pet.dim||'over',pos:f.pet.pos}]}delete f.pet;if(!f.pets)f.pets=[];return f.pets}
+function petRec(m){return petsList().find(q=>q.uid===m.petId)}
+function petName(r){return(r&&r.name)||T(r&&r.kind==='dog'?'dogName':'petName')}
+function nameTag(m,text){const root=m.model.root;const old=root.userData.tag;if(old){root.remove(old);old.material.map.dispose();old.material.dispose()}const c=document.createElement('canvas');let g=c.getContext('2d');const F='bold 30px system-ui,sans-serif';g.font=F;const w=Math.ceil(g.measureText(text).width)+28;c.width=w;c.height=44;g=c.getContext('2d');g.font=F;g.fillStyle='rgba(24,16,10,.62)';g.fillRect(4,4,w-8,36);g.fillRect(0,8,w,28);g.fillStyle='#fff3d6';g.textBaseline='middle';g.textAlign='center';g.fillText(text,w/2,23);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));sp.scale.set(w/44*.2,.2,1);sp.position.y=m.h+.3;sp.renderOrder=4;root.add(sp);root.userData.tag=sp}
+function refreshPetTags(){for(const m of G.mobs)if(m.tame){const r=petRec(m);if(r)nameTag(m,petName(r))}}
+function petUse(m){const dog=m.type==='dog';
+ if(m.tame){const r=petRec(m);if(!r)return;r.sit=!r.sit;if(r.sit){r.dim=G.dim;r.pos=[m.pos.x,m.pos.y,m.pos.z]}sfx(dog?'woof':'meow');UI.toast(T(r.sit?'petSitting':'petFollowing',{name:petName(r)}));save();return}
+ const L=petsList();if(L.length>=PET_MAX){UI.toast(T('petMax'));return}
+ const s=heldStack();if(!s||!m.d.treats.includes(s.id)){UI.toast(T(dog?'dogNeedMeatT':'petNeedFishT'));return}
  if(!G.opt.cheat){s.count--;if(s.count<=0)P.inv[P.sel]=null}UI.dirty();m.fed=(m.fed||0)+1;sfx('eat');E.glowBurst(m.pos.x,m.pos.y+.9,m.pos.z,['#ff7ab0','#ffd0e0'],8,1.5,.5);
- if(m.fed<2&&!G.opt.cheat){UI.toast(T('petMore'));return}
- m.tame=true;G.flags.pet={sit:false,gift:0,dim:G.dim};for(const o of[...G.mobs])if(o.type==='cat'&&o!==m)E.removeMob(o);sfx('fanfare');UI.banner(T('petTamedT',{name:petName()}),T('petTamedB',{name:petName()}));gainXP(10);save()}
-let petT=0;function updatePet(dt){const pf=G.flags.pet;if(!pf)return;let m=G.mobs.find(o=>o.tame);
- petT-=dt;if(!m&&petT<=0){petT=1;if(pf.sit&&pf.dim!==G.dim)return;let x,y,z;if(pf.sit&&pf.pos){[x,y,z]=pf.pos}else{x=P.pos.x+Math.sin(P.yaw)*1.5;z=P.pos.z+Math.cos(P.yaw)*1.5;y=P.pos.y}m=E.spawnMob('cat',x,y,z);m.tame=true;m.model.parts.bell.visible=true}
- if(!m)return;if(!pf.sit){pf.dim=G.dim;pf.gift=(pf.gift||0)+dt;if(pf.gift>240&&G.mode==='play'&&!G.activeBoss){pf.gift=0;const pool=[[105,3],[168,2],[166,1],[27,2],[105,5],[22,1]];const g=pool[Math.floor(Math.random()*pool.length)];E.dropItem(g[0],g[1],m.pos.x,m.pos.y+.5,m.pos.z);E.glowBurst(m.pos.x,m.pos.y+.8,m.pos.z,['#ffd25a','#ffffff'],10,2,.5);UI.toast(T('petGift',{name:petName()}));sfx('pop')}}}
-function sitOn(t,m){P.sitting={x:t.x,y:t.y,z:t.z};P.sitT=0;P.yaw=-(m.f||0)*Math.PI/2;P.pitch=0;sfx('place',B.planks);if(!G.flags.sitTip){G.flags.sitTip=true;UI.toast(T('sitTip'))}}
+ if(m.fed<2&&!G.opt.cheat){UI.toast(T(dog?'dogMore':'petMore'));sfx(dog?'woof':'meow');return}
+ const uid=L.reduce((a,q)=>Math.max(a,q.uid||0),0)+1;const r={uid,kind:m.type,name:'',sit:false,gift:0,dim:G.dim};L.push(r);m.tame=true;m.petId=uid;m.petSlot=L.length-1;nameTag(m,petName(r));
+ sfx('fanfare');UI.banner(T('petTamedT',{name:petName(r)}),T(dog?'dogTamedB':'petTamedB',{name:petName(r)}));gainXP(10);save();Fun.ach('pet');if(L.length>=PET_MAX)Fun.ach('pack');
+ setTimeout(()=>{if(G.mode==='play'&&!UI.isOpen())UI.petRename(r,true)},2200)}
+const PET_GIFTS={cat:[[105,3],[168,2],[166,1],[27,2],[105,5],[22,1]],dog:[[105,3],[166,1],[115,3],[100,2],[105,4],[111,1]]};
+let petT=0;function updatePet(dt){const L=petsList();if(!L.length)return;petT-=dt;const respawn=petT<=0;if(respawn)petT=1;
+ for(const m of[...G.mobs])if(m.tame&&!L.some(r=>r.uid===m.petId))E.removeMob(m);
+ L.forEach((r,slot)=>{let m=G.mobs.find(o=>o.tame&&o.petId===r.uid);
+  if(!m&&respawn){if(r.sit&&r.dim!==G.dim)return;let x,y,z;if(r.sit&&r.pos){[x,y,z]=r.pos}else{const side=(slot-1)*1.1;x=P.pos.x+Math.sin(P.yaw)*1.5+Math.cos(P.yaw)*side;z=P.pos.z+Math.cos(P.yaw)*1.5-Math.sin(P.yaw)*side;y=P.pos.y}m=E.spawnMob(r.kind||'cat',x,y,z);m.tame=true;m.petId=r.uid;nameTag(m,petName(r))}
+  if(!m)return;m.petSlot=slot;{const tg=m.model.root.userData.tag;if(tg){const d=camera.position.distanceTo(m.pos);tg.material.opacity=Math.max(0,Math.min(1,(d-2.2)/1.5));tg.visible=tg.material.opacity>.02}}if(!r.sit){r.dim=G.dim;r.gift=(r.gift||0)+dt;if(r.gift>240&&G.mode==='play'&&!G.activeBoss){r.gift=0;const pool=PET_GIFTS[r.kind]||PET_GIFTS.cat;const g=pool[Math.floor(Math.random()*pool.length)];E.dropItem(g[0],g[1],m.pos.x,m.pos.y+.5,m.pos.z);E.glowBurst(m.pos.x,m.pos.y+.8,m.pos.z,['#ffd25a','#ffffff'],10,2,.5);UI.toast(T('petGift',{name:petName(r)}));sfx(r.kind==='dog'?'woof':'meow')}}})}
+export function petApi(op,uid,arg){const L=petsList();const r=L.find(q=>q.uid===uid);if(op==='list')return L.map(q=>({...q,label:petName(q),here:!q.sit||q.dim===G.dim}));if(!r)return;const m=G.mobs.find(o=>o.tame&&o.petId===uid);
+ if(op==='rename'){r.name=String(arg||'').replace(/[<>]/g,'').trim().slice(0,16);if(m)nameTag(m,petName(r))}
+ else if(op==='toggle'){r.sit=!r.sit;if(r.sit){r.dim=G.dim;if(m)r.pos=[m.pos.x,m.pos.y,m.pos.z];else if(!r.pos)r.pos=[P.pos.x,P.pos.y,P.pos.z]}}
+ else if(op==='call'){r.sit=false;r.dim=G.dim;if(m)E.removeMob(m);petT=0}
+ else if(op==='release'){if(m){m.tame=false;m.petId=0;const t=m.model.root.userData.tag;if(t){m.model.root.remove(t);m.model.root.userData.tag=null}}L.splice(L.indexOf(r),1)}
+ save()}
+function sitOn(t,m){if(BLOCKS[G.world.get(t.x,t.y+1,t.z)].solid){UI.toast(T('sitNoRoom'));return}P.sitting={x:t.x,y:t.y,z:t.z};P.sitT=0;P.yaw=-(m.f||0)*Math.PI/2;P.pitch=0;sfx('place',B.planks);if(!G.flags.sitTip){G.flags.sitTip=true;UI.toast(T('sitTip'))}}
 function interactBlock(t){const w=G.world,id=t.id,i=w.idx(t.x,t.y,t.z);
  if(BLOCKS[id].ws){UI.warpList({dim:G.dim,x:t.x,y:t.y,z:t.z});Tut.onWaystone&&Tut.onWaystone();return true}
  if(BLOCKS[id].door){toggleDoor(t.x,t.y,t.z);return true}
  if(BLOCKS[id].board){UI.board();return true}
  if(BLOCKS[id].shell){collectShell(t.x,t.y,t.z);return true}
- if(BLOCKS[id].furn){const m=w.meta.get('fx:'+i);if(m&&FURN[m.k]&&FURN[m.k].sit&&!(heldStack()&&FURN_BY_ITEM[heldStack().id])){sitOn(t,m);return true}return false}
+ if(BLOCKS[id].furn){const m=w.meta.get('fx:'+i);if(m&&m.k==='hive'&&!(heldStack()&&FURN_BY_ITEM[heldStack().id]))return Fun.harvestHive(t.x,t.y,t.z);if(m&&FURN[m.k]&&FURN[m.k].sit&&!(heldStack()&&FURN_BY_ITEM[heldStack().id])){sitOn(t,m);return true}return false}
  if(id===B.workbench){UI.inventory('craft');return true}
  if(id===B.kiln||id===B.kiln_lit){UI.kiln(i);return true}
  if(id===B.chest){UI.chest(i);if(G.dim==='coast'&&G.world.pois.wreck&&i===G.world.pois.wreck.chest&&!G.flags.wreckFound){G.flags.wreckFound=true;gainXP(15);sfx('fanfare');UI.banner(T('wreckFound'),'');E.glowBurst(t.x+.5,t.y+1,t.z+.5,['#ffd25a','#6af0ff','#ffffff'],24,3,1);questCheck();save()}return true}
@@ -499,12 +518,12 @@ function updateHand(){const s=heldStack();const id=s?s.id:-1;if(id!==handId)make
  else{m.position.set(.42+bob,-.36+bobY+sw*.05,-.7-sw*.15);m.rotation.set(-sw*1.3,-.4,.25);if(P.eating){m.position.set(.15,-.25+Math.sin(P.eating.t*25)*.03,-.45);m.rotation.set(.4,0,0)}if(P.bow){m.position.set(.1,-.25,-.5+Math.min(1,P.bow.t)*.08);m.rotation.set(0,-1.2,0)}}
  const l=Math.min(1,E.lightAt(P.pos.x,P.pos.y+1.6,P.pos.z)*1.08);const lit=o=>{const b=o.material.userData.base;if(b)o.material.color.copy(b).multiplyScalar(l);else o.material.color.setScalar(l)};lit(m);for(const c of m.children)lit(c)}
 const _tp=new THREE.Vector3(),_back=new THREE.Vector3();
-function updateCamera(dt){const eye=P.pos.y+EYE-((input.sneak||input.keys.ShiftLeft)?.12:0)-(P.surfing&&G.view===0?.3:0);const bobY=G.opt.reduced?0:Math.abs(Math.sin(P.bob))*.06,bobX=G.opt.reduced?0:Math.cos(P.bob)*.035;
+function updateCamera(dt){const eye=P.pos.y+EYE-(P.sitting?.42:0)-((input.sneak||input.keys.ShiftLeft)?.12:0)-(P.surfing&&G.view===0?.3:0);const bobY=G.opt.reduced?0:Math.abs(Math.sin(P.bob))*.06,bobX=G.opt.reduced?0:Math.cos(P.bob)*.035;
  const shake=G.shake>0&&!G.opt.reduced?(Math.random()-.5)*G.shake*.3:0;G.shake=Math.max(0,(G.shake||0)-dt);
  camera.rotation.set(P.pitch,P.yaw,0);
  if(G.view===0){camera.position.set(P.pos.x+bobX*Math.cos(P.yaw),eye+bobY+shake,P.pos.z-bobX*Math.sin(P.yaw));playerModel.root.visible=false}
  else{const back=G.view===1?1:-1;const[o,d]=lookRay();_back.set(-d.x*back,-d.y*back,-d.z*back);let dist=4;const hit=raycast(o,_back,4);if(hit)dist=Math.max(.6,hit.t-.3);camera.position.set(o.x+_back.x*dist,o.y+_back.y*dist+shake,o.z+_back.z*dist);if(back<0)camera.lookAt(o);playerModel.root.visible=!P.dead}
- playerModel.root.position.copy(P.pos);playerModel.root.rotation.y=P.yaw+Math.PI;animate(playerModel,G.time,Math.hypot(P.vel.x,P.vel.z));const pm=playerModel.parts;if(P.swing>0)pm.armR.rotation.x=-Math.sin((.3-P.swing)/.3*Math.PI)*1.6;pm.head.rotation.x=-P.pitch*.7;
+ playerModel.root.position.copy(P.pos);playerModel.root.rotation.y=P.yaw+Math.PI;animate(playerModel,G.time,P.sitting?0:Math.hypot(P.vel.x,P.vel.z),{seated:!!P.sitting});const pm=playerModel.parts;if(P.swing>0)pm.armR.rotation.x=-Math.sin((.3-P.swing)/.3*Math.PI)*1.6;pm.head.rotation.x=-P.pitch*.7;
  playerModel.mat.color.setScalar(Math.min(1,E.lightAt(P.pos.x,P.pos.y+1,P.pos.z)*1.05));if(P.hurtCD>.3)playerModel.mat.color.setRGB(1,.4,.4);
  for(const g of socketGems)g.rotation.y+=dt*1.5}
 // ---------------- resize ----------------
@@ -547,14 +566,14 @@ export function bindTouchControls(){const stick=$('#stickZone'),knob=$('#knob'),
 function encodeEdits(m){const a=[...m.entries()].sort((x,y)=>x[0]-y[0]);const out=[];let last=0;for(const[i,id]of a){out.push(i-last,id);last=i}return out}
 function decodeEdits(arr){const out=[];let last=0;for(let k=0;k<arr.length;k+=2){last+=arr[k];out.push([last,arr[k+1]])}return out}
 const packStack=s=>s?[s.id,s.count,s.dur??-1]:0;const unpackStack=a=>a?{id:a[0],count:a[1],dur:a[2]>=0?a[2]:undefined}:null;
-export function save(){if(!G.started||!G.inGame)return false;try{const worlds={};for(const[k,w]of Object.entries(G.worlds)){worlds[k]={edits:encodeEdits(w.edits),meta:[...w.meta.entries()].map(([k,v])=>[k,k.startsWith('chest:')&&v.slots?{slots:v.slots.map(packStack)}:v])}}
+export function save(){if(!G.started||!G.inGame)return false;try{if(G.wx)G.flags.wx={r:+G.wx.rain.toFixed(3),g:G.wx.target,t:Math.round(G.wx.t),b:Math.round(G.wx.bow)};const worlds={};for(const[k,w]of Object.entries(G.worlds)){worlds[k]={edits:encodeEdits(w.edits),meta:[...w.meta.entries()].map(([k,v])=>[k,k.startsWith('chest:')&&v.slots?{slots:v.slots.map(packStack)}:v])}}
  const data={v:1,ver:VERSION,saved:Date.now(),dim:G.dim,clock:G.clock,playtime:G.playtime,player:{pos:[P.pos.x,P.pos.y,P.pos.z],yaw:P.yaw,pitch:P.pitch,hp:P.dead?maxHp():P.hp,hunger:P.hunger,sat:P.sat,xp:P.xp,level:P.level,inv:P.inv.map(packStack),armor:P.armor.map(packStack),sel:P.sel,spawn:P.spawn,spawnDim:P.spawnDim},quest:G.quest,flags:G.flags,bossesDown:G.bossesDown,stats:G.stats,growing:[...G.growing]};
  data.worlds=worlds;const s=JSON.stringify(data);localStorage.setItem(SAVE_KEY,s);try{localStorage.setItem(SAVE_KEY+'-backup',s)}catch(e){}G.lastSave=performance.now();return true}catch(e){console.warn('save failed',e);return false}}
 export function readSave(){for(const k of[SAVE_KEY,SAVE_KEY+'-backup']){try{const s=localStorage.getItem(k);if(!s)continue;const d=JSON.parse(s);if(d&&d.v===1&&d.player&&d.worlds&&d.worlds.over)return d}catch(e){}}return null}
 let pendingSave=null;
 // v1.4: areas whose generator changed (the ship and the reef). Edits a player made there in an older version would mix
 // with the new build (half an old hull floating in the new one), so they are dropped for saves from before the change.
-const REGEN=[{kind:'coast',ver:'1.4.0',boxes:w=>{const p=w.pois,b=[];if(p.wreck&&p.wreck.box)b.push(p.wreck.box);if(p.reefArea){const a=p.reefArea;b.push([a.x0,0,a.z0,a.x1,w.H-1,a.z1])}return b}}];
+const REGEN=[{kind:'coast',ver:'1.4.0',boxes:w=>{const p=w.pois,b=[];if(p.wreck&&p.wreck.box)b.push(p.wreck.box);if(p.reefArea){const a=p.reefArea;b.push([a.x0,0,a.z0,a.x1,w.H-1,a.z1])}return b}},{kind:'coast',ver:'1.5.0',boxes:w=>w.pois.court?[w.pois.court.box]:[]}];
 function filterRegen(kind,w,list,ver){const rules=REGEN.filter(r=>r.kind===kind&&verN(ver||'0')<verN(r.ver));if(!rules.length)return list;const boxes=rules.flatMap(r=>r.boxes(w));if(!boxes.length)return list;
  const WD=w.W*w.D;let dropped=0;const out=list.filter(([i])=>{const y=Math.floor(i/WD),r=i-y*WD,z=Math.floor(r/w.W),x=r-z*w.W;const hit=boxes.some(b=>x>=b[0]&&x<=b[3]&&y>=b[1]&&y<=b[4]&&z>=b[2]&&z<=b[5]);if(hit)dropped++;return!hit});G.regenDropped=(G.regenDropped||0)+dropped;return out}
 function applySavedWorld(kind){const d=pendingSave;if(!d||!d.worlds[kind])return;const w=G.worlds[kind];w.applyEdits(filterRegen(kind,w,decodeEdits(d.worlds[kind].edits),d.ver));const gen=w.meta;w.meta=new Map(d.worlds[kind].meta.map(([k,v])=>[k,k.startsWith('chest:')&&v.slots?{slots:v.slots.map(unpackStack)}:v]));for(const[k,v]of gen)if(k.startsWith('chest:')&&!w.meta.has(k)&&w.data[+k.slice(6)]===B.chest)w.meta.set(k,v);for(let z=0;z<w.D;z++)for(let x=0;x<w.W;x++)w.updateHM(x,z)}
@@ -564,14 +583,15 @@ export async function bootWorld(progress){progress(.15,'gen');await frame();G.wo
 function findTreeSpot(){const w=G.worlds.over;let best=null,bd=1e9;for(let z=60;z<200;z+=2)for(let x=60;x<200;x+=2){const y=w.surface(x,z)-1;if(w.get(x,y,z)===B.leaves){const d=Math.hypot(x-128,z-128);if(d>30&&d<bd){bd=d;best={x,y:y-3,z}}}}G.treeSpot=best||{x:100,y:26,z:100}}
 function scanGrowing(){const w=G.worlds.over;for(let z=100;z<160;z++)for(let x=100;x<160;x++)for(let y=22;y<30;y++){const id=w.get(x,y,z);if(BLOCKS[id].crop!==undefined&&BLOCKS[id].crop<3)G.growing.add(w.idx(x,y,z))}}
 async function freshWorlds(){const w=G.worlds.over;E.clearEntities();if(G.dim!=='over'||w.edits.size||G.worlds.realm||G.worlds.coast){UI.loading(.3,T('gen'));await frame();disposeAllChunks();G.worlds={over:generateOverworld()};G.worlds.over.lightAll();G.cleanMeta=G.worlds.over.meta.size;findTreeSpot();UI.loading(1,'')}G.world=G.worlds.over;G.dim='over';ocean.visible=clouds.visible=true;G.growing=new Set();scanGrowing()}
-export async function newGame(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+'-backup')}catch(e){}pendingSave=null;await freshWorlds();Object.assign(P,{hp:20,hunger:20,sat:5,exh:0,xp:0,level:0,sel:0,spawn:null,spawnDim:'over',dead:false,poison:0,slow:0,fallStart:null});P.inv=new Array(36).fill(null);P.armor=[null,null,null,null];G.quest={i:0,stage:'offer'};G.flags=G.opt.tutorialDone?{}:{needTut:true};G.bossesDown={};G.stats={kills:0,mined:0,crafted:0,deaths:0};G.clock=.03;G.playtime=0;const s=G.world.pois.spawn;P.pos.set(s.x,s.y,s.z);P.yaw=0;P.pitch=-.05;P.vel.set(0,0,0);addItem(111,2)}
+export async function newGame(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+'-backup')}catch(e){}pendingSave=null;await freshWorlds();Object.assign(P,{hp:20,hunger:20,sat:5,exh:0,xp:0,level:0,sel:0,spawn:null,spawnDim:'over',dead:false,poison:0,slow:0,fallStart:null});P.inv=new Array(36).fill(null);P.armor=[null,null,null,null];G.quest={i:0,stage:'offer'};G.flags=G.opt.tutorialDone?{}:{needTut:true};Object.assign(G.wx,{rain:0,target:0,t:300+Math.random()*240,bow:0});G.bossesDown={};G.stats={kills:0,mined:0,crafted:0,deaths:0};G.clock=.03;G.playtime=0;const s=G.world.pois.spawn;P.pos.set(s.x,s.y,s.z);P.yaw=0;P.pitch=-.05;P.vel.set(0,0,0);addItem(111,2)}
 export async function continueGame(){const d=readSave();if(!d)return false;pendingSave=d;await freshWorlds();applySavedWorld('over');G.flags=d.flags||{};ensureGateState();G.worlds.over.lightAll();disposeAllChunks();G.growing=new Set(d.growing||[]);
  const p=d.player;P.pos.set(...p.pos);P.vel.set(0,0,0);P.yaw=p.yaw;P.pitch=p.pitch;P.hp=p.hp>0?p.hp:20;P.hunger=p.hunger;P.sat=p.sat;P.xp=p.xp;P.level=p.level;P.inv=p.inv.map(unpackStack);P.armor=p.armor.map(unpackStack);P.sel=p.sel;P.spawn=p.spawn;P.spawnDim=p.spawnDim||'over';P.dead=false;P.fallStart=null;
+ {const x=G.flags.wx;if(x&&G.wx){G.wx.rain=x.r||0;G.wx.target=x.g||0;G.wx.t=x.t>0?x.t:300;G.wx.bow=x.b||0}}
  G.quest=d.quest;migrateQuest(d);G.bossesDown=d.bossesDown||{};G.stats=d.stats||G.stats;G.clock=d.clock;G.playtime=d.playtime||0;
  if(d.dim==='realm'||d.dim==='coast'){switchDim(d.dim,false);P.pos.set(...p.pos);P.yaw=p.yaw}return true}
 const verN=v=>String(v||'0').split('.').reduce((a,b)=>a*1000+(+b||0),0);
 function migrateQuest(d){if(verN(d.ver)>=verN(QUEST_INSERT.ver)||!G.quest)return;const q=G.quest;if(q.i>QUEST_INSERT.at||(q.i===QUEST_INSERT.at&&q.stage!=='offer'))q.i+=QUEST_INSERT.n}
-export function enterPlay(){G.mode='play';G.started=true;G.inGame=true;UI.hud(true);spawnNPCs();refreshSocketGems();updateChunks(400,P.pos.x,P.pos.z);UI.dirty();setMood(G.dim==='realm'?'realm':isNight()?'night':'day');if(!isTouch&&!QA)canvas.requestPointerLock?.();if(!G.flags.wsGift){G.flags.wsGift=true;addItem(B.waystone,1);setTimeout(()=>UI.toast(T('wsGift')),G.flags.needTut?9000:1500)}save();Tut.maybeStart()}
+export function enterPlay(){Fun.updateCourtDecor();G.mode='play';G.started=true;G.inGame=true;UI.hud(true);spawnNPCs();refreshSocketGems();updateChunks(400,P.pos.x,P.pos.z);UI.dirty();setMood(G.dim==='realm'?'realm':isNight()?'night':'day');if(!isTouch&&!QA)canvas.requestPointerLock?.();if(!G.flags.wsGift){G.flags.wsGift=true;addItem(B.waystone,1);setTimeout(()=>UI.toast(T('wsGift')),G.flags.needTut?9000:1500)}save();Tut.maybeStart()}
 export function toTitle(){save();G.inGame=false;G.mode='title';UI.hud(false);E.clearEntities();if(G.dim!=='over')switchDim('over',false);spawnNPCs();document.exitPointerLock?.();setMood('title');UI.title()}
 // ---------------- cinema (in-engine intro) ----------------
 let cine=null;const castActors=[];
@@ -600,14 +620,15 @@ function updateTitleCam(){const a=G.time*.05;camera.position.set(128+Math.cos(a)
 let last=performance.now(),frames=0,fpsT=0;G.fps=0;G.time=0;G.view=0;G.day=1;G.growing=new Set();G.playtime=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;frames++;fpsT+=dt;if(fpsT>=1){G.fps=frames;frames=0;fpsT=0}
  try{G.time+=dt;
-  if(G.mode==='play'){G.playtime+=dt;if(!Tut.isActive())G.clock=(G.clock+dt/DAY_LEN)%1;updatePlayer(dt);updateActions(dt);E.updateEntities(dt);updateNPCs(dt);if(!Tut.isActive())updateSpawning(dt);updateBossTriggers();updateKilns(dt);updateGrowth(dt);updateFishing(dt);updatePet(dt);board.visible=!!P.surfing;if(P.surfing){{const fp=G.view===0;const fw=fp?1.45:0;board.scale.z=fp?1.6:1;board.position.set(P.pos.x-Math.sin(P.yaw)*fw,P.pos.y-.02+Math.sin(G.time*2.2)*.03,P.pos.z-Math.cos(P.yaw)*fw)};board.rotation.set(Math.sin(G.time*1.7)*.05,P.yaw,Math.sin(G.time*1.3)*.06)}updateWeather(dt);if(G.inGame)updateFishSchools(dt);updateCamera(dt);updateHand();UI.tick(dt);Tut.tick(dt);if(performance.now()-(G.lastSave||0)>30000)save();
+  if(G.mode==='play'){G.playtime+=dt;if(!Tut.isActive())G.clock=(G.clock+dt/DAY_LEN)%1;updatePlayer(dt);updateActions(dt);E.updateEntities(dt);updateNPCs(dt);if(!Tut.isActive())updateSpawning(dt);updateBossTriggers();updateKilns(dt);updateGrowth(dt);updateFishing(dt);updatePet(dt);Fun.tickPlay(dt);board.visible=!!P.surfing;if(P.surfing){{const fp=G.view===0;const fw=fp?1.45:0;board.scale.z=fp?1.6:1;board.position.set(P.pos.x-Math.sin(P.yaw)*fw,P.pos.y-.02+Math.sin(G.time*2.2)*.03,P.pos.z-Math.cos(P.yaw)*fw)};board.rotation.set(Math.sin(G.time*1.7)*.05,P.yaw,Math.sin(G.time*1.3)*.06)}updateWeather(dt);if(G.inGame)updateFishSchools(dt);updateCamera(dt);updateHand();UI.tick(dt);Tut.tick(dt);if(performance.now()-(G.lastSave||0)>30000)save();
    setMood(G.activeBoss?'boss':G.dim==='realm'?'realm':P.pos.y<SEA-4&&G.world.skyAt(Math.floor(P.pos.x),Math.floor(P.pos.y+1.6),Math.floor(P.pos.z))<8?'cave':isNight()?'night':G.dim==='coast'?'beach':'day');
    const op=objectivePos();beam.visible=!!op;if(op){beam.position.set(op.x+.5,(op.y||30)+44,op.z+.5);beam.material.opacity=.22+Math.sin(G.time*3)*.08}}
   else{beam.visible=false;outline.visible=false;crack.visible=false;ghost.visible=false;
-   if(G.mode==='cinema'&&cine){updateCinema(dt);E.updateEntities(dt);updateNPCs(dt)}
+   if(Fun.owns()){if(G.mode==='photo')updateCamera(0);else E.updateEntities(dt);Fun.tick(dt);updateNPCs(dt);updateWeather(dt);updateFishSchools(dt)}
+   else if(G.mode==='cinema'&&cine){updateCinema(dt);E.updateEntities(dt);updateNPCs(dt)}
    else if(G.mode==='title'){updateTitleCam();updateNPCs(dt)}
    else if(G.inGame){updateCamera(0);updateKilns(dt);if(G.mode==='sleep'||G.mode==='ending'){E.updateEntities(dt);updateNPCs(dt)}if(Tut.isActive())Tut.tick(dt)}}
-  MAT.uniforms.uTime.value=G.time;updateSky(dt);updateChunks(G.mode==='loading'?30:G.mode==='play'?5:8);
+  MAT.uniforms.uTime.value=G.time;updateSky(dt);Fun.tickAlways(dt);updateChunks(G.mode==='loading'?30:G.mode==='play'?5:8);
   renderer.clear();renderer.render(scene,camera);if(G.mode==='play'&&G.view===0&&!P.dead){renderer.clearDepth();renderer.render(handScene,handCam)}}
  catch(err){console.error(err);G.lastError=String(err&&err.stack||err)}}
 requestAnimationFrame(loop);
@@ -617,5 +638,6 @@ addEventListener('pagehide',()=>save());
 // v1.4: tidy the backpack (merge stacks, then blocks, furniture, tools, food, items); the hotbar stays as it is
 export function sortInv(){const L=[];for(let i=9;i<36;i++){const s=P.inv[i];if(s)L.push(s);P.inv[i]=null}const merged=[];for(const s of L){const d=def(s.id);const ms=maxStack(s.id);if(s.dur===undefined){for(const m of merged){if(m.id===s.id&&m.dur===undefined&&m.count<ms){const k=Math.min(ms-m.count,s.count);m.count+=k;s.count-=k}if(!s.count)break}}if(s.count>0)merged.push(s)}
  const rank=s=>{const d=def(s.id);if(s.id<100)return 0;if(d.furn)return 1;if(d.tool||d.dmg||d.rod||d.bow||d.surf)return 2;if(d.armor!==undefined)return 3;if(d.food)return 4;return 5};merged.sort((a,b)=>rank(a)-rank(b)||a.id-b.id||(b.count-a.count));merged.forEach((s,k)=>P.inv[9+k]=s);UI.dirty()}
-G.api={sortInv,heldId:()=>heldStack()?.id,weather:()=>G.wx,setRain:v=>{G.wx.target=v?1:0;G.wx.rain=v?1:0;G.wx.t=200;if(!v)G.wx.bow=90},petUse:m=>petUse(m),sitOn:(t)=>sitOn(t,G.world.meta.get('fx:'+G.world.idx(t.x,t.y,t.z))||{f:0}),waystoneList,warpTo,renameWaystone,jobsList,claimJob,dailyState,claimDaily,collection,postGame,houseInfo,fishState:()=>({...FISH}),surfing:()=>!!P.surfing,breakingInfo:()=>breaking,canPlaceHeld:()=>{const s=heldStack();return placeable(s)&&!!placeSpot(s.id,true)},giverHere,questWorld,addItem,countItem,removeItem,onPickup:(id,n)=>{UI.pickup(id,n);Tut.onPickup(id,n);questCheck()},hurtPlayer,aoe,explode,gainXP,dmgMul,onBossDefeated,onAsmonYield,bossPhase,craft,canCraft,smelt,collectKiln,kilnState,fuelUnits,chestSlots,equipFromSlot,unequip,doTrade,talkTo,respawn,save,newGame,continueGame,enterPlay,toTitle,startCinema,skipCinema,readSave,saveOptions,maxHp,armorDef,interactNearest,curQuest,objectivePos,giverHere,questWorld,QUESTS,AWAY,isNight,rematch,musicVolume,setMood,bindTouchControls,nearBlock,dropHeld,bootWorld,setView:v=>{G.view=v},P,input,isTouch,tutorial:Tut};
-if(QA){window.BH={G,P,E,B,I,BLOCKS,RECIPES,SMELT,addItem,countItem,removeItem,breakBlock,placeAt,craft,canCraft,smelt,collectKiln,kilnState,chestSlots,save,readSave,continueGame,newGame,enterPlay,toTitle,startCinema,skipCinema,switchDim,sail,interactBlock,QUESTS,AWAY,giverHere,questWorld,questCheck,talkTo,finishQuest,curQuest,objectivePos,hurtPlayer,respawn,updateChunks,target:()=>{updateTarget();return{target,ent:targetEnt&&(targetEnt.id||targetEnt.type)}},interactNearest,openGate,insertShard,growAt,isNight,explode,gainXP,UI,camera,renderer,scene,chunks,raycast,spawnNPCs,trySleep,onUse,doAttack,maxHp,Tut}}
+G.api={petApi,achList:()=>Fun.achList(),startPhoto:()=>Fun.startPhoto(),refreshPetTags,sortInv,heldId:()=>heldStack()?.id,weather:()=>G.wx,setRain:v=>{G.wx.target=v?1:0;G.wx.rain=v?1:0;G.wx.t=200;if(!v)G.wx.bow=90},petUse:m=>petUse(m),sitOn:(t)=>sitOn(t,G.world.meta.get('fx:'+G.world.idx(t.x,t.y,t.z))||{f:0}),waystoneList,warpTo,renameWaystone,jobsList,claimJob,dailyState,claimDaily,collection,postGame,houseInfo,fishState:()=>({...FISH}),surfing:()=>!!P.surfing,breakingInfo:()=>breaking,canPlaceHeld:()=>{const s=heldStack();return placeable(s)&&!!placeSpot(s.id,true)},giverHere,questWorld,addItem,countItem,removeItem,onPickup:(id,n)=>{UI.pickup(id,n);Tut.onPickup(id,n);questCheck()},hurtPlayer,aoe,explode,gainXP,dmgMul,onBossDefeated,onAsmonYield,bossPhase,craft,canCraft,smelt,collectKiln,kilnState,fuelUnits,chestSlots,equipFromSlot,unequip,doTrade,talkTo,respawn,save,newGame,continueGame,enterPlay,toTitle,startCinema,skipCinema,readSave,saveOptions,maxHp,armorDef,interactNearest,curQuest,objectivePos,giverHere,questWorld,QUESTS,AWAY,isNight,rematch,musicVolume,setMood,bindTouchControls,nearBlock,dropHeld,bootWorld,setView:v=>{G.view=v},P,input,isTouch,tutorial:Tut};
+if(QA){window.BH={Fun,petsList,G,P,E,B,I,BLOCKS,RECIPES,SMELT,addItem,countItem,removeItem,breakBlock,placeAt,craft,canCraft,smelt,collectKiln,kilnState,chestSlots,save,readSave,continueGame,newGame,enterPlay,toTitle,startCinema,skipCinema,switchDim,sail,interactBlock,QUESTS,AWAY,giverHere,questWorld,questCheck,talkTo,finishQuest,curQuest,objectivePos,hurtPlayer,respawn,updateChunks,target:()=>{updateTarget();return{target,ent:targetEnt&&(targetEnt.id||targetEnt.type)}},interactNearest,openGate,insertShard,growAt,isNight,explode,gainXP,UI,camera,renderer,scene,chunks,raycast,spawnNPCs,trySleep,onUse,doAttack,maxHp,Tut}}
+Fun.init({scene,camera,renderer,canvas,P,playerModel,raycast});

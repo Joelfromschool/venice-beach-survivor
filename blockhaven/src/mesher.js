@@ -1,7 +1,7 @@
 // Chunk mesher: face culling, per-vertex ambient occlusion and smooth sky/block light.
 import * as THREE from '../vendor/three.module.min.js';
-import {BLOCKS,FURN} from './blocks.js?v=1.4.0';
-import {TS,AT,PER} from './textures.js?v=1.4.0';
+import {BLOCKS,FURN} from './blocks.js?v=1.5.0';
+import {TS,AT,PER} from './textures.js?v=1.5.0';
 const FACES=[
  {n:[1,0,0],c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],shade:.8,k:'side'},
  {n:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],shade:.8,k:'side'},
@@ -16,7 +16,7 @@ const LANTERN=[[4,1,4,12,11,12],[5,11,5,11,12,11],[7,12,7,9,15,9],[6,15,7,10,16,
 const rotBox=(q,f)=>{let[a0,b0,c0,a1,b1,c1]=q;for(let i=0;i<f;i++){const n0=16-c1,n1=16-c0;c0=a0;c1=a1;a0=n0;a1=n1}return[a0,b0,c0,a1,b1,c1,q[6]]};
 export function furnOf(w,x,y,z){return w.meta.get('fx:'+w.idx(x,y,z))||{k:'chair',f:0}}
 export function modelBoxes(w,x,y,z,b){if(b.model==='lantern')return LANTERN;
- if(b.model==='furn'){const m=furnOf(w,x,y,z);const F=FURN[m.k]||FURN.chair;return F.bx.map(q=>rotBox(q,m.f||0))}
+ if(b.model==='furn'){const m=furnOf(w,x,y,z);const F=FURN[m.k]||FURN.chair;const L=F.drip&&(m.hv||0)>=1?[...F.bx,...F.drip.slice(0,Math.min(3,Math.ceil((m.hv||0)*3/5)))]:F.bx;return L.map(q=>rotBox(q,m.f||0))}
  const bx=[[6,0,6,10,16,10]];const con=(dx,dz)=>{const n=BLOCKS[w.get(x+dx,y,z+dz)];return n.model==='fence'||(n.opaque&&n.solid)};if(con(1,0))bx.push([10,6,7,16,9,9],[10,12,7,16,15,9]);if(con(-1,0))bx.push([0,6,7,6,9,9],[0,12,7,6,15,9]);if(con(0,1))bx.push([7,6,10,9,9,16],[7,12,10,9,15,16]);if(con(0,-1))bx.push([7,6,0,9,9,6],[7,12,0,9,15,6]);return bx}
 export function tileUV(t){const u=(t%PER)*TS/AT,v=1-(Math.floor(t/PER)*TS+TS)/AT;return[u+EPS,v+EPS,u+TS/AT-EPS,v+TS/AT-EPS]}
 class Buf{constructor(){this.p=[];this.u=[];this.l=[];this.i=[];this.n=0}

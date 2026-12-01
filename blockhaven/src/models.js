@@ -128,6 +128,14 @@ export const SPECS={
   {n:'earL',s:[2,2,1],p:[-2,13,8],o:[-1,0,-.5],c:'#f2c88a',f:{front:(P)=>P(0,0,'#f2a3b6',1,1)}},{n:'earR',s:[2,2,1],p:[2,13,8],o:[-1,0,-.5],c:'#f2c88a',f:{front:(P)=>P(1,0,'#f2a3b6',1,1)}},
   {n:'tail',s:[2,2,8],p:[0,9,-5],o:[-1,-1,-8],r:[.5,0,0],c:'#f2c88a',f:{all:(P,w,h,f)=>{for(let k=1;k<8;k+=3)P(0,0,'#d8904a',w,h)}}},
   {n:'bell',s:[2,2,1],p:[0,7,10.6],o:[-1,0,0],c:'#ffd25a'}]},
+ dog:{h:13,parts:[
+  ...[[-2,-4],[2,-4],[-2,4],[2,4]].map(([x,z],i)=>({n:'leg'+i,s:[2,5,2],p:[x,5,z],o:[-1,-5,-1],c:i<2?'#f6efe4':'#c8843e',f:{all:(P,w,h,f)=>{if(f!=='top')P(0,h-1,'#fff8ee',w,1)}}})),
+  {n:'body',s:[6,5,11],p:[0,5,0],o:[-3,0,-5.5],c:'#c8843e',noise:.08,f:{all:(P,w,h,f)=>{if(f==='bottom')P(0,0,'#f6efe4',w,h);if(f==='left'||f==='right'){P(0,0,'#f6efe4',w,2);P(3,2,'#3a2a1e',4,3)}},top:(P,w,h)=>{P(1,3,'#3a2a1e',4,5)}}},
+  {n:'head',s:[6,6,5],p:[0,8,5.5],o:[-3,0,0],c:'#c8843e',noise:.06,f:{front:(P)=>{P(2,0,'#f6efe4',2,6);P(1,2,'#1d1d24');P(4,2,'#1d1d24');P(1,1,'#ffffff');P(4,1,'#ffffff')},top:(P,w,h)=>{P(2,0,'#f6efe4',2,h)}}},
+  {n:'snout',s:[4,3,3],p:[0,0,5],o:[-2,0,0],c:'#f6efe4',parent:'head',f:{front:(P)=>{P(1,2,'#2a1a14',2,1)},top:(P)=>{P(1,2,'#2a1a14',2,1)}}},
+  {n:'earL',s:[1,4,3],p:[-3,5,1.5],o:[-1,-4,-1.5],r:[0,0,.25],c:'#8a5426',parent:'head'},{n:'earR',s:[1,4,3],p:[3,5,1.5],o:[0,-4,-1.5],r:[0,0,-.25],c:'#8a5426',parent:'head'},
+  {n:'tail',s:[2,2,6],p:[0,9,-5],o:[-1,-1,-6],r:[1.1,0,0],c:'#c8843e',f:{all:(P,w,h,f)=>{P(0,0,'#f6efe4',w,1)}}},
+  {n:'collar',s:[6.4,1.4,1.4],p:[0,8.2,5.6],o:[-3.2,0,-.7],c:'#d8403a',f:{front:(P)=>P(2,0,'#ffd25a',2,1)}}]},
  // ---------- bosses ----------
  colossus:{h:58,parts:[
   {n:'legL',s:[7,14,7],p:[-5,14,0],o:[-3.5,-14,-3.5],c:'#d8c48a'},{n:'legR',s:[7,14,7],p:[5,14,0],o:[-3.5,-14,-3.5],c:'#d8c48a'},
@@ -174,9 +182,11 @@ export function animate(m,t,speed,opts={}){const P=m.parts;const sw=Math.sin(t*9
  if(P.footL){P.footL.rotation.x=sw*.7;P.footR.rotation.x=-sw*.7;P.body.rotation.z=sw*.08}
  if(P.leg0)for(let i=0;i<4;i++)P['leg'+i].rotation.x=(i%2?sw:-sw)*.7;
  if(m.spec===SPECS.cat){P.tail.rotation.y=Math.sin(t*(speed>.1?6:2.2))*.5;P.tail.rotation.x=.5+(opts.sit?-.4:0);P.head.rotation.y=Math.sin(t*.7)*.25;P.bell.visible=!!opts.tame;const sy=opts.sit?-2:0;P.body.position.y=5+sy;P.head.position.y=8+sy;P.earL.position.y=13+sy;P.earR.position.y=13+sy;P.tail.position.y=9+sy*1.5;P.bell.position.y=7+sy}
+ if(m.spec===SPECS.dog){P.tail.rotation.y=Math.sin(t*(speed>.1||opts.tame?11:3))*.6;P.tail.rotation.x=1.1+(opts.sit?-.5:0);P.head.rotation.y=Math.sin(t*.9)*.2;P.collar.visible=!!opts.tame;const sy=opts.sit?-2:0;P.body.position.y=5+sy;P.body.rotation.x=opts.sit?-.25:0;P.head.position.y=8+sy*.5;P.tail.position.y=9+sy*1.5;P.collar.position.y=8.2+sy*.5;P.earL.rotation.z=.25+Math.sin(t*9)*.08*Math.min(1,speed);P.earR.rotation.z=-.25-Math.sin(t*9)*.08*Math.min(1,speed)}
  if(P.lL0)for(let i=0;i<4;i++){P['lL'+i].rotation.x=Math.sin(t*14+i)*.25*Math.min(1,speed);P['lR'+i].rotation.x=-Math.sin(t*14+i)*.25*Math.min(1,speed)}
  if(P.f0)for(let i=0;i<4;i++)P['f'+i].position.y=Math.max(0,Math.sin(t*10+i*1.6))*1.5*Math.min(1,speed);
- if(P.tail){P.tail.rotation.x=.5+Math.sin(t*2.2)*.25;P.tail.rotation.y=Math.sin(t*1.6)*.35}
+ if(P.tail&&m.spec!==SPECS.cat&&m.spec!==SPECS.dog){P.tail.rotation.x=.5+Math.sin(t*2.2)*.25;P.tail.rotation.y=Math.sin(t*1.6)*.35}
+ if(opts.seated&&P.legL){P.legL.rotation.x=P.legR.rotation.x=-1.45;if(P.armL){P.armL.rotation.x=P.armR.rotation.x=-.55}m.inner.position.y=-.11}else if(m.inner.position.y!==0&&!opts.lift)m.inner.position.y=0
  if(P.cape)P.cape.rotation.x=.12+Math.min(.5,speed*.12)+Math.sin(t*3)*.03}
 // Extruded pixel item (held tools, dropped items): each opaque pixel becomes a tiny voxel.
 export function extrudeIcon(canvas,depth=1){const g=canvas.getContext('2d');const d=g.getImageData(0,0,16,16).data;const pos=[],col=[];const A=(x,y)=>x>=0&&y>=0&&x<16&&y<16&&d[(y*16+x)*4+3]>128;
