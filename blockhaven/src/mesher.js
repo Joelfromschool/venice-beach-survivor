@@ -1,7 +1,7 @@
 // Chunk mesher: face culling, per-vertex ambient occlusion and smooth sky/block light.
 import * as THREE from '../vendor/three.module.min.js';
-import {BLOCKS} from './blocks.js?v=1.3.0';
-import {TS,AT,PER} from './textures.js?v=1.3.0';
+import {BLOCKS,FURN} from './blocks.js?v=1.4.0';
+import {TS,AT,PER} from './textures.js?v=1.4.0';
 const FACES=[
  {n:[1,0,0],c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],shade:.8,k:'side'},
  {n:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],shade:.8,k:'side'},
@@ -11,6 +11,13 @@ const FACES=[
  {n:[0,0,-1],c:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]],shade:.7,k:'front'}];
 const UVC=[[0,0],[1,0],[1,1],[0,1]];
 const EPS=0.0008;
+// Sub-block model boxes in 16ths: [x0,y0,z0,x1,y1,z1,(tiles [side,top])]. Shared by the mesher and the target outline.
+const LANTERN=[[4,1,4,12,11,12],[5,11,5,11,12,11],[7,12,7,9,15,9],[6,15,7,10,16,9]];
+const rotBox=(q,f)=>{let[a0,b0,c0,a1,b1,c1]=q;for(let i=0;i<f;i++){const n0=16-c1,n1=16-c0;c0=a0;c1=a1;a0=n0;a1=n1}return[a0,b0,c0,a1,b1,c1,q[6]]};
+export function furnOf(w,x,y,z){return w.meta.get('fx:'+w.idx(x,y,z))||{k:'chair',f:0}}
+export function modelBoxes(w,x,y,z,b){if(b.model==='lantern')return LANTERN;
+ if(b.model==='furn'){const m=furnOf(w,x,y,z);const F=FURN[m.k]||FURN.chair;return F.bx.map(q=>rotBox(q,m.f||0))}
+ const bx=[[6,0,6,10,16,10]];const con=(dx,dz)=>{const n=BLOCKS[w.get(x+dx,y,z+dz)];return n.model==='fence'||(n.opaque&&n.solid)};if(con(1,0))bx.push([10,6,7,16,9,9],[10,12,7,16,15,9]);if(con(-1,0))bx.push([0,6,7,6,9,9],[0,12,7,6,15,9]);if(con(0,1))bx.push([7,6,10,9,9,16],[7,12,10,9,15,16]);if(con(0,-1))bx.push([7,6,0,9,9,6],[7,12,0,9,15,6]);return bx}
 export function tileUV(t){const u=(t%PER)*TS/AT,v=1-(Math.floor(t/PER)*TS+TS)/AT;return[u+EPS,v+EPS,u+TS/AT-EPS,v+TS/AT-EPS]}
 class Buf{constructor(){this.p=[];this.u=[];this.l=[];this.i=[];this.n=0}
  quad(ps,uvs,ls,flip){const b=this.n;for(let k=0;k<4;k++){this.p.push(ps[k][0],ps[k][1],ps[k][2]);this.u.push(uvs[k][0],uvs[k][1]);this.l.push(ls[k][0],ls[k][1],ls[k][2])}if(flip)this.i.push(b+1,b+2,b+3,b+1,b+3,b);else this.i.push(b,b+1,b+2,b,b+2,b+3);this.n+=4}
@@ -24,10 +31,8 @@ export function meshChunk(w,cx,cz){const solid=new Buf(),water=new Buf();const x
    const su=[[u0+7*du,v0],[u0+9*du,v0],[u0+9*du,v0+10*dv],[u0+7*du,v0+10*dv]];
    solid.quad([[a,y,zc],[c,y,zc],[c,top,zc],[a,top,zc]],su,L);solid.quad([[c,y,za],[a,y,za],[a,top,za],[c,top,za]],su,L);solid.quad([[c,y,zc],[c,y,za],[c,top,za],[c,top,zc]],su,L);solid.quad([[a,y,za],[a,y,zc],[a,top,zc],[a,top,za]],su,L);
    const tu=[[u0+7*du,v0+10*dv],[u0+9*du,v0+10*dv],[u0+9*du,v0+12*dv],[u0+7*du,v0+12*dv]];solid.quad([[a,top,zc],[c,top,zc],[c,top,za],[a,top,za]],tu,L);continue}
-  if(b.model){const sl=w.skyAt(x,y,z)/15,bl=b.light?1:w.blkAt(x,y,z)/15;const[u0,v0,u1,v1]=tileUV(b.mtex??b.tex.side);const du=(u1-u0)/16,dv=(v1-v0)/16;let bx;
-   if(b.model==='lantern')bx=[[4,1,4,12,11,12],[5,11,5,11,12,11],[7,12,7,9,15,9],[6,15,7,10,16,9]];
-   else{bx=[[6,0,6,10,16,10]];const con=(dx,dz)=>{const n=BLOCKS[w.get(x+dx,y,z+dz)];return n.model==='fence'||(n.opaque&&n.solid)};if(con(1,0))bx.push([10,6,7,16,9,9],[10,12,7,16,15,9]);if(con(-1,0))bx.push([0,6,7,6,9,9],[0,12,7,6,15,9]);if(con(0,1))bx.push([7,6,10,9,9,16],[7,12,10,9,15,16]);if(con(0,-1))bx.push([7,6,0,9,9,6],[7,12,0,9,15,6])}
-   for(const q of bx){const[a0,b0,c0,a1,b1,c1]=q;for(const f of FACES){const ps=[],uvs=[],ls=[];const ax=f.n[0]?0:f.n[1]?1:2;for(let k=0;k<4;k++){const c=f.c[k];const px=c[0]?a1:a0,py=c[1]?b1:b0,pz=c[2]?c1:c0;ps.push([x+px/16,y+py/16,z+pz/16]);const uu=ax===0?pz:px,vv=ax===1?pz:py;uvs.push([u0+uu*du,v0+vv*dv]);ls.push([sl,bl,f.shade])}solid.quad(ps,uvs,ls)}}
+  if(b.model){const sl=w.skyAt(x,y,z)/15,bl=b.light?1:w.blkAt(x,y,z)/15;const dt=b.mtex??b.tex.side;const bx=modelBoxes(w,x,y,z,b);
+   for(const q of bx){const[a0,b0,c0,a1,b1,c1]=q;const tl=q[6]||[dt,dt];for(const f of FACES){const[u0,v0,u1,v1]=tileUV(f.n[1]?tl[1]:tl[0]);const du=(u1-u0)/16,dv=(v1-v0)/16;const ps=[],uvs=[],ls=[];const ax=f.n[0]?0:f.n[1]?1:2;for(let k=0;k<4;k++){const c=f.c[k];const px=c[0]?a1:a0,py=c[1]?b1:b0,pz=c[2]?c1:c0;ps.push([x+px/16,y+py/16,z+pz/16]);const uu=ax===0?pz:px,vv=ax===1?pz:Math.min(16,py);uvs.push([u0+uu*du,v0+(vv%16||(vv?16:0))*dv]);ls.push([sl,bl,f.shade])}solid.quad(ps,uvs,ls)}}
    continue}
   if(b.door){const ly=b.door===2?y-1:y;const m=w.meta.get('door:'+w.idx(x,ly,z))||{f:0,o:0};const e=(m.f+(m.o?1:0))%4;const t=3/16;
    let x0=0,x1=1,z0=0,z1=1;if(e===0)z1=t;else if(e===1)x0=1-t;else if(e===2)z0=1-t;else x1=t;

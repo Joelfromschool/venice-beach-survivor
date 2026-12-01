@@ -1,12 +1,12 @@
 // Chunky pixel-style DOM UI for Blockhaven: HUD, hotbar, bag, crafting, kiln, chest, shop, dialog, menus.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.3.0';
-import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.3.0';
-import {T,tx,itemName} from './i18n.js?v=1.3.0';
-import * as Tut from './tutorial.js?v=1.3.0';
-import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.3.0';
-import {makeModel,animate} from './models.js?v=1.3.0';
-import {sfx,audioWake} from './audio.js?v=1.3.0';
+import {G,VERSION} from './state.js?v=1.4.0';
+import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.4.0';
+import {T,tx,itemName} from './i18n.js?v=1.4.0';
+import * as Tut from './tutorial.js?v=1.4.0';
+import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.4.0';
+import {makeModel,animate} from './models.js?v=1.4.0';
+import {sfx,audioWake} from './audio.js?v=1.4.0';
 const $=s=>document.querySelector(s);
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -141,14 +141,14 @@ export function inventory(tab='inv'){const P=A().P;if(!G.inGame)return;
   const right=h('div','invright');const grid=h('div','grid main');for(let i=9;i<36;i++)grid.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{onDouble:()=>A().equipFromSlot(i)}));right.appendChild(grid);
   const hb=h('div','grid hot');for(let i=0;i<9;i++)hb.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{cls:'hb',onDouble:()=>{if(def(P.inv[i].id).armor!==undefined)A().equipFromSlot(i);else{P.sel=i;closePanel()}}}));right.appendChild(hb);
   const info=h('div','iteminfo');right.appendChild(info);right.appendChild(h('div','help',T('tapmove')));
-  const row=h('div','row');row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.3.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
+  const row=h('div','row');row.appendChild(btn('⇅ '+T('sortInv'),()=>{A().sortInv();selSlot=null;sfx('ui');dirty()}));row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.4.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
   body.appendChild(right);p.appendChild(body);p._info=info},
  ()=>{P_.querySelectorAll('.slot').forEach(e=>e._draw&&e._draw());const info=P_._info;if(info){const s=selSlot&&selSlot.get();info.innerHTML=s?itemInfo(s):''}})}
 function itemInfo(s){const d=def(s.id);let t=`<b>${esc(itemName(s.id))}</b>`;if(d.dmg&&d.tool==='sword')t+=` · ⚔${d.dmg}`;if(d.def)t+=` · 🛡${d.def}`;if(d.food)t+=` · 🍎+${d.food[0]}`;if(d.dur&&s.dur!==undefined)t+=` · ${s.dur}/${d.dur}`;return t}
 function craftPanel(){const P=A().P;openPanel('craft',p=>{p.innerHTML='';p.appendChild(head('',invTabs('craft')));
-  const cats=h('div','cats');for(const c of['all','blocks','tools','armor','food','items']){const b=btn(T(c==='all'?'all':'cat_'+c),()=>{craftCat=c;craftSel=0;craftPanel()},'chip'+(c===craftCat?' on':''));cats.appendChild(b)}p.appendChild(cats);
+  const cats=h('div','cats');for(const c of['ready','all','blocks','deco','tools','armor','food','items']){const b=btn(c==='ready'?'✓ '+T('cat_ready'):T(c==='all'?'all':'cat_'+c),()=>{craftCat=c;craftSel=0;craftPanel()},'chip'+(c===craftCat?' on':''));cats.appendChild(b)}p.appendChild(cats);
   const body=h('div','craftbody');const list=h('div','rlist');const detail=h('div','rdetail');body.appendChild(list);body.appendChild(detail);p.appendChild(body);p._list=list;p._detail=detail},
- ()=>{const p=P_;const list=p._list,detail=p._detail;if(!list)return;const bench=A().nearBlock([B.workbench]);let rs=RECIPES.map((r,i)=>({r,i})).filter(o=>craftCat==='all'||o.r.cat===craftCat);
+ ()=>{const p=P_;const list=p._list,detail=p._detail;if(!list)return;const bench=A().nearBlock([B.workbench]);let rs=RECIPES.map((r,i)=>({r,i})).filter(o=>craftCat==='all'||(craftCat==='ready'?A().canCraft(o.r):o.r.cat===craftCat));
   const ok=o=>A().canCraft(o.r);rs.sort((a,b)=>(ok(b)-ok(a))||(a.r.bench-b.r.bench));const sc=list.scrollTop;list.innerHTML='';
   for(const o of rs){const el=h('div','slot recipe'+(ok(o)?' can':'')+(o.i===craftSel?' picked':''),`<img src="${iconURL(o.r.out)}">${o.r.n>1?`<b class="cnt">${o.r.n}</b>`:''}${o.r.bench&&!bench?'<span class="lock">⚒</span>':''}`);el.onclick=()=>{craftSel=o.i;sfx('ui');panelRefresh()};list.appendChild(el)}list.scrollTop=sc;
   if(!rs.find(o=>o.i===craftSel)&&rs.length)craftSel=rs[0].i;const r=RECIPES[craftSel];if(!r){detail.innerHTML='';return}
@@ -233,6 +233,7 @@ export function options(){const O=G.opt;const from=panelKind==='pause'?'pause':G
   row(T('view'),seg('view',[3,4,6,8],['3','4','6','8']));
   row(T('sens'),seg('sens',[.6,1,1.5,2.2],['◔','◑','◕','●']));
   row(T('autojump'),seg('autojump',[true,false],[T('on'),T('off')]));
+  row(T('weatherOpt'),seg('weather',[true,false],[T('on'),T('off')]));
   row(T('reduced'),seg('reduced',[true,false],[T('on'),T('off')]));
   const ch=h('div','cheat');if(O.cheat){ch.appendChild(h('div','help ok',T('cheatOn')));ch.appendChild(btn(T('cheatOff'),()=>{O.cheat=false;A().saveOptions();options()}))}else{const inp=h('input','cin');inp.placeholder=T('cheatPh');inp.autocapitalize='characters';inp.autocomplete='off';ch.appendChild(inp);ch.appendChild(btn(T('apply'),()=>{if(inp.value.trim().toUpperCase()==='AMSABABY'){confirmBox(T('cheatConfirm'),()=>{O.cheat=true;A().saveOptions();sfx('level');options()})}else{toast(T('cheatBad'));inp.value=''}}))}row(T('cheat'),ch);
   p.appendChild(l);const r2=h('div','row');r2.appendChild(btn(T('howto'),()=>howToPlay()));if(G.inGame)r2.appendChild(btn(T('howtoReplay'),()=>Tut.replay()));r2.appendChild(btn(T('intro'),()=>{closePanel(true);const was=G.inGame;if(was){A().save()}$('#title').classList.add('hidden');A().startCinema(()=>{if(was){A().enterPlay()}else{A().toTitle()}})}));r2.appendChild(pickerLink());r2.appendChild(btn(T('back'),()=>{if(from==='pause')pause();else{closePanel();title()}},'go'));p.appendChild(r2)})}
@@ -249,6 +250,8 @@ export function howToPlay(){
   craft:`<div class="htp-ill"><div class="htp-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i></div><span class="carrow">➜</span><b style="font-size:28px">⛏</b></div>`,
   house:`<div class="htp-ill"><img src="${iconURL(B.door)}" style="width:56px;height:56px;image-rendering:pixelated"><b style="font-size:28px">✋</b></div>`,
   build:`<div class="htp-ill">${[B.window,B.stucco_coral,B.roof_tile,B.lantern].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
+  home:`<div class="htp-ill">${[174,175,176,177,179].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
+  pet:`<div class="htp-ill"><img src="${portrait('cat')}" style="width:72px;height:72px;image-rendering:pixelated">${[168,173].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   reef:`<div class="htp-ill">${[B.coral_pink,B.glow_coral,172,171].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   fish:`<div class="htp-ill">${[170,168,169].map(id=>`<img src="${iconURL(id)}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}</div>`,
   warp:`<div class="htp-ill"><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"><span class="carrow">✦➜✦</span><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"></div>`,
@@ -258,9 +261,9 @@ export function howToPlay(){
   quests:`<div class="htp-ill"><span class="qarrow">▲</span><b>💬</b><b class="btn sq">🗺</b></div>`,
   coast:`<div class="htp-ill"><b style="font-size:36px">🔔</b></div>`
  };
- const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish','reef'];
- const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT',reef:'htpReefT'};
- const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB',reef:'htpReefB'};
+ const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish','reef','home','pet'];
+ const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT',reef:'htpReefT',home:'htpHomeT',pet:'htpPetT'};
+ const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB',reef:'htpReefB',home:'htpHomeB',pet:'htpPetB'};
  const goBack=()=>{if(from==='pause')pause();else if(from==='options')options();else{closePanel();title()}};
  document.querySelector('#title')?.classList.add('hidden');
  openPanel('howto',p=>{

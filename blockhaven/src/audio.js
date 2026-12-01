@@ -1,5 +1,5 @@
 // Original WebAudio sound effects and generative ambient music (no samples, no speech).
-import {G} from './state.js?v=1.3.0';
+import {G} from './state.js?v=1.4.0';
 let ctx=null,master,sfxBus,musicBus,verb,started=false;
 export function audioWake(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);sfxBus=ctx.createGain();sfxBus.connect(master);musicBus=ctx.createGain();musicBus.gain.value=.0;musicBus.connect(master);
  // simple feedback-delay "room" for music
@@ -68,3 +68,7 @@ function tick(){if(!ctx||!mood)return;const M=MOODS[mood];while(next<ctx.current
   step++;next+=M.tempo}}
 export function setMood(m){if(!ctx)return;if(m===mood)return;mood=m;if(!timer){next=ctx.currentTime+.1;timer=setInterval(tick,200)}musicBus.gain.cancelScheduledValues(ctx.currentTime);musicBus.gain.setValueAtTime(musicBus.gain.value,ctx.currentTime);musicBus.gain.linearRampToValueAtTime(G.opt.music?.9:0,ctx.currentTime+1.5)}
 export function musicVolume(){if(!ctx)return;musicBus.gain.setTargetAtTime(G.opt.music?.9:0,ctx.currentTime,.3)}
+// v1.4: soft rain bed (filtered looping noise), level 0..1
+let rainSrc=null,rainGain=null;
+export function rainLevel(v){if(!ctx)return;if(!rainSrc&&v>.01){const n=ctx.sampleRate*2|0,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=last*.6+w*.4;d[i]=last+(Math.random()<.0008?(Math.random()-.5)*3:0)}rainSrc=ctx.createBufferSource();rainSrc.buffer=b;rainSrc.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=1600;rainGain=ctx.createGain();rainGain.gain.value=0;rainSrc.connect(f);f.connect(rainGain);rainGain.connect(master);rainSrc.start()}
+ if(rainGain)rainGain.gain.setTargetAtTime(G.opt.sound?v*.16:0,ctx.currentTime,.5)}

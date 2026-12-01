@@ -120,6 +120,14 @@ export const SPECS={
   ...[[-4,-5],[4,-5],[-4,5],[4,5]].map(([x,z],i)=>({n:'leg'+i,s:[3,6,3],p:[x,6,z],o:[-1.5,-6,-1.5],c:'#e8a6b6'})),
   {n:'body',s:[12,9,16],p:[0,6,0],o:[-6,0,-8],c:'#f3ead6',noise:.18,f:{all:knit('#f3ead6')}},
   {n:'head',s:[6,6,6],p:[0,10,8],o:[-3,0,0],c:'#f0b4c2',f:{front:(P)=>{P(1,2,'#2a1a10');P(4,2,'#2a1a10');P(2,4,'#c2557a',2,1)},top:(P,w,h)=>P(0,0,'#f3ead6',w,3)}}]},
+ // v1.4 pet: Mochi, an original cream-and-ginger beach cat
+ cat:{h:12,parts:[
+  ...[[-2,-4],[2,-4],[-2,4],[2,4]].map(([x,z],i)=>({n:'leg'+i,s:[2,5,2],p:[x,5,z],o:[-1,-5,-1],c:'#f6e2bc',f:{all:(P,w,h,f)=>{if(f!=='top')P(0,h-1,'#fff6e6',w,1)}}})),
+  {n:'body',s:[6,5,11],p:[0,5,0],o:[-3,0,-5.5],c:'#f2c88a',noise:.08,f:{all:(P,w,h,f)=>{for(let x=1;x<w;x+=3)P(x,0,'#d8904a',1,h);if(f==='bottom')P(0,0,'#fff6e6',w,h)},top:(P,w,h)=>{for(let y=1;y<h;y+=3)P(0,y,'#d8904a',w,1)}}},
+  {n:'head',s:[6,5,5],p:[0,8,6],o:[-3,0,0],c:'#f2c88a',noise:.06,f:{front:(P)=>{P(1,1,'#2a3a2a');P(1,1,'#3e8a4a');P(4,1,'#3e8a4a');P(1,2,'#1d1d24');P(4,2,'#1d1d24');P(2,3,'#fff6e6',2,2);P(2,3,'#e87a94',2,1);P(1,4,'#fff6e6');P(4,4,'#fff6e6')},top:(P,w)=>{P(1,1,'#d8904a',1,3);P(4,1,'#d8904a',1,3)}}},
+  {n:'earL',s:[2,2,1],p:[-2,13,8],o:[-1,0,-.5],c:'#f2c88a',f:{front:(P)=>P(0,0,'#f2a3b6',1,1)}},{n:'earR',s:[2,2,1],p:[2,13,8],o:[-1,0,-.5],c:'#f2c88a',f:{front:(P)=>P(1,0,'#f2a3b6',1,1)}},
+  {n:'tail',s:[2,2,8],p:[0,9,-5],o:[-1,-1,-8],r:[.5,0,0],c:'#f2c88a',f:{all:(P,w,h,f)=>{for(let k=1;k<8;k+=3)P(0,0,'#d8904a',w,h)}}},
+  {n:'bell',s:[2,2,1],p:[0,7,10.6],o:[-1,0,0],c:'#ffd25a'}]},
  // ---------- bosses ----------
  colossus:{h:58,parts:[
   {n:'legL',s:[7,14,7],p:[-5,14,0],o:[-3.5,-14,-3.5],c:'#d8c48a'},{n:'legR',s:[7,14,7],p:[5,14,0],o:[-3.5,-14,-3.5],c:'#d8c48a'},
@@ -165,6 +173,7 @@ export function animate(m,t,speed,opts={}){const P=m.parts;const sw=Math.sin(t*9
  if(m.spec===SPECS.bean){const hop=Math.abs(Math.sin(t*7))*(speed>.1?3:.6);P.body.position.y=1+hop;P.body.rotation.z=Math.sin(t*3.5)*.06}
  if(P.footL){P.footL.rotation.x=sw*.7;P.footR.rotation.x=-sw*.7;P.body.rotation.z=sw*.08}
  if(P.leg0)for(let i=0;i<4;i++)P['leg'+i].rotation.x=(i%2?sw:-sw)*.7;
+ if(m.spec===SPECS.cat){P.tail.rotation.y=Math.sin(t*(speed>.1?6:2.2))*.5;P.tail.rotation.x=.5+(opts.sit?-.4:0);P.head.rotation.y=Math.sin(t*.7)*.25;P.bell.visible=!!opts.tame;const sy=opts.sit?-2:0;P.body.position.y=5+sy;P.head.position.y=8+sy;P.earL.position.y=13+sy;P.earR.position.y=13+sy;P.tail.position.y=9+sy*1.5;P.bell.position.y=7+sy}
  if(P.lL0)for(let i=0;i<4;i++){P['lL'+i].rotation.x=Math.sin(t*14+i)*.25*Math.min(1,speed);P['lR'+i].rotation.x=-Math.sin(t*14+i)*.25*Math.min(1,speed)}
  if(P.f0)for(let i=0;i<4;i++)P['f'+i].position.y=Math.max(0,Math.sin(t*10+i*1.6))*1.5*Math.min(1,speed);
  if(P.tail){P.tail.rotation.x=.5+Math.sin(t*2.2)*.25;P.tail.rotation.y=Math.sin(t*1.6)*.35}

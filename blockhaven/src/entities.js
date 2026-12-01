@@ -1,17 +1,23 @@
 // Entities: shared voxel physics, mobs + AI, bosses, projectiles, item drops, particles.
 import * as THREE from '../vendor/three.module.min.js';
-import {G} from './state.js?v=1.3.0';
-import {BLOCKS,B,I,def,iconCanvas,itemPixels} from './blocks.js?v=1.3.0';
-import {makeModel,animate,extrudeIcon} from './models.js?v=1.3.0';
-import {tileUV} from './mesher.js?v=1.3.0';
-import {sfx} from './audio.js?v=1.3.0';
-import {clamp,angleWrap} from './util.js?v=1.3.0';
+import {G} from './state.js?v=1.4.0';
+import {BLOCKS,B,I,def,iconCanvas,itemPixels,FURN} from './blocks.js?v=1.4.0';
+import {makeModel,animate,extrudeIcon} from './models.js?v=1.4.0';
+import {tileUV} from './mesher.js?v=1.4.0';
+import {sfx} from './audio.js?v=1.4.0';
+import {clamp,angleWrap} from './util.js?v=1.4.0';
 // ---------- physics ----------
 export function doorOpen(x,y,z){const w=G.world,b=BLOCKS[w.get(x,y,z)];if(!b||!b.door)return false;const m=w.meta.get('door:'+w.idx(x,b.door===2?y-1:y,z));return!!(m&&m.o)}
-export function solidCell(x,y,z){const b=BLOCKS[G.world.get(x,y,z)];if(b.door)return!doorOpen(x,y,z);return b.solid}
+export function solidCell(x,y,z){const b=BLOCKS[G.world.get(x,y,z)];if(b.door)return!doorOpen(x,y,z);if(b.furn){const m=G.world.meta.get('fx:'+G.world.idx(x,y,z));const F=m&&FURN[m.k];return!!(F&&F.solid)}return b.solid}
 export function boxHits(px,py,pz,w,h){const x0=Math.floor(px-w),x1=Math.floor(px+w-1e-7),y0=Math.floor(py),y1=Math.floor(py+h-1e-7),z0=Math.floor(pz-w),z1=Math.floor(pz+w-1e-7);for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)if(solidCell(x,y,z))return true;return false}
 export function boxHas(px,py,pz,w,h,test){const x0=Math.floor(px-w),x1=Math.floor(px+w-1e-7),y0=Math.floor(py),y1=Math.floor(py+h-1e-7),z0=Math.floor(pz-w),z1=Math.floor(pz+w-1e-7);for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const id=G.world.get(x,y,z);if(test(id,x,y,z))return id}return 0}
-export function moveBody(e,dt){const w=e.w,h=e.h;let steps=Math.max(1,Math.ceil(Math.max(Math.abs(e.vel.x),Math.abs(e.vel.y),Math.abs(e.vel.z))*dt/.4));const sdt=dt/steps;e.hitX=e.hitZ=false;e.onGround=false;
+// v1.4: reliable push-out. A body that starts a step inside solid blocks (a block placed into it, a door shut on it, a bad spawn)
+// is moved to the nearest free spot (straight up first, then outward), instead of the axis snap that used to slide it sideways.
+export function unstick(e){const w=e.w,h=e.h;if(!boxHits(e.pos.x,e.pos.y,e.pos.z,w,h))return false;const bx=Math.floor(e.pos.x),by=Math.floor(e.pos.y),bz=Math.floor(e.pos.z);
+ for(let dy=0;dy<=2;dy++){const y=dy?by+dy:e.pos.y;if(!boxHits(e.pos.x,y,e.pos.z,w,h)){e.pos.y=y;e.vel.y=Math.max(0,e.vel.y);return true}}
+ for(let r=0;r<=3;r++)for(let dy=0;dy<=3;dy++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=bx+.5+dx,y=by+dy,z=bz+.5+dz;if(!boxHits(x,y,z,w,h)){e.pos.set(x,y,z);e.vel.set(0,0,0);return true}}
+ const sy=G.world.surface(e.pos.x,e.pos.z);e.pos.y=Math.max(e.pos.y,sy)+.01;e.vel.set(0,0,0);return true}
+export function moveBody(e,dt){const w=e.w,h=e.h;unstick(e);let steps=Math.max(1,Math.ceil(Math.max(Math.abs(e.vel.x),Math.abs(e.vel.y),Math.abs(e.vel.z))*dt/.4));const sdt=dt/steps;e.hitX=e.hitZ=false;e.onGround=false;
  for(let s=0;s<steps;s++){
   e.pos.x+=e.vel.x*sdt;if(boxHits(e.pos.x,e.pos.y,e.pos.z,w,h)){if(e.vel.x>0)e.pos.x=Math.floor(e.pos.x+w)-w-1e-4;else e.pos.x=Math.floor(e.pos.x-w)+1+w+1e-4;e.vel.x=0;e.hitX=true}
   e.pos.z+=e.vel.z*sdt;if(boxHits(e.pos.x,e.pos.y,e.pos.z,w,h)){if(e.vel.z>0)e.pos.z=Math.floor(e.pos.z+w)-w-1e-4;else e.pos.z=Math.floor(e.pos.z-w)+1+w+1e-4;e.vel.z=0;e.hitZ=true}
@@ -53,6 +59,7 @@ export const MOB={
  spider:{hp:16,speed:3.4,dmg:2,w:.6,h:.8,hostile:true,climbs:true,xp:5,drops:()=>[[106,1+Math.floor(Math.random()*2)]]},
  spiderling:{hp:8,speed:3.8,dmg:2,w:.4,h:.55,hostile:true,climbs:true,xp:2,model:'spider',scale:.6,drops:()=>[Math.random()<.5?[106,1]:null]},
  popshroom:{hp:18,speed:2.3,dmg:0,w:.4,h:1.25,hostile:true,fuse:true,xp:5,drops:()=>[[107,1+Math.floor(Math.random()*2)]]},
+ cat:{hp:20,speed:2.4,dmg:0,w:.28,h:.75,hostile:false,pet:true,xp:0},
  sheep:{hp:8,speed:1.3,dmg:0,w:.45,h:1.1,hostile:false,xp:1,drops:()=>[[22,1],[116,1+Math.floor(Math.random()*2)]]},
  colossus:{hp:220,speed:1.8,dmg:7,w:.95,h:3.5,boss:true,xp:120},
  warden:{hp:260,speed:2.5,dmg:6,w:.85,h:3.1,boss:true,xp:140},
@@ -64,7 +71,7 @@ export const MOB={
 export function spawnMob(type,x,y,z){const d=MOB[type];const m=makeModel(d.model||type);if(d.scale)m.inner.scale.multiplyScalar(d.scale);if(d.tint)m.mat.color.setRGB(...d.tint);G.scene.add(m.root);
  const mob={type,d,pos:new THREE.Vector3(x,y,z),vel:new THREE.Vector3(),yaw:Math.random()*6.28,hp:d.hp*(d.boss&&G.flags.rematch&&type==='asmon'?1.25:1),maxHp:0,w:d.w,h:d.h,model:m,t:Math.random()*10,atk:1,hurt:0,state:'idle',tm:0,wander:0,target:null,fuse:0,dead:0,boss:!!d.boss,cool:{},spec:0};mob.maxHp=mob.hp;G.mobs.push(mob);return mob}
 export function removeMob(m){G.scene.remove(m.model.root);const i=G.mobs.indexOf(m);if(i>=0)G.mobs.splice(i,1);if(m.ring)G.scene.remove(m.ring)}
-export function hurtMob(m,dmg,from,kb=6){if(m.dead||m.hp<=0)return;if(m.boss&&m.invuln>0)return;if(m.weak>0)dmg*=1.5;m.hp-=dmg;m.hurt=.25;sfx(m.boss?'hit':'mobhurt');const c=m.d.boss?['#ffd25a','#fff']:['#ff6a6a','#ffd2d2'];burst(m.pos.x,m.pos.y+m.h*.6,m.pos.z,c,8,3,.07,.4);
+export function hurtMob(m,dmg,from,kb=6){if(m.dead||m.hp<=0)return;if(m.d.pet)return;if(m.boss&&m.invuln>0)return;if(m.weak>0)dmg*=1.5;m.hp-=dmg;m.hurt=.25;sfx(m.boss?'hit':'mobhurt');const c=m.d.boss?['#ffd25a','#fff']:['#ff6a6a','#ffd2d2'];burst(m.pos.x,m.pos.y+m.h*.6,m.pos.z,c,8,3,.07,.4);
  if(from&&!m.boss){const dx=m.pos.x-from.x,dz=m.pos.z-from.z,d=Math.hypot(dx,dz)||1;m.vel.x=dx/d*kb;m.vel.z=dz/d*kb;m.vel.y=4.5}
  if(m.type==='sheep'){m.flee=4}
  if(m.type==='asmon'&&m.hp<=1){m.hp=1;m.defeated=true;return}
@@ -98,7 +105,13 @@ function mobUpdate(m,dt){const P=G.P;const d=m.d;m.t+=dt;m.atk-=dt;m.hurt-=dt;if
   if(d.burns&&lit){m.burn=(m.burn||0)+dt;if(m.burn>1){m.burn=0;hurtMob(m,2,null);burst(m.pos.x,m.pos.y+1.6,m.pos.z,['#ff9a2b','#ffd25a'],5,1,.1,.5,-2)}}
   let aggro=d.hostile&&!P.dead&&dist<18&&Math.abs(dy)<8&&!G.opt.cheatGhost;
   if(m.type==='spider'&&lit&&!m.angry)aggro=false;if(m.hurt>0&&d.hostile)m.angry=true;
-  if(m.type==='sheep'){if(m.flee>0){m.flee-=dt;const a=Math.atan2(-dx,-dz);spd=d.speed*2.2;m.yaw=a;walk(m,Math.sin(a),Math.cos(a),spd,dt)}else{m.wander-=dt;if(m.wander<=0){m.wander=2+Math.random()*4;m.wdir=Math.random()<.4?null:Math.random()*6.28}if(m.wdir!=null){spd=d.speed;face(m,m.pos.x+Math.sin(m.wdir),m.pos.z+Math.cos(m.wdir),4,dt);walk(m,Math.sin(m.yaw),Math.cos(m.yaw),spd,dt)}else walk(m,0,0,0,dt)}}
+  if(d.pet){const pf=G.flags.pet;const tame=m.tame;const held=G.api.heldId&&G.api.heldId();const lure=!tame&&(held===168||held===165||held===173)&&dist<9;m.sitting=tame&&pf&&pf.sit;
+   if(m.sitting){walk(m,0,0,0,dt)}
+   else if(tame&&(dist>22||Math.abs(dy)>8)){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);const tx=P.pos.x-fx*1.5,tz=P.pos.z-fz*1.5;if(!boxHits(tx,P.pos.y,tz,m.w,m.h)){m.pos.set(tx,P.pos.y,tz);m.vel.set(0,0,0);burst(tx,P.pos.y+.4,tz,['#ffd0e0','#ffffff'],8,1.5,.08,.5,-1)}}
+   else if((tame&&dist>2.6)||(lure&&dist>1.7)){spd=d.speed*(dist>7?2.1:1.25);face(m,P.pos.x,P.pos.z,8,dt);walk(m,dx/(dist||1),dz/(dist||1),spd,dt)}
+   else if(tame||lure){face(m,P.pos.x,P.pos.z,5,dt);walk(m,0,0,0,dt)}
+   else{m.wander-=dt;if(m.wander<=0){m.wander=2+Math.random()*4;m.wdir=Math.random()<.5?null:Math.random()*6.28}if(m.wdir!=null){spd=d.speed*.5;face(m,m.pos.x+Math.sin(m.wdir),m.pos.z+Math.cos(m.wdir),4,dt);walk(m,Math.sin(m.yaw),Math.cos(m.yaw),spd,dt)}else walk(m,0,0,0,dt)}}
+  else if(m.type==='sheep'){if(m.flee>0){m.flee-=dt;const a=Math.atan2(-dx,-dz);spd=d.speed*2.2;m.yaw=a;walk(m,Math.sin(a),Math.cos(a),spd,dt)}else{m.wander-=dt;if(m.wander<=0){m.wander=2+Math.random()*4;m.wdir=Math.random()<.4?null:Math.random()*6.28}if(m.wdir!=null){spd=d.speed;face(m,m.pos.x+Math.sin(m.wdir),m.pos.z+Math.cos(m.wdir),4,dt);walk(m,Math.sin(m.yaw),Math.cos(m.yaw),spd,dt)}else walk(m,0,0,0,dt)}}
   else if(aggro){face(m,P.pos.x,P.pos.z,8,dt);
    if(d.ranged){const want=dist<6?-1:dist>11?1:0;spd=d.speed*(want===0?.4:1);const sx=Math.sin(m.yaw),sz=Math.cos(m.yaw);const strafe=want===0?Math.sin(m.t*.8):0;walk(m,sx*want+Math.cos(m.yaw)*strafe,sz*want-Math.sin(m.yaw)*strafe,spd,dt);
     if(m.atk<=0&&dist<16&&seesPlayer(m)){m.atk=2.2;const ox=m.pos.x,oy=m.pos.y+1.5,oz=m.pos.z;const tx=P.pos.x-ox,tz=P.pos.z-oz,hd=Math.hypot(tx,tz),sp=13,tt=hd/sp;const ty=P.pos.y+1.2-oy+.5*12*tt*tt;fire('thorn',ox,oy,oz,tx/hd*sp,ty/tt,tz/hd*sp,'mob',d.dmg*G.api.dmgMul());sfx('shoot')}}
@@ -110,8 +123,8 @@ function mobUpdate(m,dt){const P=G.P;const d=m.d;m.t+=dt;m.atk-=dt;m.hurt-=dt;if
  const inW=BLOCKS[G.world.get(Math.floor(m.pos.x),Math.floor(m.pos.y+.4),Math.floor(m.pos.z))].liquid;if(inW){m.vel.y=Math.min(m.vel.y+30*dt,2.5)}
  if(!m.flying)m.vel.y-=(inW?8:26)*dt;moveBody(m,dt);syncModel(m,dt,Math.hypot(m.vel.x,m.vel.z));
  // despawn far hostiles
- if(!m.boss&&dist>80)removeMob(m)}
-function syncModel(m,dt,speed){const r=m.model.root;r.position.copy(m.pos);r.rotation.y=m.yaw;animate(m.model,m.t,speed,{armL:m.d.hostile&&m.type==='gloomie'?0:0});const l=lightAt(m.pos.x,m.pos.y+m.h*.6,m.pos.z);const base=m.d.tint||[1,1,1];
+ if(!m.boss&&!m.tame&&dist>80)removeMob(m)}
+function syncModel(m,dt,speed){const r=m.model.root;r.position.copy(m.pos);r.rotation.y=m.yaw;animate(m.model,m.t,speed,{armL:m.d.hostile&&m.type==='gloomie'?0:0,sit:m.sitting,tame:m.tame});const l=lightAt(m.pos.x,m.pos.y+m.h*.6,m.pos.z);const base=m.d.tint||[1,1,1];
  if(m.hurt>0)m.model.mat.color.setRGB(1,.35,.35);else if(m.fuse>0&&Math.sin(m.fuse*m.fuse*12)>0)m.model.mat.color.setRGB(2,2,2);else m.model.mat.color.setRGB(base[0]*l,base[1]*l,base[2]*l);
  if(m.fuse>0){const s=1+m.fuse*.12;m.model.inner.scale.setScalar(s/16*(m.d.scale||1))}
  if(m.swing>0){m.swing-=dt;if(m.model.parts.armR)m.model.parts.armR.rotation.x=-1.45-Math.sin(m.swing*10)*.6}

@@ -1,5 +1,5 @@
 // Blocks, items, recipes, smelting and icons for Blockhaven.
-import {TILE,TS,AT,PER} from './textures.js?v=1.3.0';
+import {TILE,TS,AT,PER} from './textures.js?v=1.4.0';
 export const B={};export const BLOCKS=[];
 const t=n=>TILE[n];
 function blk(id,key,o){const d=Object.assign({id,key,solid:true,opaque:true,cross:false,liquid:false,light:0,hard:1,tool:null,tier:0,cutout:false,drop:id,stack:64},o);if(typeof d.tex==='string')d.tex={top:t(d.tex),bottom:t(d.tex),side:t(d.tex)};else{const x=d.tex;d.tex={top:t(x.top||x.side),bottom:t(x.bottom||x.top||x.side),side:t(x.side),front:t(x.front||x.side)}}if(d.mtex)d.mtex=t(d.mtex);BLOCKS[id]=d;B[key]=id;return d}
@@ -93,6 +93,17 @@ blk(95,'shell',{tex:'shell',...plant,light:6,drop:0,shell:true});
 blk(96,'coast_board',{tex:{top:'planks',side:'planks',front:'board_front'},hard:-1,board:true});
 blk(98,'shell_wet',{tex:'shell',...plant,liquid:true,light:6,drop:0,shell:true});
 blk(97,'reef_stone',{tex:'reef_stone',hard:1.5,tool:'pick',tier:1});
+// v1.4: furniture. One block id (99) whose look comes from per-block meta ('fx:'+idx -> {k,f}); each piece is its own item.
+blk(99,'furniture',{tex:'planks',mtex:'planks',opaque:false,cutout:true,hard:.6,tool:'axe',model:'furn',flat:true,furn:true,drop:0});
+export const FURN={
+ chair:{item:174,solid:true,sit:true,bx:[[3,0,3,5,7,5,'planks'],[11,0,3,13,7,5,'planks'],[3,0,11,5,7,13,'planks'],[11,0,11,13,7,13,'planks'],[2,7,2,14,9,14,'planks'],[2,9,12,14,18,14,'planks'],[4,12,11,12,16,12,'rug_a']]},
+ table:{item:175,solid:true,bx:[[0,13,0,16,16,16,'planks'],[1,0,1,3,13,3,'log'],[13,0,1,15,13,3,'log'],[1,0,13,3,13,15,'log'],[13,0,13,15,13,15,'log']]},
+ pot:{item:176,solid:false,bx:[[4,0,4,12,7,12,'roof_tile'],[5,7,5,11,8,11,'dirt'],[7,8,7,9,12,9,'leaves'],[5,12,5,11,15,11,'coral_pink'],[7,15,7,9,16,9,'flower_core']]},
+ rug_a:{item:177,solid:false,bx:[[0,0,0,16,1,16,'rug_a']]},
+ rug_b:{item:178,solid:false,bx:[[0,0,0,16,1,16,'rug_b']]},
+ shelf:{item:179,solid:true,bx:[[0,0,0,16,16,16,['books','planks']]]}};
+export const FURN_BY_ITEM={};for(const[k,v]of Object.entries(FURN))FURN_BY_ITEM[v.item]=k;
+for(const v of Object.values(FURN))for(const q of v.bx){q[6]=Array.isArray(q[6])?q[6].map(t):[t(q[6]),t(q[6])]}
 blk(79,'door_top',{tex:'door_hi',solid:false,opaque:false,cutout:true,hard:1.5,tool:'axe',door:2,drop:78});
 // Items (ids >= 100)
 export const ITEMS={};export const I={};
@@ -106,7 +117,7 @@ const ARMOR=['felt','iron','star'],SLOTS=['helmet','chest','legs','boots'],DEF=[
 ARMOR.forEach((m,mi)=>SLOTS.forEach((s,k)=>item(140+mi*4+k,m+'_'+s,{stack:1,armor:k,def:DEF[mi][k],dur:[80,240,520][mi]})));
 item(160,'sun_shard',{stack:1,shard:0});item(161,'frost_shard',{stack:1,shard:1});item(162,'gloom_shard',{stack:1,shard:2});
 item(163,'honey',{food:[6,8],heal:4});item(164,'crown',{stack:1});item(165,'cooked_fish',{food:[6,8]});item(166,'sea_glass');item(167,'tide_pearl',{stack:1});
-item(168,'raw_fish',{food:[2,1]});item(171,'reef_crown',{stack:1});item(172,'pearl_shell');item(169,'surfboard',{stack:1,surf:true});item(170,'fishing_rod',{stack:1,dur:90,rod:true});
+item(168,'raw_fish',{food:[2,1]});item(171,'reef_crown',{stack:1});item(172,'pearl_shell');item(173,'reef_fish',{food:[3,2]});item(174,'chair',{plants:99,furn:'chair'});item(175,'table',{plants:99,furn:'table'});item(176,'flower_pot',{plants:99,furn:'pot'});item(177,'rug_pink',{plants:99,furn:'rug_a'});item(178,'rug_teal',{plants:99,furn:'rug_b'});item(179,'bookshelf',{plants:99,furn:'shelf'});item(169,'surfboard',{stack:1,surf:true});item(170,'fishing_rod',{stack:1,dur:90,rod:true});
 export const isBlock=id=>id>0&&id<100;
 export const def=id=>id<100?BLOCKS[id]:ITEMS[id];
 export const maxStack=id=>def(id)?.stack||64;
@@ -123,6 +134,7 @@ rc(26,4,[[101,1],[100,1]],'a..b',false);
 rc(24,1,[[4,8]],'aaaa.aaaa');
 rc(25,1,[[8,8]],'aaaa.aaaa');
 rc(78,3,[[8,6]],'aa.aa.aa.');
+rc(174,2,[[8,4],[7,1]],'a..aa.b.b',true,'deco');rc(175,1,[[8,3],[7,2]],'aaab.b',true,'deco');rc(176,2,[[88,1],[27,1]],'b..a',true,'deco');rc(177,2,[[22,2],[43,1]],'ab',true,'deco');rc(178,2,[[22,2],[87,1]],'ab',true,'deco');rc(179,1,[[8,6],[114,3]],'aaabbbaaa',true,'deco');
 rc(80,1,[[4,4],[100,2]],'aba.b.a.a');rc(80,2,[[4,4],[166,1]],'a.a.b.a.a');
 rc(41,1,[[22,3],[8,3]],'aaabbb');
 rc(82,4,[[10,4],[100,1]],'.a.aba.a.');rc(83,3,[[100,4],[8,2]],'abaaba');rc(84,2,[[26,1],[100,4]],'.b.bab.b.');
@@ -142,7 +154,7 @@ rc(108,2,[[34,1]],'a',false,'items');
 rc(112,1,[[114,3]],'aaa',false,'food');
 rc(118,2,[[107,1]],'a',false,'items');
 // Smelting
-export const SMELT={16:102,17:103,5:10,4:3,7:101,35:101,49:101,116:117,34:46,168:165};
+export const SMELT={16:102,17:103,5:10,4:3,7:101,35:101,49:101,116:117,34:46,168:165,173:165};
 // Icon rendering
 let atlasCanvas=null;const iconCache={};
 export function setAtlas(c){atlasCanvas=c}
@@ -194,6 +206,12 @@ function drawItem(id){const d=ITEMS[id];if(!d)return null;const k=d.key;return p
  case'raw_fish':case'cooked_fish':{const c=k==='raw_fish'?['#7ab0d8','#c8e4f8','#4a7aa8']:['#c8803a','#f2c07a','#8a4e1e'];for(let x=2;x<12;x++){const h=Math.round(Math.sin((x-2)/10*Math.PI)*3.2);for(let y=8-h;y<=8+h;y++)P(x,y,y<8?c[1]:c[0])}for(let i=0;i<4;i++){P(12+i,8-i,c[2]);P(12+i,8+i,c[2])}P(4,7,'#1d1b1a');break}
  case'reef_crown':for(let x=2;x<14;x++)for(let y=8;y<13;y++)P(x,y,y===8?'#c8fff0':'#4fd8c0');for(const x of[2,5,8,11,13]){P(x,7,'#4fd8c0');P(x,6,'#f08a6e');P(x,5,'#ffd0c0')}P(5,10,'#f08a6e');P(8,10,'#ffffff');P(11,10,'#ffd25a');break;
  case'pearl_shell':for(let y=4;y<13;y++){const w=Math.round((y-3)*.6);for(let x=8-w;x<=8+w;x++)P(x,y,(x+y)%3?'#ffd0dc':'#ffb0c4')}for(let x=4;x<13;x++)P(x,13,'#e88aa4');disc(P,8,11,1,'#ffffff');break;
+ case'reef_fish':{for(let x=2;x<12;x++){const h=Math.round(Math.sin((x-2)/10*Math.PI)*3.6);for(let y=8-h;y<=8+h;y++)P(x,y,(x%3===0)?'#ffffff':y<8?'#ffb02e':'#f07a1e')}for(let i=0;i<4;i++){P(12+i,8-i,'#2a5ad0');P(12+i,8+i,'#2a5ad0')}P(4,7,'#1d1b1a');break}
+ case'chair':for(let y=2;y<9;y++){P(10,y,'#a8743e');P(11,y,'#8c5e30')}for(let x=4;x<12;x++){P(x,9,'#c08a4e');P(x,10,'#8c5e30')}for(let y=11;y<15;y++){P(4,y,'#8c5e30');P(11,y,'#8c5e30')}for(let y=3;y<8;y++)P(9,y,'#f2a3c1');break;
+ case'table':for(let x=1;x<15;x++){P(x,5,'#c08a4e');P(x,6,'#a8743e');P(x,7,'#8c5e30')}for(let y=8;y<15;y++){P(2,y,'#6e4a26');P(3,y,'#6e4a26');P(12,y,'#6e4a26');P(13,y,'#6e4a26')}break;
+ case'flower_pot':for(let y=9;y<15;y++)for(let x=5;x<11;x++)P(x,y,y===9?'#e0805a':'#b85a3a');line(P,8,8,8,5,'#4f9530');disc(P,8,4,2,'#ff7ab0','#ffd0e4');P(8,4,'#ffd25a');break;
+ case'rug_pink':case'rug_teal':{const c=k==='rug_pink'?['#e86a94','#ffd0e0']:['#2a9a96','#c8f0e8'];for(let y=4;y<13;y++)for(let x=1;x<15;x++)P(x,y,(x===1||x===14||y===4||y===12)?c[1]:((x+y)%4===0?c[1]:c[0]));break}
+ case'bookshelf':for(let y=1;y<15;y++)for(let x=1;x<15;x++)P(x,y,'#8c5e30');for(const r of[2,8])for(let x=2;x<14;x++){const c=['#c8302c','#3a74d6','#4f9530','#e8a92c','#a477d8'][(x*7+r)%5];for(let y=r;y<r+5;y++)P(x,y,c)}break;
  case'surfboard':for(let y=1;y<15;y++){const w=Math.round(Math.sin(y/15*Math.PI)*3.4);for(let x=8-w;x<=8+w;x++)P(x,y,x===8?'#ff7a5a':'#f4e9c8')}P(8,13,'#3a74d6');P(8,14,'#3a74d6');break;
  case'fishing_rod':line(P,2,14,13,2,'#8c6440','#5e4026');line(P,13,2,13,11,'#e8e8e8');P(13,12,'#d8312c');P(13,13,'#ffffff');break;
  default:disc(P,8,8,4,'#ccc')}})}

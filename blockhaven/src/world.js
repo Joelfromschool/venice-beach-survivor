@@ -1,6 +1,6 @@
 // Voxel world: storage, authored-procedural generation, light propagation and edits.
-import {BLOCKS,B} from './blocks.js?v=1.3.0';
-import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.3.0';
+import {BLOCKS,B} from './blocks.js?v=1.4.0';
+import {makeNoise,mulberry,hash2,hash3,smooth,clamp} from './util.js?v=1.4.0';
 export const SEA=20;
 export class World{
  constructor(kind='over',W=256,D=256,H=64){this.kind=kind;this.W=W;this.D=D;this.H=H;const n=W*D*H;this.data=new Uint8Array(n);this.sky=new Uint8Array(n);this.blk=new Uint8Array(n);this.hm=new Uint8Array(W*D);this.edits=new Map();this.meta=new Map();this.pois={};this.dirty=new Set();this.urgent=new Set();this.biome=new Uint8Array(W*D);this.protect=[]}
@@ -13,7 +13,7 @@ export class World{
  // Player/game edits: records diff for saving and relights + marks chunks dirty.
  set(x,y,z,id,record=true){if(!this.inb(x,y,z))return false;const i=this.idx(x,y,z);if(this.data[i]===id)return false;this.data[i]=id;if(record)this.edits.set(i,id);this.updateHM(x,z);this.relight(x,z);this.markDirty(x,y,z);return true}
  markDirty(x,y,z){const cx=x>>4,cz=z>>4;const A=k=>{this.dirty.add(k);this.urgent.add(k)};A(cx+','+cz);if((x&15)===0)A((cx-1)+','+cz);if((x&15)===15)A((cx+1)+','+cz);if((z&15)===0)A(cx+','+(cz-1));if((z&15)===15)A(cx+','+(cz+1))}
- att(id){const b=BLOCKS[id];if(!b)return 0;if(b.opaque)return 15;if(b.liquid)return 2;if(id===9||id===36||id===50||id===14)return 1;return 0}
+ att(id){const b=BLOCKS[id];if(!b)return 0;if(b.opaque)return 15;if(b.liquid)return this.kind==='coast'?1:2;if(id===9||id===36||id===50||id===14)return 1;return 0}
  updateHM(x,z){let y=this.H-1;while(y>=0&&this.att(this.data[this.idx(x,y,z)])===0)y--;this.hm[z*this.W+x]=y+1}
  surface(x,z){x=clamp(Math.floor(x),0,this.W-1);z=clamp(Math.floor(z),0,this.D-1);for(let y=this.H-1;y>=0;y--){const b=BLOCKS[this.data[this.idx(x,y,z)]];if(b&&b.solid)return y+1}return 0}
  isProtected(x,y,z){return this.protect.some(p=>x>=p[0]&&x<=p[3]&&y>=p[1]&&y<=p[4]&&z>=p[2]&&z<=p[5])}
@@ -307,39 +307,57 @@ export function generateCoast(seed=310){const W=128,D=256,H=64;const w=new World
   if(loot){w.raw(x+1,y0+4,z+2,B.chest);w.meta.set('chest:'+w.idx(x+1,y0+4,z+2),{items:loot})}
   return{x:x+2,y:y0+4,z:z+1}};
  P.towers=[tower(50,124,[[170,1],[112,2],[106,2]]),tower(50,168,[[165,3],[85,8]]),tower(50,218,[[169,1],[105,4]]),tower(50,20,[[84,2],[82,4]])];
- // ---- v1.3: sunken ship off Venice: keel, curved hull, deck, stern cabin, mast, yard and a torn sail ----
- {const kz=172,X0=12,X1=33,KY=12,DK=17;const hwAt=(x,y)=>{const base=[1,2,3,3,4,4][Math.min(5,y-KY)]??4;const t=x>X1-6?(X1-x)/6:x<X0+2?.8:1;return Math.max(0,Math.round(base*t))};
-  // clear a basin so the hull sits half-buried in the sand
-  for(let x=X0-2;x<=X1+3;x++)for(let z=kz-7;z<=kz+7;z++){for(let y=KY;y<=SEA;y++)if(w.get(x,y,z)!==B.water||y<=SEA)w.raw(x,y,z,y<KY+2&&Math.abs(z-kz)>5?B.sand:B.water);for(let y=KY-3;y<KY;y++)w.raw(x,y,z,B.sand)}
-  for(let x=X0;x<=X1;x++){for(let y=KY;y<=DK;y++){const hw=hwAt(x,y);for(let z=kz-hw;z<=kz+hw;z++){const edge=Math.abs(z-kz)===hw||y===KY||x===X0;const hole=(x>=19&&x<=21&&z>kz&&y>KY+1&&y<DK)||hash3(x,y,z)<.06;w.raw(x,y,z,edge&&!hole?(y===DK?B.log:y===KY?B.log:B.planks):B.water)}}
-   const hw=hwAt(x,DK);for(let z=kz-hw+1;z<=kz+hw-1;z++){const hatch=x>=21&&x<=22&&Math.abs(z-kz)<=1;w.raw(x,DK,z,hatch?B.water:B.planks)}
-   for(const z of[kz-hw,kz+hw])w.raw(x,DK+1,z,x%2?B.fence:B.water)}
-  for(let k=1;k<=3;k++)w.raw(X1+k,DK+(k>1?1:0),kz,B.log);
-  // stern cabin with windows and a door gap
-  for(let x=X0;x<=X0+5;x++)for(let y=DK+1;y<=DK+3;y++)for(let z=kz-2;z<=kz+2;z++){const wall=x===X0||x===X0+5||Math.abs(z-kz)===2;let id=B.water;if(wall)id=(y===DK+2&&(x===X0+2||x===X0+3)&&Math.abs(z-kz)===2)?B.window:B.planks;if(x===X0+5&&z===kz&&y<DK+3)id=B.water;w.raw(x,y,z,id)}
-  for(let x=X0-1;x<=X0+6;x++)for(let z=kz-3;z<=kz+3;z++)w.raw(x,DK+4,z,(x+z)%2?B.planks:B.log);w.raw(X0+1,DK+5,kz,B.lantern);
-  // mast, yard and sail (above the water so the wreck is a landmark)
-  const MX=24;for(let y=DK+1;y<=SEA+11;y++)w.raw(MX,y,kz,B.log);for(let z=kz-4;z<=kz+4;z++)w.raw(MX,SEA+9,z,B.log);
-  for(let y=SEA+2;y<=SEA+8;y++)for(let z=kz-4;z<=kz+4;z++){if(z===kz)continue;const torn=(y<SEA+4&&z>kz+1&&hash3(MX,y,z)<.6)||hash3(MX,y,z)<.07;if(!torn)w.raw(MX,y,z,y===SEA+5?B.felt_red:B.felt_white)}
-  w.raw(MX,SEA+12,kz,B.lantern);
-  // treasure in the hold under the hatch
-  const cx=21,cy=KY+1,cz=kz;w.raw(cx,cy,cz,B.chest);w.meta.set('chest:'+w.idx(cx,cy,cz),{items:[[102,6],[103,3],[166,4],[105,12],[167,1],[84,2]]});w.raw(cx-1,cy,cz-1,B.glow_lichen);w.raw(cx+3,cy,cz+1,B.glow_lichen);
-  P.wreck={x:cx+.5,y:cy,z:cz+.5,chest:w.idx(cx,cy,cz)}}
- // ---- v1.3: Reef Isle (post-game): coral reef off Santa Monica with a sandbar arena ----
- {const RX0=3,RX1=42,RZ0=3,RZ1=41,IX=21,IZ=21;const rr=mulberry(seed^0x7eef);
-  for(let z=RZ0;z<=RZ1;z++)for(let x=RX0;x<=RX1;x++){const fl=w.surface(x,z);if(fl>SEA)continue;const r=hash2(x*3,z*5,77);const top=fl-1;
-   if(r<.18)w.raw(x,top,z,B.reef_stone);
-   const di=Math.hypot(x-IX,z-IZ);if(di<9.5)continue;
-   if(r>.86){const hh=1+Math.floor(hash2(x,z,9)*3);const id=[B.coral_pink,B.coral_orange,B.coral_blue][Math.floor(hash2(z,x,4)*3)];for(let k=0;k<hh&&fl+k<SEA-1;k++)w.raw(x,fl+k,z,id);if(hash2(x,z,12)<.55&&fl+hh<SEA-1)w.raw(x,fl+hh,z,B.glow_coral)}else if(r<.05&&fl<SEA-1)w.raw(x,fl,z,B.glow_coral);
-   else if(r>.74){const hh=2+Math.floor(hash2(x,z,7)*4);for(let k=0;k<hh&&fl+k<=SEA-2;k++)w.raw(x,fl+k,z,B.kelp)}}
-  // sandbar island + boss ring
-  for(let z=IZ-9;z<=IZ+9;z++)for(let x=IX-9;x<=IX+9;x++){const d=Math.hypot(x-IX,z-IZ);if(d>9)continue;const top=d<7?SEA+2:d<8?SEA+1:SEA;for(let y=w.surface(x,z);y<=top;y++)w.raw(x,y,z,y===top?B.sand:B.sandstone);for(let y=top+1;y<top+8;y++)w.raw(x,y,z,0)}
-  for(let a=0;a<12;a++){const x=Math.round(IX+Math.cos(a/12*6.283)*7.5),z=Math.round(IZ+Math.sin(a/12*6.283)*7.5);const y=w.surface(x,z);w.raw(x,y,z,a%3===0?B.glow_coral:[B.coral_pink,B.coral_blue,B.coral_orange][a%3]);if(a%3===0)w.raw(x,y+1,z,B.coral_pink)}
-  palm(IX+5,SEA+3,IZ-5,6);w.raw(IX-6,SEA+3,IZ+1,B.waystone_fixed);P.reefWs={x:IX-6,y:SEA+3,z:IZ+1};
-  P.reef={x:IX,y:SEA+3,z:IZ,box:[IX-6,SEA+2,IZ-6,IX+6,SEA+10,IZ+6]};P.reefArea={x0:RX0,x1:RX1,z0:RZ0,z1:RZ1}}
- // ---- v1.3: pearl shells (collectibles) hidden around the Coast and the reef ----
+ // ---- v1.4: half-sunk ship off Venice: the hull rests on a sandbank, the deck and stern cabin break the surface; the hold is flooded ----
+{const kz=172,X0=12,X1=33,KY=15,DK=SEA+1;const hwAt=(x,y)=>{const base=[1,2,3,3,4,4,4][Math.min(6,y-KY)]??4;const t=x>X1-6?(X1-x)/6:x<X0+2?.8:1;return Math.max(0,Math.round(base*t))};
+ // sandbank under the keel, open water around the hull
+ for(let x=X0-2;x<=X1+3;x++)for(let z=kz-7;z<=kz+7;z++){for(let y=KY;y<=SEA;y++)w.raw(x,y,z,y<KY+1&&Math.abs(z-kz)>5?B.sand:B.water);for(let y=SEA+1;y<SEA+14;y++)w.raw(x,y,z,0);for(let y=KY-5;y<KY;y++)if(!BLOCKS[w.get(x,y,z)].solid)w.raw(x,y,z,B.sand)}
+ const inside=y=>y<=SEA?B.water:0;
+ for(let x=X0;x<=X1;x++){for(let y=KY;y<=DK;y++){const hw=hwAt(x,y);for(let z=kz-hw;z<=kz+hw;z++){const edge=Math.abs(z-kz)===hw||y===KY||x===X0;const hole=(x>=19&&x<=21&&z>kz&&y>KY+1&&y<SEA-1)||(y<SEA&&hash3(x,y,z)<.05);w.raw(x,y,z,edge&&!hole?(y===DK?B.log:y===KY?B.log:(y===SEA-1?B.felt_red:B.planks)):inside(y))}}
+  const hw=hwAt(x,DK);for(let z=kz-hw+1;z<=kz+hw-1;z++){const hatch=x>=21&&x<=22&&Math.abs(z-kz)<=1;w.raw(x,DK,z,hatch?0:(hash3(x,DK,z)<.05?0:B.planks))}
+  for(const z of[kz-hw,kz+hw])w.raw(x,DK+1,z,x%2?B.fence:0)}
+ for(let k=1;k<=3;k++)w.raw(X1+k,DK+(k>1?1:0),kz,B.log);
+ // stern cabin with windows, a door and a lantern; a barrel-ish crate and a hammock-ish bed inside
+ for(let x=X0;x<=X0+5;x++)for(let y=DK+1;y<=DK+3;y++)for(let z=kz-2;z<=kz+2;z++){const wall=x===X0||x===X0+5||Math.abs(z-kz)===2;let id=0;if(wall)id=(y===DK+2&&(x===X0+2||x===X0+3)&&Math.abs(z-kz)===2)?B.window:B.planks;if(x===X0+5&&z===kz&&y<DK+3)id=0;w.raw(x,y,z,id)}
+ for(let x=X0-1;x<=X0+6;x++)for(let z=kz-3;z<=kz+3;z++)w.raw(x,DK+4,z,(x+z)%2?B.planks:B.log);w.raw(X0+1,DK+5,kz,B.lantern);w.raw(X0+1,DK+1,kz-1,B.lantern);
+ // mast, yard and torn sail high above the deck
+ const MX=24;for(let y=DK+1;y<=SEA+13;y++)w.raw(MX,y,kz,B.log);for(let z=kz-4;z<=kz+4;z++)w.raw(MX,SEA+11,z,B.log);
+ for(let y=SEA+4;y<=SEA+10;y++)for(let z=kz-4;z<=kz+4;z++){if(z===kz)continue;const torn=(y<SEA+6&&z>kz+1&&hash3(MX,y,z)<.6)||hash3(MX,y,z)<.07;if(!torn)w.raw(MX,y,z,y===SEA+7?B.felt_red:B.felt_white)}
+ w.raw(MX,SEA+14,kz,B.lantern);
+ // treasure in the flooded hold under the hatch, lit by glowing lichen
+ const cx=21,cy=KY+1,cz=kz;w.raw(cx,cy,cz,B.chest);w.meta.set('chest:'+w.idx(cx,cy,cz),{items:[[102,6],[103,3],[166,4],[105,12],[167,1],[84,2]]});w.raw(cx-1,cy,cz-1,B.glow_lichen);w.raw(cx+3,cy,cz+1,B.glow_lichen);w.raw(cx-4,cy,cz+1,B.glow_lichen);w.raw(cx+6,cy,cz-1,B.glow_lichen);
+ P.wreck={x:cx+.5,y:cy,z:cz+.5,chest:w.idx(cx,cy,cz),box:[X0-3,KY-5,kz-8,X1+4,SEA+15,kz+8]}}
+// ---- v1.3/1.4: Reef Isle (post-game): a deep coral reef off Santa Monica (9-12 blocks of water) with caves, ruins and a sandbar arena ----
+{const RX0=3,RX1=42,RZ0=3,RZ1=41,IX=21,IZ=21;
+ for(let z=RZ0;z<=RZ1;z++)for(let x=RX0;x<=RX1;x++){const fl=w.surface(x,z);if(fl>SEA+1)continue;const di=Math.hypot(x-IX,z-IZ);
+  const e=Math.min(1,Math.min(x-RX0,RX1-x,z-RZ0,RZ1-z)/6),n=hash2(Math.floor(x/3),Math.floor(z/3),31)*.6+hash2(x,z,32)*.4;
+  const deep=SEA-9-Math.round(n*3);const top=Math.min(fl-1,Math.round((fl-1)*(1-e)+deep*e));
+  for(let y=top+1;y<=SEA;y++)w.raw(x,y,z,B.water);w.raw(x,top,z,hash2(x*3,z*5,77)<.25?B.reef_stone:B.sand);for(let y=top-3;y<top;y++)w.raw(x,y,z,B.sand);
+  if(di<9.5)continue;const r=hash2(x*3,z*5,78),fy=top+1;
+  if(r>.87||(r>.8&&hash2(Math.floor(x/5),Math.floor(z/5),33)>.6)){const hh=2+Math.floor(hash2(x,z,9)*4);const id=[B.coral_pink,B.coral_orange,B.coral_blue][Math.floor(hash2(z,x,4)*3)];let k=0;for(;k<hh&&fy+k<SEA-2;k++)w.raw(x,fy+k,z,id);if(hash2(x,z,12)<.55&&fy+k<SEA-2)w.raw(x,fy+k,z,B.glow_coral)}
+  else if(r<.06)w.raw(x,fy,z,B.glow_coral);
+  else if(r>.73){const hh=3+Math.floor(hash2(x,z,7)*7);for(let k=0;k<hh&&fy+k<=SEA-4;k++)w.raw(x,fy+k,z,B.kelp)}}
+ const FLR=[B.sand,B.reef_stone,B.stone,B.sandstone];const floorAt=(x,z)=>{let y=SEA;while(y>1&&!FLR.includes(w.get(x,y,z)))y--;return y};
+ const loot=[[173,4],[166,3],[103,2],[105,10],[90,3],[93,2],[102,4]];P.reefSecrets=[];
+ // coral caves: hollow reef-stone domes with a tunnel mouth, glow coral inside and a chest
+ for(const[cx,cz,dir]of[[9,9,1],[35,33,-1],[34,8,-1]]){const fy=floorAt(cx,cz)+1,R=5;
+  for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++)for(let dy=-1;dy<=R;dy++){const d=Math.hypot(dx,dy*1.15,dz);const x=cx+dx,y=fy+dy,z=cz+dz;if(!w.inb(x,y,z)||y>SEA-1)continue;if(d<=R-1.4)w.raw(x,y,z,dy<0?B.sand:B.water);else if(d<=R)w.raw(x,y,z,hash3(x,y,z)<.12?[B.coral_pink,B.coral_blue,B.coral_orange][(x+z)%3]:B.reef_stone)}
+  for(let k=2;k<=R+1;k++)for(let dy=0;dy<=1;dy++)for(const o of[-1,0])w.raw(cx+dir*k,fy+dy,cz+o,B.water);
+  for(const[dx,dy,dz]of[[-2,2,-2],[2,2,2],[-2,1,2],[2,1,-2],[0,3,0]])w.raw(cx+dx,fy+dy,cz+dz,B.glow_coral);
+  w.raw(cx-dir*2,fy,cz,B.chest);w.meta.set('chest:'+w.idx(cx-dir*2,fy,cz),{items:loot.slice(0,4).map(([i,n])=>[i,n])});P.reefSecrets.push({x:cx,y:fy,z:cz,kind:'cave'})}
+ // sunken ruins of an old seaside temple: broken pillars, a cracked floor and an altar chest
+ {const cx=11,cz=31;const fy=floorAt(cx,cz);for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){if(hash3(cx+dx,fy,cz+dz)<.18)continue;w.raw(cx+dx,fy,cz+dz,(dx+dz)%3?B.stone_bricks:B.mossy);for(let y=fy+1;y<=fy+7&&y<SEA-1;y++)w.raw(cx+dx,y,cz+dz,B.water)}
+  for(const[dx,dz]of[[-3,-3],[3,-3],[-3,3],[3,3],[0,-4],[0,4]]){const h=2+Math.floor(hash2(cx+dx,cz+dz,5)*5);for(let y=1;y<=h&&fy+y<SEA-1;y++)w.raw(cx+dx,fy+y,cz+dz,y===h&&h>4?B.sandstone:B.stone_bricks)}
+  for(let dx=-3;dx<=3;dx++)if(Math.abs(dx)!==1)w.raw(cx+dx,Math.min(SEA-2,fy+6),cz-3,B.stone_bricks);
+  w.raw(cx,fy+1,cz,B.stone_bricks);w.raw(cx,fy+2,cz,B.chest);w.meta.set('chest:'+w.idx(cx,fy+2,cz),{items:[[173,3],[167,1],[103,3],[105,14],[93,3],[179,1]]});
+  for(const[dx,dz]of[[-2,0],[2,0],[0,2],[0,-2]])w.raw(cx+dx,fy+1,cz+dz,B.glow_coral);P.reefSecrets.push({x:cx,y:fy+1,z:cz,kind:'ruin'})}
+ // sandbar island + boss ring (rises from the deep floor as an underwater cliff)
+ for(let z=IZ-9;z<=IZ+9;z++)for(let x=IX-9;x<=IX+9;x++){const d=Math.hypot(x-IX,z-IZ);if(d>9)continue;const top=d<7?SEA+2:d<8?SEA+1:SEA;for(let y=w.surface(x,z);y<=top;y++)w.raw(x,y,z,y===top?B.sand:B.sandstone);for(let y=top+1;y<top+8;y++)w.raw(x,y,z,0)}
+ for(let a=0;a<12;a++){const x=Math.round(IX+Math.cos(a/12*6.283)*7.5),z=Math.round(IZ+Math.sin(a/12*6.283)*7.5);const y=w.surface(x,z);w.raw(x,y,z,a%3===0?B.glow_coral:[B.coral_pink,B.coral_blue,B.coral_orange][a%3]);if(a%3===0)w.raw(x,y+1,z,B.coral_pink)}
+ palm(IX+5,SEA+3,IZ-5,6);w.raw(IX-6,SEA+3,IZ+1,B.waystone_fixed);P.reefWs={x:IX-6,y:SEA+3,z:IZ+1};
+ P.reef={x:IX,y:SEA+3,z:IZ,box:[IX-6,SEA+2,IZ-6,IX+6,SEA+10,IZ+6]};P.reefArea={x0:RX0,x1:RX1,z0:RZ0,z1:RZ1}}
+// ---- v1.3: pearl shells (collectibles) hidden around the Coast and the reef ----
  {const spots=[[60,10],[78,30],[70,52],[90,140],[58,205],[120,250],[104,20],[110,230],[30,30],[10,12],[38,8],[24,20]];P.shells=[];
-  for(const[x,z]of spots){const s=shellSpot(w,x,z,true);if(s){w.raw(s.x,s.y,s.z,s.wet?B.shell_wet:B.shell);P.shells.push({x:s.x,y:s.y,z:s.z})}}}
+  for(const[x,z]of spots){const s=shellSpot(w,x,z,true);if(s){w.raw(s.x,s.y,s.z,s.wet?B.shell_wet:B.shell);P.shells.push({x:s.x,y:s.y,z:s.z})}}for(const c of P.reefSecrets||[]){const x=c.x+(c.kind==='ruin'?1:0),y=c.y+(c.kind==='ruin'?0:0),z=c.z+(c.kind==='ruin'?1:0);if(w.get(x,y,z)===B.water&&BLOCKS[w.get(x,y-1,z)].solid){w.raw(x,y,z,B.shell_wet);P.shells.push({x,y,z})}}}
  // ---- v1.3: Coast Board on the ferry jetty + a "build here" beach plot ----
  w.raw(35,24,114,B.fence);w.raw(35,25,114,B.coast_board);P.board={x:35,y:25,z:114};
  {const hx=62,hz=100;for(let x=hx-4;x<=hx+4;x++)for(let z=hz-4;z<=hz+4;z++){const y=w.surface(x,z);for(let yy=y;yy<y+6;yy++)w.raw(x,yy,z,0)}for(const[dx,dz]of[[-4,-4],[4,-4],[-4,4],[4,4]]){const y=w.surface(hx+dx,hz+dz);w.raw(hx+dx,y,hz+dz,B.fence);w.raw(hx+dx,y+1,hz+dz,B.lantern)}P.housePlot={x:hx,y:w.surface(hx,hz),z:hz}}

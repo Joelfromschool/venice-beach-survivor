@@ -1,6 +1,6 @@
 // Original procedural 16x16 pixel textures for every block, painted at startup.
 // Nothing here is copied from any existing game; palettes and patterns are hand-tuned for Blockhaven.
-import {mulberry} from './util.js?v=1.3.0';
+import {mulberry} from './util.js?v=1.4.0';
 export const TS=16, AT=256, PER=AT/TS;
 const hex=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 const vary=(c,a)=>c.map(v=>Math.max(0,Math.min(255,Math.round(v+a))));
@@ -142,6 +142,12 @@ T('kelp',p=>{p.clear();const g=[hex('#3a8a3a'),hex('#4fa848'),hex('#2a6a2e')];fo
 T('shell',p=>{p.clear();const a=hex('#ffd0dc'),b=hex('#ffb0c4'),d=hex('#d87894'),w=hex('#ffffff');for(let y=7;y<15;y++){const hw=Math.round((y-6)*.75);for(let x=8-hw;x<=8+hw;x++)p.px(x,y,(x-8)%2?b:a)}for(let x=2;x<15;x++)p.px(x,15,d);for(let y=8;y<15;y+=2)p.px(8,y,d);p.px(7,9,w);p.px(9,11,w)});
 T('board_front',p=>{planksP(p,hex('#9a6a3a'));const fr=hex('#5e3d1e');for(let i=0;i<16;i++){p.px(i,0,fr);p.px(i,15,fr);p.px(0,i,fr);p.px(15,i,fr)}const notes=[[2,2,5,5,'#fff6d8'],[9,2,5,4,'#d8f0ff'],[3,9,4,5,'#ffe0e8'],[9,8,5,6,'#fff6d8']];for(const[x0,y0,w,h,c]of notes){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)p.px(x,y,hex(c));for(let x=x0+1;x<x0+w-1;x++)for(let y=y0+2;y<y0+h-1;y+=2)p.px(x,y,hex('#8a7a6a'));p.px(x0+Math.floor(w/2),y0,hex('#d8312c'))}});
 T('reef_stone',p=>{const pal=['#6a8a8a','#5a7a7c','#7a9a98','#4e6c70'].map(hex);p.clump(pal,.5);p.speck(hex('#f07aa0'),4);p.speck(hex('#9acfff'),3);p.speck(hex('#e8fff8'),2)});
+// v1.4 furniture tiles
+const rugP=(p,a,b,c)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const e=x===0||y===0||x===15||y===15,d=Math.abs(x-7.5)+Math.abs(y-7.5);p.px(x,y,e?c:(Math.round(d)%4===0?b:((x+y)%2?a:vary(a,-8))))}};
+T('rug_a',p=>rugP(p,hex('#e86a94'),hex('#ffd0e0'),hex('#b8406a')));
+T('rug_b',p=>rugP(p,hex('#2a9a96'),hex('#c8f0e8'),hex('#1a6a68')));
+T('books',p=>{const fr=hex('#7a5028'),dk=hex('#4a3018');for(let y=0;y<16;y++)for(let x=0;x<16;x++)p.px(x,y,fr);for(const r0 of[1,9]){for(let x=1;x<15;x++)p.px(x,r0+6,dk);let x=1;while(x<15){const w=1+Math.floor(p.r()*2),h=4+Math.floor(p.r()*3);const c=hex(['#c8302c','#3a74d6','#4f9530','#e8a92c','#a477d8','#f2a3c1','#2a9a96'][Math.floor(p.r()*7)]);for(let xx=x;xx<Math.min(15,x+w);xx++)for(let y=r0+6-h;y<r0+6;y++)p.px(xx,y,xx===x?vary(c,20):c);x+=w}}});
+T('flower_core',p=>{p.noise([hex('#ffd25a'),hex('#f4c43a'),hex('#ffe89a')],10)});
 export function buildAtlas(){const c=document.createElement('canvas');c.width=c.height=AT;const g=c.getContext('2d');const img=g.createImageData(AT,AT);painters.forEach((fn,i)=>fn(P(img.data,(i%PER)*TS,Math.floor(i/PER)*TS,i+1)));g.putImageData(img,0,0);return c}
 // Break-progress cracks (10 stages), drawn as their own little atlas.
 export function buildCracks(){const c=document.createElement('canvas');c.width=160;c.height=16;const g=c.getContext('2d');const r=mulberry(99);const lines=[];for(let i=0;i<26;i++){let x=8,y=8,pts=[[x,y]];let a=r()*6.28;for(let k=0;k<6;k++){a+=(r()-.5)*1.6;x+=Math.cos(a)*1.6;y+=Math.sin(a)*1.6;pts.push([x,y])}lines.push(pts)}for(let s=0;s<10;s++){g.fillStyle='rgba(20,14,10,.75)';const n=Math.round((s+1)*2.6);for(let i=0;i<n;i++)for(const[x,y]of lines[i].slice(0,2+Math.min(5,s)))g.fillRect(s*16+Math.floor(x),Math.floor(y),1,1)}return c}
