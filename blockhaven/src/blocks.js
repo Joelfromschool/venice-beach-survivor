@@ -1,10 +1,11 @@
 // Blocks, items, recipes, smelting and icons for Blockhaven.
-import {TILE,TS,AT,PER} from './textures.js?v=1.2.0';
+import {TILE,TS,AT,PER} from './textures.js?v=1.3.0';
 export const B={};export const BLOCKS=[];
 const t=n=>TILE[n];
-function blk(id,key,o){const d=Object.assign({id,key,solid:true,opaque:true,cross:false,liquid:false,light:0,hard:1,tool:null,tier:0,cutout:false,drop:id,stack:64},o);if(typeof d.tex==='string')d.tex={top:t(d.tex),bottom:t(d.tex),side:t(d.tex)};else{const x=d.tex;d.tex={top:t(x.top||x.side),bottom:t(x.bottom||x.top||x.side),side:t(x.side),front:t(x.front||x.side)}}BLOCKS[id]=d;B[key]=id;return d}
+function blk(id,key,o){const d=Object.assign({id,key,solid:true,opaque:true,cross:false,liquid:false,light:0,hard:1,tool:null,tier:0,cutout:false,drop:id,stack:64},o);if(typeof d.tex==='string')d.tex={top:t(d.tex),bottom:t(d.tex),side:t(d.tex)};else{const x=d.tex;d.tex={top:t(x.top||x.side),bottom:t(x.bottom||x.top||x.side),side:t(x.side),front:t(x.front||x.side)}}if(d.mtex)d.mtex=t(d.mtex);BLOCKS[id]=d;B[key]=id;return d}
 BLOCKS[0]={id:0,key:'air',solid:false,opaque:false,light:0};B.air=0;
 const plant={solid:false,opaque:false,cross:true,hard:0,cutout:true};
+export const isFlat=b=>!!(b&&(b.cross||b.torch||b.flat));
 blk(1,'grass',{tex:{top:'grass_top',bottom:'dirt',side:'grass_side'},hard:.6,tool:'shovel',drop:2});
 blk(2,'dirt',{tex:'dirt',hard:.5,tool:'shovel'});
 blk(3,'stone',{tex:'stone',hard:1.5,tool:'pick',tier:1,drop:4});
@@ -79,11 +80,19 @@ blk(78,'door',{tex:'door_lo',solid:false,opaque:false,cutout:true,hard:1.5,tool:
 blk(80,'waystone',{tex:{top:'waystone_top',side:'waystone'},hard:1.5,tool:'pick',light:12,ws:true});
 blk(81,'waystone_fixed',{tex:{top:'waystone_top',side:'waystone'},hard:-1,light:12,ws:true,drop:0});
 blk(82,'window',{tex:'window',opaque:false,cutout:true,hard:.4,tool:'axe'});
-blk(83,'fence',{tex:'fence',opaque:false,cutout:true,hard:1.2,tool:'axe'});
-blk(84,'lantern',{tex:'lantern',solid:false,opaque:false,cross:true,cutout:true,hard:.4,tool:'pick',light:15});
+blk(83,'fence',{tex:'fence',mtex:'planks',opaque:false,cutout:true,hard:1.2,tool:'axe',model:'fence',flat:true});
+blk(84,'lantern',{tex:'lantern',mtex:'lantern_m',solid:false,opaque:false,cutout:true,hard:.4,tool:'pick',light:15,model:'lantern',flat:true});
 blk(85,'stucco_white',{tex:'stucco_white',hard:1.2,tool:'pick'});blk(86,'stucco_coral',{tex:'stucco_coral',hard:1.2,tool:'pick'});blk(87,'stucco_teal',{tex:'stucco_teal',hard:1.2,tool:'pick'});
 blk(88,'roof_tile',{tex:'roof_tile',hard:1.4,tool:'pick'});
 blk(89,'glow_lichen',{tex:'glow_lichen',...plant,light:9});
+// v1.3 reef + post-game
+blk(90,'coral_pink',{tex:'coral_pink',hard:.8,tool:'pick'});blk(91,'coral_orange',{tex:'coral_orange',hard:.8,tool:'pick'});blk(92,'coral_blue',{tex:'coral_blue',hard:.8,tool:'pick'});
+blk(93,'glow_coral',{tex:'glow_coral',hard:.8,tool:'pick',light:13});
+blk(94,'kelp',{tex:'kelp',...plant,liquid:true,drop:0});
+blk(95,'shell',{tex:'shell',...plant,light:6,drop:0,shell:true});
+blk(96,'coast_board',{tex:{top:'planks',side:'planks',front:'board_front'},hard:-1,board:true});
+blk(98,'shell_wet',{tex:'shell',...plant,liquid:true,light:6,drop:0,shell:true});
+blk(97,'reef_stone',{tex:'reef_stone',hard:1.5,tool:'pick',tier:1});
 blk(79,'door_top',{tex:'door_hi',solid:false,opaque:false,cutout:true,hard:1.5,tool:'axe',door:2,drop:78});
 // Items (ids >= 100)
 export const ITEMS={};export const I={};
@@ -97,7 +106,7 @@ const ARMOR=['felt','iron','star'],SLOTS=['helmet','chest','legs','boots'],DEF=[
 ARMOR.forEach((m,mi)=>SLOTS.forEach((s,k)=>item(140+mi*4+k,m+'_'+s,{stack:1,armor:k,def:DEF[mi][k],dur:[80,240,520][mi]})));
 item(160,'sun_shard',{stack:1,shard:0});item(161,'frost_shard',{stack:1,shard:1});item(162,'gloom_shard',{stack:1,shard:2});
 item(163,'honey',{food:[6,8],heal:4});item(164,'crown',{stack:1});item(165,'cooked_fish',{food:[6,8]});item(166,'sea_glass');item(167,'tide_pearl',{stack:1});
-item(168,'raw_fish',{food:[2,1]});item(169,'surfboard',{stack:1,surf:true});item(170,'fishing_rod',{stack:1,dur:90,rod:true});
+item(168,'raw_fish',{food:[2,1]});item(171,'reef_crown',{stack:1});item(172,'pearl_shell');item(169,'surfboard',{stack:1,surf:true});item(170,'fishing_rod',{stack:1,dur:90,rod:true});
 export const isBlock=id=>id>0&&id<100;
 export const def=id=>id<100?BLOCKS[id]:ITEMS[id];
 export const maxStack=id=>def(id)?.stack||64;
@@ -117,7 +126,7 @@ rc(78,3,[[8,6]],'aa.aa.aa.');
 rc(80,1,[[4,4],[100,2]],'aba.b.a.a');rc(80,2,[[4,4],[166,1]],'a.a.b.a.a');
 rc(41,1,[[22,3],[8,3]],'aaabbb');
 rc(82,4,[[10,4],[100,1]],'.a.aba.a.');rc(83,3,[[100,4],[8,2]],'abaaba');rc(84,2,[[26,1],[100,4]],'.b.bab.b.');
-rc(85,4,[[5,4],[4,1]],'a.a.b.a.a');rc(86,4,[[85,4],[27,1]],'a.a.b.a.a',false);rc(87,4,[[85,4],[166,1]],'a.a.b.a.a',false);rc(88,4,[[21,3]],'aaa');
+rc(85,4,[[5,4],[4,1]],'a.a.b.a.a');rc(86,4,[[85,4],[27,1]],'a.a.b.a.a',false);rc(87,4,[[85,4],[166,1]],'a.a.b.a.a',false);rc(88,4,[[21,3]],'aaa');rc(93,2,[[90,2],[26,1]],'aba',true);rc(97,4,[[4,4],[166,1]],'a.a.b.a.a');
 rc(6,4,[[5,4]],'aa.aa',false);rc(52,4,[[3,4]],'aa.aa',false);rc(21,2,[[3,2],[5,2]],'ab.ba',false);
 rc(43,1,[[22,1],[113,1]],'ab',false);rc(44,1,[[22,1],[58,1]],'ab',false);rc(45,1,[[22,1],[28,1]],'ab',false);rc(46,1,[[22,1],[9,1]],'ab',false);
 rc(47,1,[[10,4],[103,1],[101,1]],'.a.aba.c.');
@@ -183,11 +192,13 @@ function drawItem(id){const d=ITEMS[id];if(!d)return null;const k=d.key;return p
  case'sun_shard':case'frost_shard':case'gloom_shard':{const c={sun_shard:['#ffb52e','#fff1a0','#d9771a'],frost_shard:['#7fd8f4','#e8fbff','#3a9ccc'],gloom_shard:['#a477d8','#eadbff','#5a3b8f']}[k];for(let y=1;y<15;y++){const w=Math.round(3.4-Math.abs(y-7)*.42);for(let x=-w;x<=w;x++)P(8+x+(y>8?1:0),y,x<0?c[1]:x>0?c[2]:c[0])}break}
  case'crown':for(let x=2;x<14;x++)for(let y=8;y<13;y++)P(x,y,y===8?'#fff2a6':'#f4c43a');for(const x of[2,5,8,11,13]){P(x,7,'#f4c43a');P(x,6,'#f4c43a');P(x,5,'#fff2a6')}P(5,10,'#d8306a');P(8,10,'#6d9ae6');P(11,10,'#d8306a');break;
  case'raw_fish':case'cooked_fish':{const c=k==='raw_fish'?['#7ab0d8','#c8e4f8','#4a7aa8']:['#c8803a','#f2c07a','#8a4e1e'];for(let x=2;x<12;x++){const h=Math.round(Math.sin((x-2)/10*Math.PI)*3.2);for(let y=8-h;y<=8+h;y++)P(x,y,y<8?c[1]:c[0])}for(let i=0;i<4;i++){P(12+i,8-i,c[2]);P(12+i,8+i,c[2])}P(4,7,'#1d1b1a');break}
+ case'reef_crown':for(let x=2;x<14;x++)for(let y=8;y<13;y++)P(x,y,y===8?'#c8fff0':'#4fd8c0');for(const x of[2,5,8,11,13]){P(x,7,'#4fd8c0');P(x,6,'#f08a6e');P(x,5,'#ffd0c0')}P(5,10,'#f08a6e');P(8,10,'#ffffff');P(11,10,'#ffd25a');break;
+ case'pearl_shell':for(let y=4;y<13;y++){const w=Math.round((y-3)*.6);for(let x=8-w;x<=8+w;x++)P(x,y,(x+y)%3?'#ffd0dc':'#ffb0c4')}for(let x=4;x<13;x++)P(x,13,'#e88aa4');disc(P,8,11,1,'#ffffff');break;
  case'surfboard':for(let y=1;y<15;y++){const w=Math.round(Math.sin(y/15*Math.PI)*3.4);for(let x=8-w;x<=8+w;x++)P(x,y,x===8?'#ff7a5a':'#f4e9c8')}P(8,13,'#3a74d6');P(8,14,'#3a74d6');break;
  case'fishing_rod':line(P,2,14,13,2,'#8c6440','#5e4026');line(P,13,2,13,11,'#e8e8e8');P(13,12,'#d8312c');P(13,13,'#ffffff');break;
  default:disc(P,8,8,4,'#ccc')}})}
 function drawBlockIcon(id){const d=BLOCKS[id];const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const tile=i=>[(i%PER)*TS,Math.floor(i/PER)*TS];
- if(d.cross||d.torch){const[sx,sy]=tile(d.tex.side);g.drawImage(atlasCanvas,sx,sy,16,16,0,0,32,32);return c}
+ if(d.cross||d.torch||d.flat){const[sx,sy]=tile(d.tex.side);g.drawImage(atlasCanvas,sx,sy,16,16,0,0,32,32);return c}
  if(d.door){const hi=BLOCKS[B.door_top].tex.side,lo=BLOCKS[B.door].tex.side;let[sx,sy]=tile(hi);g.drawImage(atlasCanvas,sx,sy,16,16,8,0,16,16);[sx,sy]=tile(lo);g.drawImage(atlasCanvas,sx,sy,16,16,8,16,16,16);return c}
  const face=(ti,a,b,cc,dd,e,f,shade)=>{const[sx,sy]=tile(ti);g.setTransform(a,b,cc,dd,e,f);g.drawImage(atlasCanvas,sx,sy,16,16,0,0,16,16);if(shade){g.fillStyle=`rgba(0,0,0,${shade})`;g.fillRect(0,0,16,16)}};
  face(d.tex.top,14/16,7/16,-14/16,7/16,16,2,0);face(d.tex.front??d.tex.side,14/16,7/16,0,15/16,2,9,.22);face(d.tex.side,14/16,-7/16,0,15/16,16,16,.4);g.setTransform(1,0,0,1,0,0);return c}

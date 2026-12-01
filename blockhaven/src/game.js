@@ -1,18 +1,18 @@
 // Blockhaven main game: renderer, chunk streaming, player, interaction, survival, quests, saving, cinema.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.2.0';
-import {buildAtlas,buildCracks} from './textures.js?v=1.2.0';
-import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels} from './blocks.js?v=1.2.0';
-import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.2.0';
-import {meshChunk,makeMaterials} from './mesher.js?v=1.2.0';
-import {makeModel,animate,extrudeIcon} from './models.js?v=1.2.0';
-import {audioWake,sfx,setMood,musicVolume,audioSuspend} from './audio.js?v=1.2.0';
-import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.2.0';
-import * as E from './entities.js?v=1.2.0';
-import * as UI from './ui.js?v=1.2.0';
-import {T,tx,itemName} from './i18n.js?v=1.2.0';
-import * as Tut from './tutorial.js?v=1.2.0';
-import {clamp,angleWrap,mulberry} from './util.js?v=1.2.0';
+import {G,VERSION} from './state.js?v=1.3.0';
+import {buildAtlas,buildCracks} from './textures.js?v=1.3.0';
+import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels} from './blocks.js?v=1.3.0';
+import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.3.0';
+import {meshChunk,makeMaterials} from './mesher.js?v=1.3.0';
+import {makeModel,animate,extrudeIcon} from './models.js?v=1.3.0';
+import {audioWake,sfx,setMood,musicVolume,audioSuspend} from './audio.js?v=1.3.0';
+import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.3.0';
+import * as E from './entities.js?v=1.3.0';
+import * as UI from './ui.js?v=1.3.0';
+import {T,tx,itemName} from './i18n.js?v=1.3.0';
+import * as Tut from './tutorial.js?v=1.3.0';
+import {clamp,angleWrap,mulberry} from './util.js?v=1.3.0';
 const $=s=>document.querySelector(s);
 const QA=new URLSearchParams(location.search).has('qa');
 const forceTouch=new URLSearchParams(location.search).has('touch');
@@ -94,7 +94,7 @@ function updateKilns(dt){for(const w of Object.values(G.worlds)){for(const[key,k
 export function collectKiln(i){const k=kilnState(i);for(const[id,n]of k.out){const left=addItem(id,n);if(left)E.dropItem(id,left,P.pos.x,P.pos.y+1,P.pos.z)}const any=k.out.length;k.out=[];if(any)sfx('pop');questCheck();UI.dirty()}
 // ---------------- raycast ----------------
 function raycast(o,d,maxD){let x=Math.floor(o.x),y=Math.floor(o.y),z=Math.floor(o.z);const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z);const tdx=Math.abs(1/d.x),tdy=Math.abs(1/d.y),tdz=Math.abs(1/d.z);let tx=(sx>0?x+1-o.x:o.x-x)*tdx,ty=(sy>0?y+1-o.y:o.y-y)*tdy,tz=(sz>0?z+1-o.z:o.z-z)*tdz;let face=[0,0,0],t=0;
- for(let i=0;i<64;i++){const id=G.world.get(x,y,z);if(id&&!BLOCKS[id].liquid)return{x,y,z,id,face,t};if(tx<ty&&tx<tz){if(tx>maxD)break;x+=sx;t=tx;tx+=tdx;face=[-sx,0,0]}else if(ty<tz){if(ty>maxD)break;y+=sy;t=ty;ty+=tdy;face=[0,-sy,0]}else{if(tz>maxD)break;z+=sz;t=tz;tz+=tdz;face=[0,0,-sz]}}return null}
+ for(let i=0;i<64;i++){const id=G.world.get(x,y,z);if(id&&(!BLOCKS[id].liquid||BLOCKS[id].shell))return{x,y,z,id,face,t};if(tx<ty&&tx<tz){if(tx>maxD)break;x+=sx;t=tx;tx+=tdx;face=[-sx,0,0]}else if(ty<tz){if(ty>maxD)break;y+=sy;t=ty;ty+=tdy;face=[0,-sy,0]}else{if(tz>maxD)break;z+=sz;t=tz;tz+=tdz;face=[0,0,-sz]}}return null}
 const _o=new THREE.Vector3(),_d=new THREE.Vector3();
 function lookRay(){_o.set(P.pos.x,P.pos.y+EYE,P.pos.z);_d.set(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));return[_o,_d]}
 let target=null,targetEnt=null;
@@ -109,6 +109,7 @@ function harvestable(id){const b=BLOCKS[id];if(!b.tier)return true;const t=heldD
 function dropsFor(id){const b=BLOCKS[id];const r=Math.random();if(b.drop===0)return[];if(b.drop==='leaves'){const out=[];if(r<.07)out.push([B.sapling,1]);if(id===B.leaves&&Math.random()<.06)out.push([111,1]);return out}if(b.drop==='grass')return r<.14?[[115,1]]:[];if(b.drop==='wheat')return b.crop===3?[[114,1],[115,1+Math.floor(Math.random()*2)]]:[[115,1]];if(b.drop==='berries')return[[113,2]];return[[b.drop,1]]}
 export function breakBlock(x,y,z,byPlayer=true){const w=G.world;let id=w.get(x,y,z);if(!id)return;
  if(id===B.waystone)unregisterWaystone(x,y,z);
+ if(BLOCKS[id].shell){collectShell(x,y,z);return}
  if(BLOCKS[id].door){const ly=BLOCKS[id].door===2?y-1:y;w.meta.delete('door:'+w.idx(x,ly,z));const other=BLOCKS[id].door===2?ly:ly+1;if(BLOCKS[w.get(x,other,z)].door)w.set(x,other,z,0);if(BLOCKS[id].door===2){y=ly;id=B.door;w.set(x,y+1,z,0);w.set(x,y,z,id)}}
  const drops=!byPlayer||harvestable(id)?dropsFor(id):[];w.set(x,y,z,0);for(const[d,n]of drops)E.dropItem(d,n,x+.5,y+.4,z+.5);
  const i=w.idx(x,y,z);const ch=w.meta.get('chest:'+i);if(ch){for(const s of chestSlots(i))if(s)E.dropItem(s.id,s.count,x+.5,y+.5,z+.5,null,s.dur);w.meta.delete('chest:'+i)}
@@ -145,7 +146,7 @@ function placeBlock(id,allowFallback=true){const sp=placeSpot(id,allowFallback);
 let placeHintT=0;
 function updateGhost(dt){placeHintT=Math.max(0,placeHintT-dt);const s=heldStack();let sp=null;const useHits=target&&!(input.keys.ShiftLeft||input.sneak)&&(BLOCKS[target.id].door||BLOCKS[target.id].ws||[B.workbench,B.kiln,B.kiln_lit,B.chest,B.bed,B.socket,B.ferry_bell].includes(target.id));if(G.mode==='play'&&placeable(s)&&!P.dead&&!useHits&&!targetEnt)sp=placeSpot(s.id,true);ghost.visible=!!sp;if(sp){const tall=sp.pid===B.door?2:1;ghost.scale.set(1,tall,1);ghost.position.set(sp.x+.5,sp.y+tall/2,sp.z+.5);ghost.children[0].material.opacity=.22+Math.sin(G.time*6)*.08}}
 export function placeAt(x,y,z,pid,free){if(!canPlaceSpot(x,y,z,pid))return false;const w=G.world;if(pid===B.waystone&&!free)registerWaystone(x,y,z);if(pid===B.door){w.meta.set('door:'+w.idx(x,y,z),{f:facingEdge(),o:0});w.set(x,y+1,z,B.door_top)}w.set(x,y,z,pid);if(BLOCKS[pid].crop!==undefined){if(w.get(x,y-1,z)!==B.dirt)w.set(x,y-1,z,B.dirt);G.growing.add(w.idx(x,y,z))}if(BLOCKS[pid].sapling)G.growing.add(w.idx(x,y,z));
- if(!G.opt.cheat&&!free){const s=heldStack();if(s){s.count--;if(s.count<=0)P.inv[P.sel]=null}}sfx('place',pid);P.swing=.25;if(!free)E.burst(x+.5,y+.05,z+.5,E.blockColors(pid),10,1.6,.07,.45,3);UI.dirty();questCheck();Tut.onPlace(pid);return true}
+ if(!free)G.stats.placed=(G.stats.placed||0)+1;if(!G.opt.cheat&&!free){const s=heldStack();if(s){s.count--;if(s.count<=0)P.inv[P.sel]=null}}sfx('place',pid);P.swing=.25;if(!free)E.burst(x+.5,y+.05,z+.5,E.blockColors(pid),10,1.6,.07,.45,3);UI.dirty();questCheck();Tut.onPlace(pid);return true}
 export function growAt(i,force){const w=G.world;const id=w.data[i];const b=BLOCKS[id];if(!b||id===undefined){G.growing.delete(i);return}const y=Math.floor(i/(w.W*w.D)),r=i-y*w.W*w.D,z=Math.floor(r/w.W),x=r-z*w.W;
  if(b.crop!==undefined){if(b.crop<3){w.set(x,y,z,force?33:id+1);if(force)E.glowBurst(x+.5,y+.5,z+.5,['#e9f7c8','#9ccf5a'],12,2)}if(BLOCKS[w.data[i]].crop===3)G.growing.delete(i)}
  else if(b.sapling){const h=4+Math.floor(Math.random()*2);for(let k=1;k<=h+1;k++)if(w.get(x,y+k,z)!==0)return;w.set(x,y,z,0);for(let k=0;k<h;k++)w.set(x,y+k,z,B.log);for(let ly=h-3;ly<=h+1;ly++){const rr=ly>=h?1:2;for(let dx=-rr;dx<=rr;dx++)for(let dz=-rr;dz<=rr;dz++){if(rr===2&&Math.abs(dx)===2&&Math.abs(dz)===2)continue;if(w.get(x+dx,y+ly,z+dz)===0)w.set(x+dx,y+ly,z+dz,B.leaves)}}G.growing.delete(i);if(force)E.glowBurst(x+.5,y+1,z+.5,['#e9f7c8','#9ccf5a'],16,3)}
@@ -196,7 +197,7 @@ export function questCheck(){const q=curQuest();if(!q||G.quest.stage!=='active')
 export function questWorld(){const q=curQuest();if(!q)return null;return G.quest.stage==='ready'?q.doneAt:G.quest.stage==='offer'?q.at:null}
 export function giverHere(){const w=questWorld();return !w||w===(G.dim==='coast'?'coast':'over')}
 function npcQuestState(id){const q=curQuest();if(!q||q.giver!==id||!giverHere())return null;if(G.quest.stage==='offer')return'!';if(G.quest.stage==='ready')return'?';return null}
-export function finishQuest(){const q=curQuest();if(!q)return;if(q.goal.type==='turnin'&&!G.opt.cheat)removeItem(q.goal.ids[0],q.goal.n);for(const[id,n]of q.reward){const left=addItem(id,n);if(left)E.dropItem(id,left,P.pos.x,P.pos.y+1,P.pos.z)}if(q.id==='gold')G.flags.shop=true;gainXP(20+G.quest.i*6);G.quest.i++;G.quest.stage='offer';sfx('fanfare');UI.dirty();save()}
+export function finishQuest(){const q=curQuest();if(!q)return;G.flags['cj_'+q.id]=true;if(q.goal.type==='turnin'&&!G.opt.cheat)removeItem(q.goal.ids[0],q.goal.n);for(const[id,n]of q.reward){const left=addItem(id,n);if(left)E.dropItem(id,left,P.pos.x,P.pos.y+1,P.pos.z)}if(q.id==='gold')G.flags.shop=true;gainXP(20+G.quest.i*6);G.quest.i++;G.quest.stage='offer';sfx('fanfare');UI.dirty();save()}
 export function talkTo(n){const id=n.id;const q=curQuest();const st=npcQuestState(id);
  if(st==='!'){UI.dialog(q.offer.map(t=>({who:id,t})),()=>{G.quest.stage='active';G.quest.k0=G.stats.kills;if(q.goal.type==='sleep')G.flags.slept=false;UI.banner(T('newquest'),tx(q.title));questCheck();UI.dirty()});return}
  if(st==='?'){UI.dialog(q.done.map(t=>({who:id,t})),()=>{finishQuest();const nq=curQuest();if(nq&&nq.giver===id)setTimeout(()=>talkTo(n),350)});return}
@@ -210,7 +211,7 @@ export function talkTo(n){const id=n.id;const q=curQuest();const st=npcQuestStat
 function repairHeld(){const s=heldStack();const d=s&&def(s.id);if(!d||!d.dur){UI.toast(T('norepair'));return}if(s.dur>=d.dur){UI.toast(T('alreadyfine'));return}if(!G.opt.cheat&&!removeItem(105,4)){UI.toast(T('needcoins',{n:4}));return}s.dur=d.dur;sfx('craft');UI.toast(T('repaired',{item:itemName(s.id)}));UI.dirty()}
 export function doTrade(tr){if(!G.opt.cheat){for(const[id,n]of tr.give)if(countItem(id)<n){UI.toast(T('cantafford'));return false}for(const[id,n]of tr.give)removeItem(id,n)}const left=addItem(tr.get[0],tr.get[1]);if(left)E.dropItem(tr.get[0],left,P.pos.x,P.pos.y+1,P.pos.z);sfx('coin');questCheck();return true}
 function hd(p){return Math.hypot(P.pos.x-p.x,P.pos.z-p.z)}
-const OVER_MARK={trees:1,shrine:1,spire:1,hollow:1,gate:1,ferry:1};const COAST_MARK={boardwalk:1,seaglass:1,murals:1,pierUnder:1,wreck:1};
+const OVER_MARK={trees:1,shrine:1,spire:1,hollow:1,gate:1,ferry:1};const COAST_MARK={boardwalk:1,seaglass:1,murals:1,pierUnder:1,wreck:1,surf:1,fish:1,house:1};
 // Where to travel to reach another world from this one.
 function exitTo(dim){if(G.dim==='realm')return G.world.pois.returnGate||{x:48,y:29,z:86};if(G.dim==='coast')return G.world.pois.ferry;if(dim==='coast')return G.worlds.over.pois.ferry;if(dim==='realm')return G.worlds.over.pois.gate;return null}
 let sgCache={t:0,p:null};
@@ -220,15 +221,16 @@ export function objectivePos(){const q=curQuest();if(!q)return null;const npcPos
  const want=OVER_MARK[q.marker]?'over':COAST_MARK[q.marker]?'coast':q.marker==='arena'?'realm':G.dim;
  if(q.marker==='ferry'&&G.dim==='over'){const f=G.world.pois.ferry;return f}
  if(want!==G.dim&&q.marker!=='arena')return exitTo(want);
- const cp=G.world.pois;switch(q.marker){case'boardwalk':return hd(cp.pierUnder)<30?cp.pierUnder:{x:91.5,y:24,z:Math.max(120,Math.min(200,P.pos.z))};case'seaglass':return nearestSeaGlass();case'murals':{let b=null,bd=1e9;cp.murals.forEach((m,k)=>{if(G.flags['mural'+k])return;const d=hd(m);if(d<bd){bd=d;b=m}});return b}case'wreck':return cp.wreck;case'pierUnder':return hd(cp.pierUnder)<16||P.pos.y<DECKY()?cp.pierUnder:cp.pierUnder.door}
+ const cp=G.world.pois;switch(q.marker){case'boardwalk':return hd(cp.pierUnder)<30?cp.pierUnder:{x:91.5,y:24,z:Math.max(120,Math.min(200,P.pos.z))};case'seaglass':return nearestSeaGlass();case'murals':{let b=null,bd=1e9;cp.murals.forEach((m,k)=>{if(G.flags['mural'+k])return;const d=hd(m);if(d<bd){bd=d;b=m}});return b}case'wreck':return cp.wreck;case'surf':return P.surfing?null:{x:30.5,y:21,z:Math.max(62,Math.min(250,P.pos.z))};case'fish':{const c=[{x:101.5,y:21,z:233.5},{x:31.5,y:23,z:115.5},{x:44.5,y:21,z:70.5}];return c.reduce((a,b)=>hd(a)<hd(b)?a:b)}case'house':return P.spawn&&P.spawnDim==='coast'?{x:P.spawn.x,y:P.spawn.y,z:P.spawn.z}:cp.housePlot;case'pierUnder':return hd(cp.pierUnder)<16||P.pos.y<DECKY()?cp.pierUnder:cp.pierUnder.door}
  const ov=G.worlds.over.pois;switch(q.marker){case'trees':return G.treeSpot;case'shrine':return G.dim==='over'?(hd(ov.shrine.door)<10?ov.shrine:ov.shrine.door):null;case'spire':return G.dim==='over'?(hd(ov.spire.door)<6||P.pos.y>ov.spire.y-12?ov.spire:ov.spire.door):null;case'hollow':return G.dim==='over'?(hd(ov.hollow.door)<8||P.pos.y<ov.hollow.door.y-6?ov.hollow:ov.hollow.door):null;case'gate':return G.dim==='over'?ov.gate:null;case'arena':return G.dim==='over'?ov.gate:G.dim==='coast'?exitTo('over'):G.worlds.realm.pois.arena}return null}
 const DECKY=()=>25;
 // ---------------- bosses & gate ----------------
 G.activeBoss=null;
 function updateBossTriggers(){if(G.activeBoss){const m=G.activeBoss;if(!G.mobs.includes(m)){G.activeBoss=null;UI.boss(null)}else{UI.boss(m);if(Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z)>48){E.removeMob(m);G.activeBoss=null;UI.boss(null)}}return}
- const w=G.world;for(const[key,bd]of Object.entries(BOSSES)){if(G.bossesDown[key]&&!(key==='asmon'&&G.flags.rematch))continue;const poi=w.pois[bd.poi];if(!poi||!poi.box)continue;const b=poi.box;if(P.pos.x>=b[0]&&P.pos.x<=b[3]+1&&P.pos.z>=b[2]&&P.pos.z<=b[5]+1&&P.pos.y>=b[1]-1&&P.pos.y<=b[4]+1){
+ if(postGame()&&!G.flags.reefIntro&&G.mode==='play'&&!G.activeBoss){G.flags.reefIntro=true;setTimeout(()=>{UI.banner(T('reefOpenT'),T('reefOpenB'));sfx('quest')},1500)}
+ const w=G.world;for(const[key,bd]of Object.entries(BOSSES)){if(G.bossesDown[key]&&!(key==='asmon'&&G.flags.rematch))continue;const poi=w.pois[bd.poi];if(!poi||!poi.box)continue;const b=poi.box;if(P.pos.x>=b[0]&&P.pos.x<=b[3]+1&&P.pos.z>=b[2]&&P.pos.z<=b[5]+1&&P.pos.y>=b[1]-1&&P.pos.y<=b[4]+1){if(key==='conch'&&!postGame()){if(!G.reefSleepT||G.time-G.reefSleepT>20){G.reefSleepT=G.time;UI.toast(T('reefSleep'))}continue}
   const sx=poi.x+.5,sz=key==='asmon'?poi.z-6:poi.z+.5;const m=E.spawnMob(key,sx,poi.y+.2,sz);m.yaw=Math.atan2(P.pos.x-sx,P.pos.z-sz);G.activeBoss=m;sfx('roar');UI.bossIntro(tx(bd.name),tx(BOSS_LINES[key]));return}}}
-export function onBossDefeated(m){const key=m.type;G.bossesDown[key]=true;{const id=BOSSES[key].drop;const left=addItem(id,1);if(left)E.dropItem(id,1,P.pos.x,P.pos.y+1,P.pos.z);else UI.pickup(id,1);questCheck()}for(let i=0;i<10;i++)E.dropItem(105,1,m.pos.x,m.pos.y+1,m.pos.z);E.dropItem(112,3,m.pos.x,m.pos.y+1,m.pos.z);gainXP(m.d.xp);sfx('shard');UI.banner(T('bossdown'),tx(BOSSES[key].name));E.glowBurst(m.pos.x,m.pos.y+1.5,m.pos.z,['#ffd25a','#ffffff','#ffb52e'],40,6,1.4);save()}
+export function onBossDefeated(m){const key=m.type;G.bossesDown[key]=true;if(key==='conch')for(const x of[...G.mobs])if(x!==m&&x.type==='crab')E.hurtMob(x,999,null);{const id=BOSSES[key].drop;const left=addItem(id,1);if(left)E.dropItem(id,1,P.pos.x,P.pos.y+1,P.pos.z);else UI.pickup(id,1);questCheck()}for(let i=0;i<10;i++)E.dropItem(105,1,m.pos.x,m.pos.y+1,m.pos.z);E.dropItem(112,3,m.pos.x,m.pos.y+1,m.pos.z);gainXP(m.d.xp);sfx('shard');UI.banner(T('bossdown'),tx(BOSSES[key].name));E.glowBurst(m.pos.x,m.pos.y+1.5,m.pos.z,['#ffd25a','#ffffff','#ffb52e'],40,6,1.4);save()}
 export function onAsmonYield(m){G.flags.asmonDown=true;G.bossesDown.asmon=true;E.clearTelegraphs();for(const x of[...G.mobs])if(x!==m&&x.d.hostile)E.hurtMob(x,999,null);sfx('shard');
  if(G.flags.asmonJoined){G.flags.rematch=false;setTimeout(()=>UI.dialog([{who:'asmon',t:{en:'Again?! Fine, fine, you win. See you back in the village.',ja:'またか！わかったわかった、おまえの勝ちだ。村で会おう。'}}],()=>{E.removeMob(m);G.activeBoss=null;UI.boss(null);addItem(105,30);save()}),700);return}
  setTimeout(()=>UI.dialog(ASMON_JOIN,()=>{E.removeMob(m);G.activeBoss=null;UI.boss(null);G.flags.asmonJoined=true;addItem(164,1);questCheck();startEnding()}),900)}
@@ -250,7 +252,7 @@ export function switchDim(dim,place){const from=G.dim;if(dim==='realm'&&!G.world
 // Ferry: ring the bell to sail between Honeyvale and the Coast.
 function sail(){if(G.sailing)return;G.sailing=true;sfx('level');UI.toast(T('sailing'));const to=G.dim==='coast'?'over':'coast';setTimeout(()=>{G.sailing=false;switchDim(to,true);if(to==='coast'&&!G.flags.coastVisited){G.flags.coastVisited=true;questCheck()}if(to==='over')UI.banner(T('honeyvale'),T('honeyvalesub'));save()},QA?50:700)}
 // Region banners on the Coast (one continuous shoreline: Santa Monica north, Venice south)
-function updateRegion(){if(G.dim!=='coast')return;const r=G.world.pois.regions.find(r=>P.pos.z>=r.z0&&P.pos.z<=r.z1);if(!r||r.name===G.region)return;G.region=r.name;const k=r.name==='ferry'?'ferryreg':r.name;UI.banner(T(k),T(k==='ferryreg'?'ferrysub':k+'sub'))}
+function updateRegion(){if(G.dim!=='coast')return;const ra=G.world.pois.reefArea;const r=postGame()&&ra&&P.pos.x>=ra.x0&&P.pos.x<=ra.x1&&P.pos.z>=ra.z0&&P.pos.z<=ra.z1?{name:'reefisle'}:G.world.pois.regions.find(r=>P.pos.z>=r.z0&&P.pos.z<=r.z1);if(!r||r.name===G.region)return;G.region=r.name;const k=r.name==='ferry'?'ferryreg':r.name;UI.banner(T(k),T(k==='ferryreg'?'ferrysub':k+'sub'))}
 let lastKills=-1;function trackKills(){const q=curQuest();if(q&&q.goal.type==='kills'&&G.quest.stage==='active'){const n=Math.min(q.goal.n,G.stats.kills-(G.quest.k0??G.stats.kills));if(n!==lastKills){if(lastKills>=0&&n>lastKills)UI.toast(T('killsleft',{n,m:q.goal.n}));lastKills=n;questCheck()}}else lastKills=-1}
 // ---------------- mob spawning ----------------
 let spawnT=0;function updateSpawning(dt){spawnT-=dt;if(spawnT>0)return;spawnT=.8;const w=G.world;updateRegion();trackKills();
@@ -289,7 +291,7 @@ function updatePlayer(dt){const w=G.world;if(P.dead)return;
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);const tvx=(fx*f+rx*s)*spd,tvz=(fz*f+rz*s)*spd;const acc=P.onGround?16:5;
  P.vel.x+=(tvx-P.vel.x)*Math.min(1,acc*dt);P.vel.z+=(tvz-P.vel.z)*Math.min(1,acc*dt);
  const jumpHeld=input.jump||k.Space;
- if(P.surfing){P.vel.y=clamp((wt-.1-P.pos.y)*7,-3,4);if(jumpHeld)P.vel.y=4;P.fallStart=null;const hs=Math.hypot(P.vel.x,P.vel.z);if(hs>2){P.surfD=(P.surfD||0)+hs*dt;if(P.surfD>40&&!G.flags.surfed){G.flags.surfed=true;sfx('level');UI.banner(T('surfDone'),'');questCheck()}}if(!G.flags.surfTip){G.flags.surfTip=true;UI.toast(T('surfOn'))}}
+ if(P.surfing){P.vel.y=clamp((wt-.1-P.pos.y)*7,-3,4);if(jumpHeld)P.vel.y=4;P.fallStart=null;const hs=Math.hypot(P.vel.x,P.vel.z);if(hs>2){P.surfD=(P.surfD||0)+hs*dt;G.stats.surf=(G.stats.surf||0)+hs*dt;if(P.surfD>40&&!G.flags.surfed){G.flags.surfed=true;sfx('level');UI.banner(T('surfDone'),'');questCheck()}}if(!G.flags.surfTip){G.flags.surfTip=true;UI.toast(T('surfOn'))}}
  else if(inW){P.vel.y-=7*dt;if(jumpHeld)P.vel.y=Math.min(P.vel.y+22*dt,3.2);P.vel.y=Math.max(P.vel.y,-3);P.fallStart=null}else if(inWeb){P.vel.y=Math.max(P.vel.y-6*dt,-1);P.fallStart=null}else P.vel.y-=28*dt;
  if(P.onGround&&!inW){if(jumpHeld){P.vel.y=8.6;P.exh+=sprint?.2:.05}else if(G.opt.autojump&&mag>.2&&(lastHitX||lastHitZ)){const ax=Math.floor(P.pos.x+(fx*f+rx*s)*.7),az=Math.floor(P.pos.z+(fz*f+rz*s)*.7),ay=Math.floor(P.pos.y+.1);if(BLOCKS[w.get(ax,ay,az)].solid&&!BLOCKS[w.get(ax,ay+1,az)].solid&&!BLOCKS[w.get(ax,ay+2,az)].solid&&!E.boxHits(P.pos.x,P.pos.y+1.05,P.pos.z,PW,PH))P.vel.y=8.6}}
  if(inW&&(lastHitX||lastHitZ)&&(jumpHeld||P.surfing))P.vel.y=5;
@@ -329,7 +331,7 @@ function updateActions(dt){updateTarget();updateGhost(dt);
  else{if(P.bow){const ch=Math.min(1,P.bow.t);if(ch>.15&&(G.opt.cheat||removeItem(109,1))){const[o,dv]=lookRay();const sp=10+22*ch;E.fire('arrow',o.x+dv.x*.5,o.y+dv.y*.5-.1,o.z+dv.z*.5,dv.x*sp,dv.y*sp+1,dv.z*sp,'player',2+Math.round(7*ch));sfx('shoot');useDurability(1)}P.bow=null}P.eating=null}
  UI.action(contextLabel())}
 function contextLabel(){const b=baseLabel();const hs=heldStack();if(hs&&hs.id===170&&(FISH.on||!b))return FISH.on?(FISH.biting?T('fishBite'):T('ctxReel')):T('ctxFish');return b}
-function baseLabel(){if(targetEnt&&targetEnt.npc)return T('talkto',{name:tx(NPC[targetEnt.id].name)});const n=nearestNPC();if(n)return T('talkto',{name:tx(NPC[n.id].name)});if(!target)return'';const id=target.id;if(BLOCKS[id].ws)return T('wsUse');if(BLOCKS[id].door)return E.doorOpen(target.x,target.y,target.z)?T('doorClose'):T('doorOpen');if(id===B.workbench)return T('usebench');if(id===B.kiln||id===B.kiln_lit)return T('usekiln');if(id===B.chest)return T('openchest');if(id===B.bed)return T('sleep');if(id===B.socket)return T('setshard');if(id===B.ferry_bell)return T('ringbell');if(G.dim==='coast'&&(G.world.pois.murals||[]).some(m=>target.x>=m.box[0]&&target.x<=m.box[3]&&target.y>=m.box[1]&&target.y<=m.box[4]&&target.z>=m.box[2]&&target.z<=m.box[5]))return T('viewmural');return''}
+function baseLabel(){if(targetEnt&&targetEnt.npc)return T('talkto',{name:tx(NPC[targetEnt.id].name)});const n=nearestNPC();if(n)return T('talkto',{name:tx(NPC[n.id].name)});if(!target)return'';const id=target.id;if(BLOCKS[id].ws)return T('wsUse');if(BLOCKS[id].board)return T('bdOpen');if(BLOCKS[id].shell)return T('shellPick');if(BLOCKS[id].door)return E.doorOpen(target.x,target.y,target.z)?T('doorClose'):T('doorOpen');if(id===B.workbench)return T('usebench');if(id===B.kiln||id===B.kiln_lit)return T('usekiln');if(id===B.chest)return T('openchest');if(id===B.bed)return T('sleep');if(id===B.socket)return T('setshard');if(id===B.ferry_bell)return T('ringbell');if(G.dim==='coast'&&(G.world.pois.murals||[]).some(m=>target.x>=m.box[0]&&target.x<=m.box[3]&&target.y>=m.box[1]&&target.y<=m.box[4]&&target.z>=m.box[2]&&target.z<=m.box[5]))return T('viewmural');return''}
 function nearestNPC(){let best=null,bd=3;for(const n of G.npcs){const d=Math.hypot(n.pos.x-P.pos.x,n.pos.z-P.pos.z);if(d<bd&&Math.abs(n.pos.y-P.pos.y)<2){bd=d;best=n}}return best}
 export function interactNearest(){updateTarget();if(targetEnt&&targetEnt.npc){talkTo(targetEnt);return true}const n=nearestNPC();if(n){talkTo(n);return true}if(target&&interactBlock(target))return true;return false}
 // ---------------- waystones (warp / teleport) ----------------
@@ -337,7 +339,7 @@ function wsList(){const f=G.flags;if(!Array.isArray(f.waystones))f.waystones=[];
 function registerWaystone(x,y,z){const l=wsList();G.flags.wsCount=(G.flags.wsCount||0)+1;const home=!!(P.spawn&&(P.spawnDim||'over')===G.dim&&Math.hypot(P.spawn.x-x,P.spawn.z-z)<16);l.push({dim:G.dim,x,y,z,n:G.flags.wsCount,home});sfx('warp');E.glowBurst(x+.5,y+.8,z+.5,['#6af0ff','#e8fdff','#ffd25a'],16,2.5,.8);setTimeout(()=>UI.toast(T('wsPlaced')),300)}
 function unregisterWaystone(x,y,z){const l=wsList();const i=l.findIndex(e=>e.dim===G.dim&&e.x===x&&e.y===y&&e.z===z);if(i>=0){l.splice(i,1);UI.toast(T('wsRemoved'))}}
 export function renameWaystone(k,name){const l=wsList();const e=l[k];if(!e)return false;name=String(name||'').replace(/[<>]/g,'').trim().slice(0,20);if(name)e.name=name;else delete e.name;save();return true}
-export function waystoneList(){const out=[];const ov=G.worlds.over.pois.waystone;if(ov)out.push({dim:'over',...ov,pre:1,name:T('wsVillage')});const cw=(G.worlds.coast&&G.worlds.coast.pois.waystone)||{x:37,y:24,z:114};out.push({dim:'coast',...cw,pre:1,name:T('wsCoastName')});
+export function waystoneList(){const out=[];const ov=G.worlds.over.pois.waystone;if(ov)out.push({dim:'over',...ov,pre:1,name:T('wsVillage')});const cw=(G.worlds.coast&&G.worlds.coast.pois.waystone)||{x:37,y:24,z:114};out.push({dim:'coast',...cw,pre:1,name:T('wsCoastName')});if(postGame()){const rw=(G.worlds.coast&&G.worlds.coast.pois.reefWs)||{x:15,y:23,z:22};out.push({dim:'coast',...rw,pre:1,reef:1,name:T('wsReef')})}
  for(const[k,e]of wsList().entries())out.push({...e,own:k,name:e.name?e.name:e.home?T('wsNearHome',{n:String(e.n)}):T('wsNamed',{n:String(e.n)})});
  if(P.spawn&&(P.spawnDim||'over')!=='realm')out.push({dim:P.spawnDim||'over',x:Math.floor(P.spawn.x),y:Math.floor(P.spawn.y),z:Math.floor(P.spawn.z),bed:1,name:T('wsHomeBed')});return out}
 function safeSpotNear(x,y,z){const free=(a,b,c)=>!E.solidCell(a,b,c)&&!BLOCKS[G.world.get(a,b,c)].liquid&&!BLOCKS[G.world.get(a,b,c)].hurt&&!BLOCKS[G.world.get(a,b,c)].portal;const floor=(a,b,c)=>E.solidCell(a,b-1,c)&&!BLOCKS[G.world.get(a,b-1,c)].hurt&&G.world.get(a,b-1,c)!==B.magma;
@@ -345,7 +347,7 @@ function safeSpotNear(x,y,z){const free=(a,b,c)=>!E.solidCell(a,b,c)&&!BLOCKS[G.
  const sy=G.world.surface(x+1.5,z+.5);return{x:x+1.5,y:Math.max(sy,1),z:z+.5}}
 export function warpTo(e){if(G.warping)return;G.warping=true;sfx('warp');E.glowBurst(P.pos.x,P.pos.y+1,P.pos.z,['#6af0ff','#e8fdff','#b07cf5'],26,3.5,.9);UI.flashWarp&&UI.flashWarp();
  setTimeout(()=>{try{if(e.dim!==G.dim)switchDim(e.dim,false);const s=e.bed?(()=>{const t={x:e.x+.5,y:e.y,z:e.z+.5};return E.solidCell(e.x,e.y,e.z)||E.solidCell(e.x,e.y+1,e.z)?safeSpotNear(e.x,e.y,e.z):t})():safeSpotNear(e.x,e.y,e.z);
-  P.pos.set(s.x,s.y,s.z);P.vel.set(0,0,0);P.fallStart=null;P.yaw=Math.atan2(-(s.x-(e.x+.5)),-(s.z-(e.z+.5)));if(e.pre&&e.dim==='coast')P.yaw=-Math.PI/2;P.pitch=-.1;for(const m of[...G.mobs])if(m.d.hostile&&Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z)<10)E.removeMob(m);
+  P.pos.set(s.x,s.y,s.z);P.vel.set(0,0,0);P.fallStart=null;P.yaw=Math.atan2(-(s.x-(e.x+.5)),-(s.z-(e.z+.5)));if(e.pre&&e.dim==='coast'&&!e.reef)P.yaw=-Math.PI/2;P.pitch=-.1;for(const m of[...G.mobs])if(m.d.hostile&&Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z)<10)E.removeMob(m);
   updateChunks(400,P.pos.x,P.pos.z);G.region=null;if(e.dim==='coast'&&!G.flags.coastVisited){G.flags.coastVisited=true;questCheck()}
   E.glowBurst(P.pos.x,P.pos.y+1,P.pos.z,['#6af0ff','#e8fdff','#ffd25a'],26,3,.9);UI.banner(e.name,tx(PLACE[e.dim]));sfx('warp');save()}finally{G.warping=false}},QA?60:450)}
 function toggleDoor(x,y,z){const w=G.world,b=BLOCKS[w.get(x,y,z)];const ly=b.door===2?y-1:y;const k='door:'+w.idx(x,ly,z);const m=w.meta.get(k)||{f:0,o:0};
@@ -354,6 +356,8 @@ function toggleDoor(x,y,z){const w=G.world,b=BLOCKS[w.get(x,y,z)];const ly=b.doo
 function interactBlock(t){const w=G.world,id=t.id,i=w.idx(t.x,t.y,t.z);
  if(BLOCKS[id].ws){UI.warpList({dim:G.dim,x:t.x,y:t.y,z:t.z});Tut.onWaystone&&Tut.onWaystone();return true}
  if(BLOCKS[id].door){toggleDoor(t.x,t.y,t.z);return true}
+ if(BLOCKS[id].board){UI.board();return true}
+ if(BLOCKS[id].shell){collectShell(t.x,t.y,t.z);return true}
  if(id===B.workbench){UI.inventory('craft');return true}
  if(id===B.kiln||id===B.kiln_lit){UI.kiln(i);return true}
  if(id===B.chest){UI.chest(i);if(G.dim==='coast'&&G.world.pois.wreck&&i===G.world.pois.wreck.chest&&!G.flags.wreckFound){G.flags.wreckFound=true;gainXP(15);sfx('fanfare');UI.banner(T('wreckFound'),'');E.glowBurst(t.x+.5,t.y+1,t.z+.5,['#ffd25a','#6af0ff','#ffffff'],24,3,1);questCheck();save()}return true}
@@ -378,9 +382,45 @@ export function unequip(k){const a=P.armor[k];if(!a)return;const idx=P.inv.findI
 export function trySleep(t){checkHouse(t);P.spawn={x:t.x+.5,y:t.y+1,z:t.z+.5};P.spawnDim=G.dim;if(!isNight()){UI.toast(T('spawnset'));return}
  if(G.mobs.some(m=>m.d.hostile&&Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z)<8)){UI.toast(T('monstersnear'));return}
  sfx('sleep');G.mode='sleep';UI.sleepFade(()=>{G.clock=.02;G.flags.slept=true;for(const m of[...G.mobs])if(m.d.hostile&&!m.boss)E.removeMob(m);G.mode='play';UI.toast(T('goodmorning'));questCheck();save()})}
-function checkHouse(t){const w=G.world;let door=0,win=0;for(let dy=-2;dy<=3;dy++)for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const id=w.get(t.x+dx,t.y+dy,t.z+dz);if(id===B.door)door++;else if(id===B.window)win++}
- const key='house_'+G.dim;if(door&&win>=2){if(!G.flags[key]){G.flags[key]=true;G.flags.houseBuilt=true;gainXP(25);sfx('fanfare');UI.banner(T('homeSweet'),T('homeSweetB'));E.glowBurst(t.x+.5,t.y+1.2,t.z+.5,['#ffd25a','#ff9ec4','#ffffff'],30,3,1.1);questCheck();save()}else if(!G.flags.houseBuilt){G.flags.houseBuilt=true;questCheck()}return true}
- if(!G.flags.houseBuilt&&(door||win)){const need=[];if(!door)need.push(T('homeDoor'));if(win<2)need.push(T('homeWin',{n:String(2-win)}));setTimeout(()=>UI.toast(T('homeNeed',{n:need.join(', ')})),1200)}return false}
+// House check: flood-fill the air around the bed. A real house is a closed room (walls + roof; doors and windows count as wall)
+// with a door and at least 2 windows in its walls.
+const WALLISH=id=>{const b=BLOCKS[id];return!!(b&&(b.solid||b.door||id===B.window||id===B.glass||b.model==='fence'))&&!b.liquid};
+export function houseInfo(t){const w=G.world;const seen=new Set();const q=[];const key=(x,y,z)=>x+','+y+','+z;const R=11,RY=7;let leak=false,sky=false,doors=0,wins=0;const walls=new Set();
+ for(const[dx,dy,dz]of[[0,1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1]]){const x=t.x+dx,y=t.y+dy,z=t.z+dz;if(!WALLISH(w.get(x,y,z))&&!seen.has(key(x,y,z))){seen.add(key(x,y,z));q.push([x,y,z])}}
+ while(q.length){const[x,y,z]=q.shift();if(Math.abs(x-t.x)>R||Math.abs(z-t.z)>R||Math.abs(y-t.y)>RY||seen.size>900){leak=true;break}
+  let open=true;for(let yy=y+1;yy<=Math.min(w.H-1,y+24);yy++){if(WALLISH(w.get(x,yy,z))){open=false;break}}if(open)sky=true;
+  for(const[dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const nx=x+dx,ny=y+dy,nz=z+dz;if(!w.inb(nx,ny,nz)){leak=true;continue}const id=w.get(nx,ny,nz);const k=key(nx,ny,nz);
+   if(WALLISH(id)){if(!walls.has(k)){walls.add(k);if(id===B.door||id===B.door_top){if(id===B.door)doors++}else if(id===B.window)wins++}}else if(!seen.has(k)){seen.add(k);q.push([nx,ny,nz])}}}
+ // a door's lower half may only be touched through its upper half; count halves once
+ if(!doors)for(const k of walls){const[x,y,z]=k.split(',').map(Number);if(w.get(x,y,z)===B.door_top&&w.get(x,y-1,z)===B.door){doors++;break}}
+ // is the bed's own room roofed? (a gap in a wall lets the fill reach open sky outside; that is a gap, not a missing roof)
+ let bedSky=false;for(let dx=-1;dx<=1&&!bedSky;dx++)for(let dz=-1;dz<=1&&!bedSky;dz++){const x=t.x+dx,z=t.z+dz;if(WALLISH(w.get(x,t.y+1,z)))continue;let open=true;for(let yy=t.y+2;yy<=Math.min(w.H-1,t.y+24);yy++){if(WALLISH(w.get(x,yy,z))){open=false;break}}if(open)bedSky=true}
+ return{closed:!leak&&!sky,sky,leak,bedSky,doors,wins,size:seen.size}}
+function checkHouse(t){const h=houseInfo(t);const key='house_'+G.dim;G.lastHouse=h;
+ if(h.closed&&h.doors&&h.wins>=2){if(!G.flags[key]){G.flags[key]=true;G.flags.houseBuilt=true;gainXP(25);sfx('fanfare');UI.banner(T('homeSweet'),T('homeSweetB'));E.glowBurst(t.x+.5,t.y+1.2,t.z+.5,['#ffd25a','#ff9ec4','#ffffff'],30,3,1.1);questCheck();save()}else if(!G.flags.houseBuilt){G.flags.houseBuilt=true;questCheck()}return true}
+ const wants=curQuest()?.id==='house'||h.doors||h.wins||h.size<200;if(G.flags[key]||!wants)return false;
+ const need=[];if(h.bedSky)need.push(T('homeRoof'));else if(h.leak||h.sky)need.push(T('homeGap'));if(!h.doors)need.push(T('homeDoor'));if(h.wins<2)need.push(T('homeWin',{n:String(2-h.wins)}));
+ setTimeout(()=>UI.toast(T('homeNeed',{n:need.join(' · ')})),1200);return false}
+// ---------------- Coast Board: Coast jobs, daily bounties (post-game) and the collection tracker ----------------
+export const postGame=()=>!!(G.flags.asmonDown||G.flags.finished);
+const JOBS=['surf','fish','wreck','house'];
+export function jobsList(){const hi=QUESTS.findIndex(q=>q.id==='house');const past=G.quest.i>hi;return JOBS.map(id=>{const q=QUESTS.find(q=>q.id===id);const done=!!G.flags['cj_'+id]||(!past&&QUESTS.indexOf(q)<G.quest.i);return{id,q,done,met:goalMet(q),open:past&&!G.flags['cj_'+id]}})}
+function giveAll(list){for(const[i,n]of list){const left=addItem(i,n);if(left)E.dropItem(i,left,P.pos.x,P.pos.y+1,P.pos.z);else UI.pickup(i,n)}}
+export function claimJob(id){const j=jobsList().find(j=>j.id===id);if(!j||j.done||!j.met||!j.open)return false;const q=j.q;if(q.goal.type==='turnin'&&!G.opt.cheat)removeItem(q.goal.ids[0],q.goal.n);giveAll(q.reward);G.flags['cj_'+id]=true;gainXP(30);sfx('fanfare');UI.dirty();save();return true}
+const DAILY=[{id:'fish',who:'bean',stat:'fish',n:3,r:[[105,10],[163,1]]},{id:'kills',who:'bronny',stat:'kills',n:8,r:[[105,12],[109,12]]},{id:'mine',who:'pooping',stat:'mined',n:40,r:[[105,10],[102,3]]},{id:'place',who:'kermit',stat:'placed',n:30,r:[[105,10],[86,8]]},{id:'surf',who:'bronny',stat:'surf',n:120,r:[[105,10],[165,3]]},
+ {id:'glass',who:'pooh',item:166,n:5,r:[[105,14],[84,1]]},{id:'wheat',who:'bean',item:114,n:8,r:[[105,8],[112,3]]},{id:'cook',who:'pooh',item:165,n:3,r:[[105,12],[163,1]]},{id:'iron',who:'kermit',item:102,n:4,r:[[105,12],[84,2]]},{id:'coral',who:'pooping',item:90,n:6,r:[[105,10],[93,2]]}];
+export const dayKey=()=>{if(G.flags.dayOverride)return G.flags.dayOverride;const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+export function dailyState(){if(!postGame())return null;const k=dayKey();let D=G.flags.daily;if(!D||D.day!==k){let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const pool=[...DAILY.keys()],pick=[];while(pick.length<3){h=(Math.imul(h,1103515245)+12345)>>>0;pick.push(pool.splice(h%pool.length,1)[0])}D=G.flags.daily={day:k,tasks:pick.map(i=>({i,base:DAILY[i].stat?(G.stats[DAILY[i].stat]||0):0,claimed:false}))}}
+ return D.tasks.map((t,k)=>{const d=DAILY[t.i];const have=d.stat?(G.stats[d.stat]||0)-t.base:countItem(d.item);return{...d,k,have:Math.max(0,Math.min(d.n,Math.floor(have))),ready:have>=d.n&&!t.claimed,claimed:t.claimed}})}
+export function claimDaily(k){const L=dailyState();const d=L&&L[k];if(!d||!d.ready)return false;if(d.item&&!G.opt.cheat)removeItem(d.item,d.n);giveAll(d.r);G.flags.daily.tasks[k].claimed=true;G.stats.bounties=(G.stats.bounties||0)+1;gainXP(20);sfx('coin');UI.dirty();save();return true}
+const shellKey=(dim,x,y,z)=>dim+':'+x+','+y+','+z;
+function shellLists(){const ov=G.worlds.over.pois.shells||[];const co=G.worlds.coast?G.worlds.coast.pois.shells||[]:null;if(co)G.flags.coastShellN=co.length;return{ov,co,total:ov.length+(co?co.length:(G.flags.coastShellN||12))}}
+export function collection(){const found=G.flags.shellsFound||[];const sl=shellLists();const bossKeys=Object.keys(BOSSES);const murals=[0,1,2,3].filter(k=>G.flags['mural'+k]).length;const jobs=jobsList().filter(j=>j.done).length;const story=Math.min(G.quest.i,QUESTS.length);
+ const rows=[{k:'shells',have:found.length,n:sl.total},{k:'bosses',have:bossKeys.filter(k=>G.bossesDown[k]).length,n:bossKeys.length},{k:'murals',have:murals,n:4},{k:'jobs',have:jobs,n:4},{k:'story',have:story,n:QUESTS.length}];
+ const pct=Math.round(rows.reduce((a,r)=>a+Math.min(1,r.have/r.n),0)/rows.length*100);return{rows,pct,fish:G.stats.fish||0,bounties:G.stats.bounties||0}}
+function collectShell(x,y,z){const w=G.world;const id=w.get(x,y,z);w.set(x,y,z,id===B.shell_wet?B.water:0);const k=shellKey(G.dim,x,y,z);const f=G.flags.shellsFound||(G.flags.shellsFound=[]);const real=(w.pois.shells||[]).some(s=>s.x===x&&s.y===y&&s.z===z);
+ E.glowBurst(x+.5,y+.4,z+.5,['#ffd0dc','#ffffff','#9ffff0'],18,2.5,.9);sfx('shard');const left=addItem(172,1);if(left)E.dropItem(172,1,x+.5,y+.5,z+.5);
+ if(real&&!f.includes(k)){f.push(k);gainXP(6);const c=collection();UI.banner(T('shellFound'),T('shellCount',{n:String(f.length),m:String(c.rows[0].n)}));if(f.length>=c.rows[0].n)setTimeout(()=>UI.banner(T('shellAll'),''),3400)}UI.dirty();save()}
 // ---------------- fishing ----------------
 const FISH={on:false};const bobber=new THREE.Group();{const a=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.16),new THREE.MeshBasicMaterial({color:0xffffff}));const b=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.16),new THREE.MeshBasicMaterial({color:0xe83a2e}));b.position.y=.1;bobber.add(a,b)}bobber.visible=false;scene.add(bobber);
 const fLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf4f4f4,transparent:true,opacity:.8}));fLine.visible=false;fLine.frustumCulled=false;scene.add(fLine);
@@ -403,14 +443,14 @@ function waterTop(x,y,z){const w=G.world;const fx=Math.floor(x),fz=Math.floor(z)
 // ---------------- camera & hand ----------------
 const playerModel=makeModel('pinco');playerModel.root.visible=false;scene.add(playerModel.root);
 let handMesh=null,handId=-2;
-function makeHand(id){if(handMesh)handScene.remove(handMesh);handId=id;let m;if(id<0){m=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.3),new THREE.MeshBasicMaterial({color:0xf2a3c1}));m.material.userData.base=new THREE.Color(0xf2a3c1);const sl=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.42),new THREE.MeshBasicMaterial({color:0x9b9ba4}));sl.material.userData.base=new THREE.Color(0x9b9ba4);sl.position.z=.34;m.add(sl);m.userData.paw=true}else{m=E.itemMesh(id);const blk=id<100&&!BLOCKS[id].cross&&!BLOCKS[id].torch;m.userData.blk=blk;m.scale.setScalar(blk?.3:.3)}handMesh=m;handScene.add(m)}
+function makeHand(id){if(handMesh)handScene.remove(handMesh);handId=id;let m;if(id<0){m=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.3),new THREE.MeshBasicMaterial({color:0xf2a3c1}));m.material.userData.base=new THREE.Color(0xf2a3c1);const sl=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.42),new THREE.MeshBasicMaterial({color:0x9b9ba4}));sl.material.userData.base=new THREE.Color(0x9b9ba4);sl.position.z=.34;m.add(sl);m.userData.paw=true}else{m=E.itemMesh(id);const blk=id<100&&!BLOCKS[id].cross&&!BLOCKS[id].torch&&!BLOCKS[id].flat;m.userData.blk=blk;m.scale.setScalar(blk?.3:.3)}handMesh=m;handScene.add(m)}
 function updateHand(){const s=heldStack();const id=s?s.id:-1;if(id!==handId)makeHand(id);const m=handMesh;const sw=P.swing>0?Math.sin((.3-P.swing)/.3*Math.PI):0;const bob=G.opt.reduced?0:Math.sin(P.bob)*.02,bobY=G.opt.reduced?0:Math.abs(Math.cos(P.bob))*.02;
  if(m.userData.paw){m.position.set(.36+bob,-.3+bobY+sw*.1,-.62-sw*.15);m.rotation.set(.25-sw*.9,.2,0)}
  else if(m.userData.blk){m.position.set(.42+bob,-.38+bobY+sw*.12,-.62-sw*.2);m.rotation.set(.1-sw*.8,.7,0)}
  else{m.position.set(.42+bob,-.36+bobY+sw*.05,-.7-sw*.15);m.rotation.set(-sw*1.3,-.4,.25);if(P.eating){m.position.set(.15,-.25+Math.sin(P.eating.t*25)*.03,-.45);m.rotation.set(.4,0,0)}if(P.bow){m.position.set(.1,-.25,-.5+Math.min(1,P.bow.t)*.08);m.rotation.set(0,-1.2,0)}}
  const l=Math.min(1,E.lightAt(P.pos.x,P.pos.y+1.6,P.pos.z)*1.08);const lit=o=>{const b=o.material.userData.base;if(b)o.material.color.copy(b).multiplyScalar(l);else o.material.color.setScalar(l)};lit(m);for(const c of m.children)lit(c)}
 const _tp=new THREE.Vector3(),_back=new THREE.Vector3();
-function updateCamera(dt){const eye=P.pos.y+EYE-((input.sneak||input.keys.ShiftLeft)?.12:0);const bobY=G.opt.reduced?0:Math.abs(Math.sin(P.bob))*.06,bobX=G.opt.reduced?0:Math.cos(P.bob)*.035;
+function updateCamera(dt){const eye=P.pos.y+EYE-((input.sneak||input.keys.ShiftLeft)?.12:0)-(P.surfing&&G.view===0?.3:0);const bobY=G.opt.reduced?0:Math.abs(Math.sin(P.bob))*.06,bobX=G.opt.reduced?0:Math.cos(P.bob)*.035;
  const shake=G.shake>0&&!G.opt.reduced?(Math.random()-.5)*G.shake*.3:0;G.shake=Math.max(0,(G.shake||0)-dt);
  camera.rotation.set(P.pitch,P.yaw,0);
  if(G.view===0){camera.position.set(P.pos.x+bobX*Math.cos(P.yaw),eye+bobY+shake,P.pos.z-bobX*Math.sin(P.yaw));playerModel.root.visible=false}
@@ -506,7 +546,7 @@ function updateTitleCam(){const a=G.time*.05;camera.position.set(128+Math.cos(a)
 let last=performance.now(),frames=0,fpsT=0;G.fps=0;G.time=0;G.view=0;G.day=1;G.growing=new Set();G.playtime=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;frames++;fpsT+=dt;if(fpsT>=1){G.fps=frames;frames=0;fpsT=0}
  try{G.time+=dt;
-  if(G.mode==='play'){G.playtime+=dt;if(!Tut.isActive())G.clock=(G.clock+dt/DAY_LEN)%1;updatePlayer(dt);updateActions(dt);E.updateEntities(dt);updateNPCs(dt);if(!Tut.isActive())updateSpawning(dt);updateBossTriggers();updateKilns(dt);updateGrowth(dt);updateFishing(dt);board.visible=!!P.surfing;if(P.surfing){board.position.set(P.pos.x,P.pos.y-.02+Math.sin(G.time*2.2)*.03,P.pos.z);board.rotation.set(Math.sin(G.time*1.7)*.05,P.yaw,Math.sin(G.time*1.3)*.06)}updateCamera(dt);updateHand();UI.tick(dt);Tut.tick(dt);if(performance.now()-(G.lastSave||0)>30000)save();
+  if(G.mode==='play'){G.playtime+=dt;if(!Tut.isActive())G.clock=(G.clock+dt/DAY_LEN)%1;updatePlayer(dt);updateActions(dt);E.updateEntities(dt);updateNPCs(dt);if(!Tut.isActive())updateSpawning(dt);updateBossTriggers();updateKilns(dt);updateGrowth(dt);updateFishing(dt);board.visible=!!P.surfing;if(P.surfing){{const fp=G.view===0;const fw=fp?1.45:0;board.scale.z=fp?1.6:1;board.position.set(P.pos.x-Math.sin(P.yaw)*fw,P.pos.y-.02+Math.sin(G.time*2.2)*.03,P.pos.z-Math.cos(P.yaw)*fw)};board.rotation.set(Math.sin(G.time*1.7)*.05,P.yaw,Math.sin(G.time*1.3)*.06)}updateCamera(dt);updateHand();UI.tick(dt);Tut.tick(dt);if(performance.now()-(G.lastSave||0)>30000)save();
    setMood(G.activeBoss?'boss':G.dim==='realm'?'realm':P.pos.y<SEA-4&&G.world.skyAt(Math.floor(P.pos.x),Math.floor(P.pos.y+1.6),Math.floor(P.pos.z))<8?'cave':isNight()?'night':G.dim==='coast'?'beach':'day');
    const op=objectivePos();beam.visible=!!op;if(op){beam.position.set(op.x+.5,(op.y||30)+44,op.z+.5);beam.material.opacity=.22+Math.sin(G.time*3)*.08}}
   else{beam.visible=false;outline.visible=false;crack.visible=false;ghost.visible=false;
@@ -520,5 +560,5 @@ requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();audioSuspend(true);if(G.mode==='play')UI.pause()}else audioSuspend(false)});
 addEventListener('pagehide',()=>save());
 // ---------------- API for UI/entities ----------------
-G.api={waystoneList,warpTo,renameWaystone,fishState:()=>({...FISH}),surfing:()=>!!P.surfing,breakingInfo:()=>breaking,canPlaceHeld:()=>{const s=heldStack();return placeable(s)&&!!placeSpot(s.id,true)},giverHere,questWorld,addItem,countItem,removeItem,onPickup:(id,n)=>{UI.pickup(id,n);Tut.onPickup(id,n);questCheck()},hurtPlayer,aoe,explode,gainXP,dmgMul,onBossDefeated,onAsmonYield,bossPhase,craft,canCraft,smelt,collectKiln,kilnState,fuelUnits,chestSlots,equipFromSlot,unequip,doTrade,talkTo,respawn,save,newGame,continueGame,enterPlay,toTitle,startCinema,skipCinema,readSave,saveOptions,maxHp,armorDef,interactNearest,curQuest,objectivePos,giverHere,questWorld,QUESTS,AWAY,isNight,rematch,musicVolume,setMood,bindTouchControls,nearBlock,dropHeld,bootWorld,setView:v=>{G.view=v},P,input,isTouch,tutorial:Tut};
+G.api={waystoneList,warpTo,renameWaystone,jobsList,claimJob,dailyState,claimDaily,collection,postGame,houseInfo,fishState:()=>({...FISH}),surfing:()=>!!P.surfing,breakingInfo:()=>breaking,canPlaceHeld:()=>{const s=heldStack();return placeable(s)&&!!placeSpot(s.id,true)},giverHere,questWorld,addItem,countItem,removeItem,onPickup:(id,n)=>{UI.pickup(id,n);Tut.onPickup(id,n);questCheck()},hurtPlayer,aoe,explode,gainXP,dmgMul,onBossDefeated,onAsmonYield,bossPhase,craft,canCraft,smelt,collectKiln,kilnState,fuelUnits,chestSlots,equipFromSlot,unequip,doTrade,talkTo,respawn,save,newGame,continueGame,enterPlay,toTitle,startCinema,skipCinema,readSave,saveOptions,maxHp,armorDef,interactNearest,curQuest,objectivePos,giverHere,questWorld,QUESTS,AWAY,isNight,rematch,musicVolume,setMood,bindTouchControls,nearBlock,dropHeld,bootWorld,setView:v=>{G.view=v},P,input,isTouch,tutorial:Tut};
 if(QA){window.BH={G,P,E,B,I,BLOCKS,RECIPES,SMELT,addItem,countItem,removeItem,breakBlock,placeAt,craft,canCraft,smelt,collectKiln,kilnState,chestSlots,save,readSave,continueGame,newGame,enterPlay,toTitle,startCinema,skipCinema,switchDim,sail,interactBlock,QUESTS,AWAY,giverHere,questWorld,questCheck,talkTo,finishQuest,curQuest,objectivePos,hurtPlayer,respawn,updateChunks,target:()=>{updateTarget();return{target,ent:targetEnt&&(targetEnt.id||targetEnt.type)}},interactNearest,openGate,insertShard,growAt,isNight,explode,gainXP,UI,camera,renderer,scene,chunks,raycast,spawnNPCs,trySleep,onUse,doAttack,maxHp,Tut}}

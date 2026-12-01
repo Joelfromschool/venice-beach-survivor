@@ -1,7 +1,7 @@
 // Chunk mesher: face culling, per-vertex ambient occlusion and smooth sky/block light.
 import * as THREE from '../vendor/three.module.min.js';
-import {BLOCKS} from './blocks.js?v=1.2.0';
-import {TS,AT,PER} from './textures.js?v=1.2.0';
+import {BLOCKS} from './blocks.js?v=1.3.0';
+import {TS,AT,PER} from './textures.js?v=1.3.0';
 const FACES=[
  {n:[1,0,0],c:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],shade:.8,k:'side'},
  {n:[-1,0,0],c:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],shade:.8,k:'side'},
@@ -24,6 +24,11 @@ export function meshChunk(w,cx,cz){const solid=new Buf(),water=new Buf();const x
    const su=[[u0+7*du,v0],[u0+9*du,v0],[u0+9*du,v0+10*dv],[u0+7*du,v0+10*dv]];
    solid.quad([[a,y,zc],[c,y,zc],[c,top,zc],[a,top,zc]],su,L);solid.quad([[c,y,za],[a,y,za],[a,top,za],[c,top,za]],su,L);solid.quad([[c,y,zc],[c,y,za],[c,top,za],[c,top,zc]],su,L);solid.quad([[a,y,za],[a,y,zc],[a,top,zc],[a,top,za]],su,L);
    const tu=[[u0+7*du,v0+10*dv],[u0+9*du,v0+10*dv],[u0+9*du,v0+12*dv],[u0+7*du,v0+12*dv]];solid.quad([[a,top,zc],[c,top,zc],[c,top,za],[a,top,za]],tu,L);continue}
+  if(b.model){const sl=w.skyAt(x,y,z)/15,bl=b.light?1:w.blkAt(x,y,z)/15;const[u0,v0,u1,v1]=tileUV(b.mtex??b.tex.side);const du=(u1-u0)/16,dv=(v1-v0)/16;let bx;
+   if(b.model==='lantern')bx=[[4,1,4,12,11,12],[5,11,5,11,12,11],[7,12,7,9,15,9],[6,15,7,10,16,9]];
+   else{bx=[[6,0,6,10,16,10]];const con=(dx,dz)=>{const n=BLOCKS[w.get(x+dx,y,z+dz)];return n.model==='fence'||(n.opaque&&n.solid)};if(con(1,0))bx.push([10,6,7,16,9,9],[10,12,7,16,15,9]);if(con(-1,0))bx.push([0,6,7,6,9,9],[0,12,7,6,15,9]);if(con(0,1))bx.push([7,6,10,9,9,16],[7,12,10,9,15,16]);if(con(0,-1))bx.push([7,6,0,9,9,6],[7,12,0,9,15,6])}
+   for(const q of bx){const[a0,b0,c0,a1,b1,c1]=q;for(const f of FACES){const ps=[],uvs=[],ls=[];const ax=f.n[0]?0:f.n[1]?1:2;for(let k=0;k<4;k++){const c=f.c[k];const px=c[0]?a1:a0,py=c[1]?b1:b0,pz=c[2]?c1:c0;ps.push([x+px/16,y+py/16,z+pz/16]);const uu=ax===0?pz:px,vv=ax===1?pz:py;uvs.push([u0+uu*du,v0+vv*dv]);ls.push([sl,bl,f.shade])}solid.quad(ps,uvs,ls)}}
+   continue}
   if(b.door){const ly=b.door===2?y-1:y;const m=w.meta.get('door:'+w.idx(x,ly,z))||{f:0,o:0};const e=(m.f+(m.o?1:0))%4;const t=3/16;
    let x0=0,x1=1,z0=0,z1=1;if(e===0)z1=t;else if(e===1)x0=1-t;else if(e===2)z0=1-t;else x1=t;
    const sl=w.skyAt(x,y,z)/15,bl=w.blkAt(x,y,z)/15;const[u0,v0,u1,v1]=tileUV(b.tex.side);

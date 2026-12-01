@@ -1,11 +1,11 @@
 // Entities: shared voxel physics, mobs + AI, bosses, projectiles, item drops, particles.
 import * as THREE from '../vendor/three.module.min.js';
-import {G} from './state.js?v=1.2.0';
-import {BLOCKS,B,I,def,iconCanvas,itemPixels} from './blocks.js?v=1.2.0';
-import {makeModel,animate,extrudeIcon} from './models.js?v=1.2.0';
-import {tileUV} from './mesher.js?v=1.2.0';
-import {sfx} from './audio.js?v=1.2.0';
-import {clamp,angleWrap} from './util.js?v=1.2.0';
+import {G} from './state.js?v=1.3.0';
+import {BLOCKS,B,I,def,iconCanvas,itemPixels} from './blocks.js?v=1.3.0';
+import {makeModel,animate,extrudeIcon} from './models.js?v=1.3.0';
+import {tileUV} from './mesher.js?v=1.3.0';
+import {sfx} from './audio.js?v=1.3.0';
+import {clamp,angleWrap} from './util.js?v=1.3.0';
 // ---------- physics ----------
 export function doorOpen(x,y,z){const w=G.world,b=BLOCKS[w.get(x,y,z)];if(!b||!b.door)return false;const m=w.meta.get('door:'+w.idx(x,b.door===2?y-1:y,z));return!!(m&&m.o)}
 export function solidCell(x,y,z){const b=BLOCKS[G.world.get(x,y,z)];if(b.door)return!doorOpen(x,y,z);return b.solid}
@@ -32,12 +32,12 @@ export function glowBurst(x,y,z,color,n,spd,life=.9){const s=PARTS.length;burst(
 // ---------- item drops ----------
 const geoCache={};
 export function itemGeometry(id){if(geoCache[id])return geoCache[id];let g;const b=id<100&&BLOCKS[id];
- if(b&&!b.cross&&!b.torch){g=new THREE.BoxGeometry(1,1,1);const uv=g.attributes.uv;const faces=[b.tex.side,b.tex.side,b.tex.top,b.tex.bottom,b.tex.front??b.tex.side,b.tex.side];for(let f=0;f<6;f++){const[u0,v0,u1,v1]=tileUV(faces[f]);for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)?u1:u0,uv.getY(i)?v1:v0)}}g.userData.block=true}
+ if(b&&!b.cross&&!b.torch&&!b.flat){g=new THREE.BoxGeometry(1,1,1);const uv=g.attributes.uv;const faces=[b.tex.side,b.tex.side,b.tex.top,b.tex.bottom,b.tex.front??b.tex.side,b.tex.side];for(let f=0;f<6;f++){const[u0,v0,u1,v1]=tileUV(faces[f]);for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)?u1:u0,uv.getY(i)?v1:v0)}}g.userData.block=true}
  else{let c=itemPixels(id);if(!c){c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(iconCanvas(id),0,0,16,16)}g=extrudeIcon(c,1.2)}
  return geoCache[id]=g}
 let blockMat=null,iconMat=null;function mats(){if(!blockMat){blockMat=new THREE.MeshBasicMaterial({map:G.atlasTex,alphaTest:.5,side:THREE.DoubleSide});iconMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})}return[blockMat,iconMat]}
 export function itemMesh(id){const[bm,im]=mats();const g=itemGeometry(id);const m=new THREE.Mesh(g,g.userData.block?bm.clone():im.clone());return m}
-export function dropItem(id,n,x,y,z,vel,dur){if(!id||n<=0)return;const m=itemMesh(id);const s=id<100&&BLOCKS[id]&&!BLOCKS[id].cross?.26:.42;m.scale.setScalar(s);G.scene.add(m);const it={id,n,dur,pos:new THREE.Vector3(x,y,z),vel:vel||new THREE.Vector3((Math.random()-.5)*2.5,3.5,(Math.random()-.5)*2.5),w:.13,h:.25,mesh:m,t:0,spin:Math.random()*6};G.items.push(it);return it}
+export function dropItem(id,n,x,y,z,vel,dur){if(!id||n<=0)return;const m=itemMesh(id);const s=id<100&&BLOCKS[id]&&!BLOCKS[id].cross&&!BLOCKS[id].flat?.26:.42;m.scale.setScalar(s);G.scene.add(m);const it={id,n,dur,pos:new THREE.Vector3(x,y,z),vel:vel||new THREE.Vector3((Math.random()-.5)*2.5,3.5,(Math.random()-.5)*2.5),w:.13,h:.25,mesh:m,t:0,spin:Math.random()*6};G.items.push(it);return it}
 function updateItems(dt){const P=G.P;for(let i=G.items.length-1;i>=0;i--){const it=G.items[i];it.t+=dt;it.vel.y-=18*dt;it.vel.x*=Math.pow(.05,dt);it.vel.z*=Math.pow(.05,dt);
   // magnet + pickup
   const dx=P.pos.x-it.pos.x,dy=P.pos.y+.8-it.pos.y,dz=P.pos.z-it.pos.z,d=Math.hypot(dx,dy,dz);
@@ -59,6 +59,7 @@ export const MOB={
  weaver:{hp:300,speed:3,dmg:5,w:1.4,h:1.6,boss:true,xp:160},
  crab:{hp:14,speed:2.6,dmg:3,w:.55,h:1,scale:1.35,hostile:true,xp:4,drops:()=>[[105,1],Math.random()<.35?[166,1]:null]},
  tidecrab:{hp:260,speed:2.4,dmg:6,w:1.3,h:2.2,boss:true,xp:150},
+ conch:{hp:420,speed:2.7,dmg:7,w:1.5,h:2.8,boss:true,xp:240},
  asmon:{hp:420,speed:2.6,dmg:6,w:.55,h:3.2,boss:true,xp:250,model:'asmonboss'}};
 export function spawnMob(type,x,y,z){const d=MOB[type];const m=makeModel(d.model||type);if(d.scale)m.inner.scale.multiplyScalar(d.scale);if(d.tint)m.mat.color.setRGB(...d.tint);G.scene.add(m.root);
  const mob={type,d,pos:new THREE.Vector3(x,y,z),vel:new THREE.Vector3(),yaw:Math.random()*6.28,hp:d.hp*(d.boss&&G.flags.rematch&&type==='asmon'?1.25:1),maxHp:0,w:d.w,h:d.h,model:m,t:Math.random()*10,atk:1,hurt:0,state:'idle',tm:0,wander:0,target:null,fuse:0,dead:0,boss:!!d.boss,cool:{},spec:0};mob.maxHp=mob.hp;G.mobs.push(mob);return mob}
@@ -150,6 +151,13 @@ function bossUpdate(m,dt,dx,dz,dist,dy){const P=G.P;const d=m.d;m.tm-=dt;m.invul
   if(dist>4&&ready('scuttle',7))return tell(.9,()=>{const s=Math.random()<.5?1:-1;m.state='dash';m.tm=.7;m.dir=[(dx/nd)*.8+(-dz/nd)*.6*s,(dz/nd)*.8+(dx/nd)*.6*s];m.dashSpd=14;m.dashHit=false;m.dashDmg=7},-1);
   if(ready('wave',9)&&m.hp<m.maxHp*.75)return tell(1,()=>{wave(m.pos.x,m.pos.y,m.pos.z,7,12,5*mul,0x5ad0ff);sfx('slam');m.state='recover';m.tm=1;m.weak=1},-2.4);
   for(const th of[.5,.25])if(!m['s'+th]&&m.hp<m.maxHp*th){m['s'+th]=true;for(let k=0;k<3;k++)spawnMob('crab',m.pos.x+Math.cos(k*2)*3,m.pos.y+.5,m.pos.z+Math.sin(k*2)*3)}}
+ if(m.type==='conch'){const ph=m.hp>m.maxHp*.5?1:2;if(ph!==m.phase){m.phase=ph;if(ph===2){G.api.bossPhase(m,2);m.invuln=1}}
+  if(dist<3.6&&ready('pinch',1.6))return tell(.5,melee(3.5,7),-1.6);
+  if(ready('spikes',ph===2?4.2:5.8))return tell(.5,()=>{for(let k=0;k<(ph===2?6:4);k++){const a=Math.random()*6.28,r=k?1.2+Math.random()*3.5:0;const x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r;timedRing(x,P.pos.y,z,1.2,1.1,q=>{G.api.aoe({x:q.x,y:q.y,z:q.z},1.3,5*mul,'mob');burst(q.x,q.y+.4,q.z,['#f07aa0','#ffb8cf','#ffffff'],10,4)},0xf07aa0)}sfx('shard');m.state='recover';m.tm=.4},-.6);
+  if(ready('bubbles',5.2))return tell(.6,()=>{const base=Math.atan2(dx,dz);for(let i=-4;i<=4;i++){const a=base+i*.17,sp=9+Math.abs(i)*.6;fire('bubble',m.pos.x,m.pos.y+2,m.pos.z,Math.sin(a)*sp,2.5,Math.cos(a)*sp,'mob',3*mul)}sfx('shoot');m.state='recover';m.tm=.5},-.8);
+  if(dist>4&&ready('roll',7))return tell(.9,()=>{m.state='dash';m.tm=.8;m.dir=[dx/nd,dz/nd];m.dashSpd=15;m.dashHit=false;m.dashDmg=8},-1.2);
+  if(ph===2&&ready('wave',8.5))return tell(1,()=>{wave(m.pos.x,m.pos.y,m.pos.z,8,13,6*mul,0x5ef2d2);sfx('slam');m.state='recover';m.tm=1;m.weak=1.2},-2.4);
+  for(const th of[.7,.35])if(!m['s'+th]&&m.hp<m.maxHp*th){m['s'+th]=true;for(let k=0;k<3;k++)spawnMob('crab',m.pos.x+Math.cos(k*2)*3,m.pos.y+.5,m.pos.z+Math.sin(k*2)*3)}}
  if(m.type==='asmon'){const ph=m.hp>m.maxHp*.66?1:m.hp>m.maxHp*.33?2:3;if(ph!==m.phase){m.phase=ph;G.api.bossPhase(m,ph);m.invuln=1}
   if(dist<3.4&&ready('slash',1.6))return tell(.55,()=>{G.api.aoe(m.pos,3.4,6*mul,'mob');sfx('swing');m.state='recover';m.tm=.5;setTimeout(()=>{if(!m.dead&&!m.defeated&&G.P&&Math.hypot(G.P.pos.x-m.pos.x,G.P.pos.z-m.pos.z)<3.2){G.api.aoe(m.pos,3.2,5*mul,'mob');sfx('swing')}},350)},-2.8);
   if(dist>3.5&&ready('dash',ph===3?4.5:6.5))return tell(.8,()=>{m.state='dash';m.tm=.55;m.dir=[dx/nd,dz/nd];m.dashSpd=15;m.dashHit=false;m.dashDmg=8},-2);

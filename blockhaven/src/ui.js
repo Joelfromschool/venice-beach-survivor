@@ -1,12 +1,12 @@
 // Chunky pixel-style DOM UI for Blockhaven: HUD, hotbar, bag, crafting, kiln, chest, shop, dialog, menus.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.2.0';
-import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.2.0';
-import {T,tx,itemName} from './i18n.js?v=1.2.0';
-import * as Tut from './tutorial.js?v=1.2.0';
-import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.2.0';
-import {makeModel,animate} from './models.js?v=1.2.0';
-import {sfx,audioWake} from './audio.js?v=1.2.0';
+import {G,VERSION} from './state.js?v=1.3.0';
+import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.3.0';
+import {T,tx,itemName} from './i18n.js?v=1.3.0';
+import * as Tut from './tutorial.js?v=1.3.0';
+import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.3.0';
+import {makeModel,animate} from './models.js?v=1.3.0';
+import {sfx,audioWake} from './audio.js?v=1.3.0';
 const $=s=>document.querySelector(s);
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -98,7 +98,7 @@ export function flash(){const f=$('#flash');f.classList.remove('on');void f.offs
 export function fadeFlash(){const f=$('#fade');f.style.transition='none';f.style.opacity=1;f.style.background='#fff';requestAnimationFrame(()=>{f.style.transition='opacity 1.2s';f.style.opacity=0})}
 export function sleepFade(done){const f=$('#fade');f.style.background='#000';f.style.transition='opacity 1.2s';f.style.opacity=1;setTimeout(()=>{done&&done();f.style.opacity=0},1600)}
 export function pickup(id,n){const wrap=$('#pickups');const el=h('div','pick',`<img src="${iconURL(id)}"> +${n} ${esc(itemName(id))}`);wrap.appendChild(el);setTimeout(()=>el.classList.add('out'),1500);setTimeout(()=>el.remove(),2000);while(wrap.children.length>4)wrap.firstChild.remove();isDirty=true}
-export function boss(m){const el=$('#bossbar');if(!m){el.classList.add('hidden');return}el.classList.remove('hidden');el.querySelector('.bfill').style.width=Math.max(0,m.hp/m.maxHp*100)+'%';if(el._m!==m){el._m=m;el.querySelector('.bname').textContent=tx({en:m.d.name?.en||'',ja:m.d.name?.ja||''})||el.dataset.name||''}}
+export function boss(m){const el=$('#bossbar');if(!m){el.classList.add('hidden');return}el.classList.remove('hidden');{const tb=document.querySelector('#topbar');const r=tb&&tb.getBoundingClientRect();if(r&&r.height){const t=Math.round(r.bottom+6)+'px';if(el.style.top!==t)el.style.top=t}}el.querySelector('.bfill').style.width=Math.max(0,m.hp/m.maxHp*100)+'%';if(el._m!==m){el._m=m;el.querySelector('.bname').textContent=tx({en:m.d.name?.en||'',ja:m.d.name?.ja||''})||el.dataset.name||''}}
 export function bossIntro(name,line){$('#bossbar .bname').textContent=name;$('#bossbar').dataset.name=name;banner(name,line)}
 export function hud(on){$('#hud').classList.toggle('hidden',!on);isDirty=true;if(on){closePanel(true);$('#title').classList.add('hidden')}}
 export function loading(p,text){const l=$('#loading');if(p>=1){l.classList.add('hidden');return}l.classList.remove('hidden');l.querySelector('.lfill').style.width=Math.round(p*100)+'%';l.querySelector('.ltext').textContent=text||T('loading')}
@@ -117,7 +117,7 @@ function renameWarp(e,here){sfx('ui');openPanel('wrename',p=>{p.innerHTML='';p.a
   const inp=document.createElement('input');inp.type='text';inp.maxLength=20;inp.className='wsname';inp.value=e.name;inp.setAttribute('autocomplete','off');inp.setAttribute('enterkeyhint','done');inp.spellcheck=false;p.appendChild(inp);
   const done=()=>{const v=inp.value.trim();A().renameWaystone(e.own,v);inp.blur();if(v)toast(T('wsRenamed',{n:v.slice(0,20)}));warpList(here)};
   inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();done()}});
-  const row=h('div','wrbtns');row.appendChild(btn(T('wsCancel'),()=>{inp.blur();warpList(here)},''));row.appendChild(btn(T('wsSave'),done,'primary'));p.appendChild(row);
+  const row=h('div','wrbtns');row.appendChild(btn(T('wsCancel'),()=>{inp.blur();warpList(here)},''));row.appendChild(btn(T('wsSave'),done,'go'));p.appendChild(row);
   setTimeout(()=>{try{inp.focus();inp.select()}catch(err){}},60)})}
 export function flashWarp(){const f=$('#fade');if(!f)return;f.style.transition='opacity .22s';f.style.background='radial-gradient(circle,#e8fdff 0%,#6af0ff 45%,#3a2a6a 100%)';f.style.opacity='.85';setTimeout(()=>{f.style.opacity='0';setTimeout(()=>{f.style.background='';f.style.transition=''},400)},380)}
 export function closePanel(silent){if(!panelKind)return;const was=panelKind;panelKind=null;panelRefresh=null;wrap.classList.add('hidden');P_.innerHTML='';selSlot=null;if(!silent)sfx('ui');if(G.inGame&&(G.mode==='menu'||G.mode==='dead'&&false)){G.mode='play'}Tut.onPanel(was,false);const f=afterClose;afterClose=null;f&&f();isDirty=true}
@@ -141,7 +141,7 @@ export function inventory(tab='inv'){const P=A().P;if(!G.inGame)return;
   const right=h('div','invright');const grid=h('div','grid main');for(let i=9;i<36;i++)grid.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{onDouble:()=>A().equipFromSlot(i)}));right.appendChild(grid);
   const hb=h('div','grid hot');for(let i=0;i<9;i++)hb.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{cls:'hb',onDouble:()=>{if(def(P.inv[i].id).armor!==undefined)A().equipFromSlot(i);else{P.sel=i;closePanel()}}}));right.appendChild(hb);
   const info=h('div','iteminfo');right.appendChild(info);right.appendChild(h('div','help',T('tapmove')));
-  const row=h('div','row');row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.2.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
+  const row=h('div','row');row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.3.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
   body.appendChild(right);p.appendChild(body);p._info=info},
  ()=>{P_.querySelectorAll('.slot').forEach(e=>e._draw&&e._draw());const info=P_._info;if(info){const s=selSlot&&selSlot.get();info.innerHTML=s?itemInfo(s):''}})}
 function itemInfo(s){const d=def(s.id);let t=`<b>${esc(itemName(s.id))}</b>`;if(d.dmg&&d.tool==='sword')t+=` · ⚔${d.dmg}`;if(d.def)t+=` · 🛡${d.def}`;if(d.food)t+=` · 🍎+${d.food[0]}`;if(d.dur&&s.dur!==undefined)t+=` · ${s.dur}/${d.dur}`;return t}
@@ -158,10 +158,19 @@ function craftPanel(){const P=A().P;openPanel('craft',p=>{p.innerHTML='';p.appen
   const need=h('div','cneed');for(const[id,n]of r.ing){const have=A().countItem(id);need.appendChild(h('span','need'+(have>=n||G.opt.cheat?' ok':''),`<img src="${iconURL(id)}"> ${have}/${n}`))}detail.appendChild(need);
   if(r.bench&&!bench)detail.appendChild(h('div','warn','⚒ '+T('needbench')));
   const row=h('div','row');const can=A().canCraft(r);const b1=btn(T('makeit'),()=>{if(A().craft(r))pickup(r.out,r.n)},'go'+(can?'':' dis'));const b5=btn(T('make5'),()=>{let k=0;while(k<5&&A().craft(r))k++;if(k)pickup(r.out,r.n*k)},can?'':'dis');row.appendChild(b1);row.appendChild(b5);detail.appendChild(row)})}
+// ---- Coast Board: jobs, daily bounties, collection ----
+let boardTab='jobs';
+export function board(tab){if(tab)boardTab=tab;sfx('pop');openPanel('board',p=>{p.innerHTML='';const tabs=[['jobs',T('bdJobs')],['daily',T('bdDaily')],['coll',T('bdColl')]];tabs.cur=boardTab;tabs.go=k=>{boardTab=k;board()};p.appendChild(head('',tabs));const a=A();const l=h('div','qlist bdlist');
+  const rw=r=>r.map(([id,n])=>`<span class="bdrw"><img src="${iconURL(id)}">×${n}</span>`).join('');
+  if(boardTab==='jobs'){l.appendChild(h('div','whelp',esc(T('bdJobsHelp'))));for(const j of a.jobsList()){const st=j.done?T('done'):!j.open?T('bdJobLater'):j.met?T('bdReady'):tx(j.q.hint);const el=h('div','qitem'+(j.done?' done':''),`<img src="${portrait(j.q.giver)}"><div class="bdtx"><b>${j.done?'✔ ':'★ '}${esc(tx(j.q.title))}</b><div>${esc(st)}</div>${j.done?'':`<div class="bdr">${rw(j.q.reward)}</div>`}</div>`);if(j.open&&j.met){const b=btn(T('bdClaim'),()=>{a.claimJob(j.id);board()},'go bdclaim');el.appendChild(b)}l.appendChild(el)}}
+  else if(boardTab==='daily'){const L=a.dailyState();if(!L)l.appendChild(h('div','whelp',esc(T('bdDailyLocked'))));else{l.appendChild(h('div','whelp',esc(T('bdDailyHelp'))));for(const d of L){const txt=T('bd_'+d.id,{n:String(d.n)});const el=h('div','qitem'+(d.claimed?' done':''),`<img src="${portrait(d.who)}"><div class="bdtx"><b>${d.claimed?'✔ ':''}${esc(txt)}</b><div class="bdbar"><i style="width:${Math.round(d.have/d.n*100)}%"></i><span>${d.have}/${d.n}</span></div><div class="bdr">${rw(d.r)}</div></div>`);if(d.ready){el.appendChild(btn(T('bdClaim'),()=>{a.claimDaily(d.k);board()},'go bdclaim'))}l.appendChild(el)}}}
+  else{const c=a.collection();l.appendChild(h('div','bdpct',`<b>${c.pct}%</b><span>${esc(T('bdComplete'))}</span>`));for(const r of c.rows){l.appendChild(h('div','qitem bdrow'+(r.have>=r.n?' done':''),`<div class="bdtx"><b>${r.have>=r.n?'✔ ':''}${esc(T('col_'+r.k))}</b><div class="bdbar"><i style="width:${Math.round(Math.min(1,r.have/r.n)*100)}%"></i><span>${r.have}/${r.n}</span></div></div>`))}
+   l.appendChild(h('div','whelp',esc(T('colStats',{f:String(c.fish),b:String(c.bounties)}))))}
+  p.appendChild(l)})}
 function questPanel(){openPanel('quests',p=>{p.innerHTML='';p.appendChild(head('',invTabs('quests')));const l=h('div','qlist');const qi=G.quest.i;
   QUESTS.forEach((q,i)=>{if(i>qi)return;const done=i<qi;const el=h('div','qitem'+(done?' done':' cur'),`<img src="${portrait(q.giver)}"><div><b>${done?'✔ ':'★ '}${esc(tx(q.title))}</b><div>${esc(done?T('done'):tx(q.hint))}</div></div>`);l.appendChild(el)});
   if(qi>=QUESTS.length)l.appendChild(h('div','qitem done',`<div><b>👑 ${T('allquests')}</b></div>`));
-  const row=h('div','row');row.appendChild(btn(T('howto'),()=>howToPlay(),'chip'));l.appendChild(row);p.appendChild(l)})}
+  const row=h('div','row');row.appendChild(btn(T('howto'),()=>howToPlay(),'chip'));row.appendChild(btn('🐚 '+T('bdColl')+' '+A().collection().pct+'%',()=>board('coll'),'chip'));l.appendChild(row);p.appendChild(l)})}
 const isTouchUI=()=>A().isTouch;
 let mapCache=null;const tileAvg={};
 function avgTile(id){if(tileAvg[id])return tileAvg[id];const b=BLOCKS[id];if(!b||!b.tex)return'#000';const g=G.atlas.getContext('2d');const t=b.tex.top;const d=g.getImageData((t%16)*16,Math.floor(t/16)*16,16,16).data;let r=0,gg=0,bb=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>100){r+=d[i];gg+=d[i+1];bb+=d[i+2];n++}n=n||1;return tileAvg[id]=[r/n|0,gg/n|0,bb/n|0]}
@@ -240,6 +249,7 @@ export function howToPlay(){
   craft:`<div class="htp-ill"><div class="htp-grid"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i></div><span class="carrow">➜</span><b style="font-size:28px">⛏</b></div>`,
   house:`<div class="htp-ill"><img src="${iconURL(B.door)}" style="width:56px;height:56px;image-rendering:pixelated"><b style="font-size:28px">✋</b></div>`,
   build:`<div class="htp-ill">${[B.window,B.stucco_coral,B.roof_tile,B.lantern].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
+  reef:`<div class="htp-ill">${[B.coral_pink,B.glow_coral,172,171].map(id=>`<img src="${iconURL(id)}" style="width:44px;height:44px;image-rendering:pixelated">`).join('')}</div>`,
   fish:`<div class="htp-ill">${[170,168,169].map(id=>`<img src="${iconURL(id)}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}</div>`,
   warp:`<div class="htp-ill"><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"><span class="carrow">✦➜✦</span><img src="${iconURL(B.waystone)}" style="width:52px;height:52px;image-rendering:pixelated"></div>`,
   vitals:`<div class="htp-ill"><span class="htp-hearts"><i></i><i></i><i></i><i></i></span><span class="htp-food"><i></i><i></i><i></i></span></div>`,
@@ -248,9 +258,9 @@ export function howToPlay(){
   quests:`<div class="htp-ill"><span class="qarrow">▲</span><b>💬</b><b class="btn sq">🗺</b></div>`,
   coast:`<div class="htp-ill"><b style="font-size:36px">🔔</b></div>`
  };
- const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish'];
- const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT'};
- const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB'};
+ const keys=['look','buttons','mine','place','bag','craft','house','build','warp','vitals','night','save','quests','coast','fish','reef'];
+ const titleOf={look:'htpLookT',buttons:'htpBtnT',mine:'htpMineT',place:'htpPlaceT',bag:'htpBagT',craft:'htpCraftT',house:'htpHouseT',build:'htpBuildT',warp:'htpWarpT',vitals:'htpVitT',night:'htpNightT',save:'htpSaveT',quests:'htpQuestT',coast:'htpCoastT',fish:'htpFishT',reef:'htpReefT'};
+ const bodyOf={look:'htpLookB',buttons:'htpBtnB',mine:'htpMineB',place:'htpPlaceB',bag:'htpBagB',craft:'htpCraftB',house:'htpHouseB',build:'htpBuildB',warp:'htpWarpB',vitals:'htpVitB',night:'htpNightB',save:'htpSaveB',quests:'htpQuestB',coast:'htpCoastB',fish:'htpFishB',reef:'htpReefB'};
  const goBack=()=>{if(from==='pause')pause();else if(from==='options')options();else{closePanel();title()}};
  document.querySelector('#title')?.classList.add('hidden');
  openPanel('howto',p=>{

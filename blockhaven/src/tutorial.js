@@ -1,7 +1,7 @@
 // First-play guided lesson and contextual tips for Blockhaven. Touch-only wording.
-import {G} from './state.js?v=1.2.0';
-import {T,itemName} from './i18n.js?v=1.2.0';
-import {B,def,isBlock} from './blocks.js?v=1.2.0';
+import {G} from './state.js?v=1.3.0';
+import {T,itemName} from './i18n.js?v=1.3.0';
+import {B,def,isBlock} from './blocks.js?v=1.3.0';
 
 const LOGS=[7,35,49,62];
 const TOOLS=[120,121,122,123,124,125,126,127,128,129,130,131]; // wood/stone/iron tools
@@ -398,6 +398,8 @@ function tickTips(dt){
  if(a.nearBlock&&a.nearBlock([B.waystone,B.waystone_fixed],4))firstTip('waystone',T('tipWaystone'));
  if(a.nearBlock&&a.nearBlock([B.chest],3))firstTip('nearchest',T('tipNearChest'));
  if(a.nearBlock&&a.nearBlock([B.glow_lichen],3))firstTip('lichen',T('tipLichen'));
+ if(a.nearBlock&&a.nearBlock([B.coast_board],4))firstTip('board',T('tipBoard'));
+ if(a.nearBlock&&a.nearBlock([B.shell,B.shell_wet],4))firstTip('shell',T('tipShell'));
  {const hs=p.inv&&p.inv[p.sel];if(hs&&hs.id===170)firstTip('rod',T('tipRod'));if(hs&&hs.id===169)firstTip('surf',T('tipSurf'))}
  if(a.nearBlock&&a.nearBlock([B.ferry_bell],5))firstTip('ferry',T('tipFerry'));
  // hostile nearby
@@ -415,12 +417,14 @@ export function firstTip(id,text){
  showTip(text);
 }
 
+// keep tips in the strip just below the top HUD (quest box + buttons), never over it
+export function placeTipHost(host){host=host||$('#tiplayer');if(!host)return;const tb=document.querySelector('#topbar');const r=tb&&tb.getBoundingClientRect();const bb=document.querySelector('#bossbar');const br=bb&&!bb.classList.contains('hidden')?bb.getBoundingClientRect():null;host.style.top=Math.round(Math.max(r&&r.height?r.bottom:56,br&&br.height?br.bottom:0)+8)+'px'}
 function showTip(text){
  let host=$('#tiplayer');
  if(!host){host=document.createElement('div');host.id='tiplayer';(document.querySelector('#ui')||document.body).appendChild(host)}
  if(tipEl){tipEl.remove();tipEl=null}
  tipEl=document.createElement('div');tipEl.className='gametip';tipEl.textContent=text;
- host.appendChild(tipEl);tipT=5.2;
+ host.appendChild(tipEl);tipT=5.2;placeTipHost(host);
 }
 
 export function bindLessonDom(){

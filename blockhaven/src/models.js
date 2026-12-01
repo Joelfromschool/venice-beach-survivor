@@ -149,6 +149,13 @@ const crabSpec=(shell,dark,big)=>({h:big?9:8,scale:big?3.4:1,parts:[
  ...[0,1,2,3].flatMap(i=>[{n:'lL'+i,s:[5,1.2,1.2],p:[-6,4,-3+i*2],o:[-5,0,-.6],r:[0,0,-.7],c:dark},{n:'lR'+i,s:[5,1.2,1.2],p:[6,4,-3+i*2],o:[0,0,-.6],r:[0,0,.7],c:dark}])]});
 SPECS.crab=crabSpec('#e2683a','#a83a1e',false);
 SPECS.tidecrab=crabSpec('#d24a3c','#7a2224',true);
+// Old Conch: original reef boss, a giant hermit crab carrying a spiral shell crusted with coral.
+SPECS.conch=(()=>{const b=crabSpec('#4fb8b0','#2a6a70',true);b.h=12;b.parts=b.parts.filter(p=>p.n!=='crown');
+ b.parts.push({n:'shell1',s:[10,7,9],p:[0,8,-1.5],o:[-5,0,-4.5],c:'#f0c8a0',noise:.14,f:{all:(P,w,h)=>{for(let y=1;y<h;y+=2)P(0,y,'#c89870',w,1);P(1,1,'#f07aa0',2,2);P(w-3,h-3,'#4a9af0',2,2)}}},
+  {n:'shell2',s:[7,5,7],p:[0,15,-1],o:[-3.5,0,-3.5],c:'#f6d8b8',noise:.12,f:{all:(P,w,h)=>{for(let y=1;y<h;y+=2)P(0,y,'#c89870',w,1);P(2,0,'#5ef2d2',2,1)}}},
+  {n:'shell3',s:[4,3,4],p:[0,20,-.5],o:[-2,0,-2],c:'#fff0e0',f:{top:(P)=>P(1,1,'#f07aa0',2,2)}},
+  {n:'coral1',s:[1.5,4,1.5],p:[-4,14,1],o:[-.75,0,-.75],c:'#f07aa0'},{n:'coral2',s:[1.5,3,1.5],p:[3.5,13,-3],o:[-.75,0,-.75],c:'#5ef2d2'});
+ return b})();
 export function makeModel(id){return buildModel(SPECS[id])}
 // Walk/idle animation shared by humanoids and creatures
 export function animate(m,t,speed,opts={}){const P=m.parts;const sw=Math.sin(t*9)*Math.min(1,speed*.35);
