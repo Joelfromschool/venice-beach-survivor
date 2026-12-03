@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='mommybean', new=True, cat='puz', pos='50% 50%',
+  en=('Mr Bean Fitness: Mommy Edition','Pregnancy & postpartum fitness','Coach Mr Bean builds gentle 5-15 minute sessions for getting ready for pregnancy (30, 60 or 90-day plans), every week of pregnancy and life after birth, including the Boshi Techo handbook moves. Japan-friendly nutrition checklists, water tracker, kick counter, bump diary and a Baby Pooh bath-time game that teaches the 15 bath steps. Not medical advice.'),
+  ja=('ミスター・ビーン・フィットネス：ママ編','妊活・妊娠中・産後のエクササイズ','コーチのミスター・ビーンが、妊活（30・60・90日プラン）、妊娠の週数ごと、産後のからだに合わせた5〜15分のやさしいセッションを作ります。母子手帳の運動も収録。食事チェックリスト、水分記録、胎動カウンター、おなかの記録、沐浴の15ステップを覚えるベビー・プーの沐浴ゲームつき。医療アドバイスではありません。')),
  dict(id='powerbean', new=True, cat='puz', pos='50% 50%',
   en=('Power Bean Fitness','Foot & calf trainer','Coach Mr Bean guides 3-minute daily foot, ankle and calf workouts on a split balance board. Baseline tests, weekly check-ins, charts, left-vs-right analysis and a program that adapts to you. Not medical advice.'),
   ja=('パワービーン・フィットネス','足とふくらはぎのトレーナー','コーチのミスター・ビーンが、スプリット・バランスボードを使った1日3分の足・足首・ふくらはぎトレーニングをガイド。最初のテスト、毎週のチェック、グラフ、左右の比較分析、あなたに合わせて変わるプログラム。医療アドバイスではありません。')),
