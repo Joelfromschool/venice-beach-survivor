@@ -93,7 +93,9 @@ function open(o){
  opt=o;root=document.createElement('div');root.className='ov bath';root.id='bath';o.layer.appendChild(root);
  if(o.mode==='learn')learn();else start();
 }
-function close(){if(G&&G.tmr)clearTimeout(G.tmr);G=null;if(root)root.remove();root=null;opt.audio.musicOff();if(opt.onClose)opt.onClose()}
+function close(fromNav){if(!root)return;if(G&&G.tmr)clearTimeout(G.tmr);G=null;if(root)root.remove();root=null;opt.audio.musicOff();if(opt.onClose)opt.onClose(!!fromNav)}
+/* back from the game to the steps list (used by the app's back / swipe-back) */
+function toLearn(){if(!root)return;if(G&&G.tmr)clearTimeout(G.tmr);G=null;root.removeEventListener('click',onClick);var r2=document.createElement('div');r2.className='ov bath';r2.id='bath';root.replaceWith(r2);root=r2;learn()}
 var UI={en:{title:'Baby Pooh’s Bath',learn:'Learn the steps',play:'Play',hint:'Hint',step:'Step',of:'of',score:'Score',great:'Squeaky clean!',again:'Play again',done:'Done',mist:'mistakes',hints:'hints',time:'Time',best:'Best',
   learnSub:'The order follows the bath instruction sheet in your handbook. Always follow your own hospital’s or midwife’s advice.',temp:'Water',hot:'Hot tap',cold:'Cold tap',ok:'OK',tooHot:'Too hot! Babies like 38-40°C.',tooCold:'Too cold! Aim for 38-40°C.',pick:'Pick a tool',close:'Close',practice:'Practice now',
   stars:['Keep practising!','Nice bath!','Great bath!','Perfect bath!'],tooFast:'Slowly! Lower baby gently.',perfect:'Perfect!',wrongSpot:'Not there',wrongTool:'Not that one',swipeHint:'Swipe',left:'Left hand',right:'Right hand'},
@@ -106,7 +108,7 @@ function learn(){
  root.innerHTML='<div class="ovtop"><button class="x" data-b="close" aria-label="'+u.close+'">✕</button><h2 class="ovh">'+u.learn+'</h2></div><div class="ovbody">'+
   '<p class="muted">'+u.learnSub+'</p><ol class="bsteps">'+STEPS.map(function(s){return '<li><b class="bn">'+s.n+'</b><img class="bthumb" src="'+SPR[s.thumb||s.spr].src+'" alt=""><div><b>'+T(s.t)+'</b><p class="muted small">'+T(s.d)+'</p></div></li>'}).join('')+'</ol>'+
   '<button class="btn" data-b="play">'+u.practice+' 🛁</button></div>';
- root.onclick=function(e){var b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='close')close();if(b.dataset.b==='play'){root.onclick=null;root.classList.remove('learnm');start()}};
+ root.onclick=function(e){var b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='close')close();if(b.dataset.b==='play'){root.onclick=null;root.classList.remove('learnm');if(opt.onSub)opt.onSub();start()}};
 }
 function start(){
  G={si:0,ai:0,score:[],mist:0,hints:0,stepMist:0,stepHints:0,t0:Date.now(),temp:34,spr:'wrap',rub:{},sel:null,suds:0,wet:0,hand:{},support:{},seq:0};
@@ -342,5 +344,5 @@ function results(){
   '<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" data-b="learn">'+u.learn+'</button><button class="btn" data-b="again">'+u.again+'</button></div><button class="btn ghost" data-b="close" style="margin-top:8px">'+u.done+'</button>';
  root.appendChild(card);sparkle();
 }
-window.MB_BATH={open:open,STEPS:STEPS,SPR:SPR,TOOLS:TOOLS,icon:icon,dbg:function(){return G&&G.si>=STEPS.length?null:G?{si:G.si,ai:G.ai,spr:G.spr,mist:G.mist,hints:G.hints,act:act(),step:cur().id,temp:G.temp,tapI:G.tapI,seq:G.seq,rub:G.rub}:null}};
+window.MB_BATH={open:open,close:close,toLearn:toLearn,isOpen:function(){return !!root},STEPS:STEPS,SPR:SPR,TOOLS:TOOLS,icon:icon,dbg:function(){return G&&G.si>=STEPS.length?null:G?{si:G.si,ai:G.ai,spr:G.spr,mist:G.mist,hints:G.hints,act:act(),step:cur().id,temp:G.temp,tapI:G.tapI,seq:G.seq,rub:G.rub}:null}};
 })();

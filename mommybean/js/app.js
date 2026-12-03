@@ -38,7 +38,7 @@ function ctx(){
   c.phase=c.cs?(w<3?0:w<8?1:w<12?2:3):(w<2?0:w<6?1:w<12?2:3);c.cap=[1,1,2,3][c.phase];c.mult=[0.8,0.9,1,1.15][c.phase];c.bump=w<6?4:w<12?2:0;c.key='pp';c.concerns=S.pp.concerns||{}}
  return c;
 }
-var GAPX={co_plankknee:1,co_bear:1,up_kneepush:1,ca_jack:1,ca_squatreach:1,co_sideplank:1,co_toetap:1,co_deadbug:1};
+var GAPX={co_inclplank:1,co_plankknee:1,co_bear:1,up_kneepush:1,ca_jack:1,ca_squatreach:1,co_sideplank:1,co_toetap:1,co_deadbug:1};
 var IMPX={ca_jack:1,ca_squatreach:1,st_lunge:1,st_step:1,ca_stepjack:1};
 function elig(x,c){
  c=c||ctx();var a=x.a;
@@ -102,7 +102,13 @@ function illOf(x,bump,thumb){
 }
 var THC={};function thumbOf(x){var b=Math.round(bumpNow()/3);var k=x.id+'|'+b;if(!THC[k])THC[k]=illOf(x,b*3,1);return THC[k]}
 /* ---------------- tabs ---------------- */
-function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});render();view.scrollTop=0}
+function setTab(t,fromPop){
+ if(!fromPop&&!NAV.L.length&&t!==tab){
+  if(t==='today'){if(NAV.tabPushed&&history.state&&history.state.mb&&history.state.tab!=='today'){NAV.tabPushed=false;history.back();return}}
+  else if(tab==='today'&&!NAV.tabPushed){tab=t;hpush(navState(0));NAV.tabPushed=true}
+  else{tab=t;history.replaceState(navState(0),'')}
+ }
+ tab=t;if(!fromPop&&!NAV.L.length&&history.state&&history.state.mb&&history.state.n===0)history.replaceState(navState(0),'');document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});render();view.scrollTop=0}
 function applyLang(){var l=L();document.documentElement.lang=S.lang;$('langBtn').textContent=S.lang==='ja'?'EN':'日本語';document.querySelectorAll('[data-t]').forEach(function(e){var k=e.dataset.t;if(l[k])e.textContent=l[k]});$('logoSub').textContent=l.appSub}
 function musicIcon(){$('musicBtn').innerHTML=S.music?'<svg viewBox="0 0 24 24"><path d="M9 18a3 3 0 1 1-2-2.83V5l12-2v11a3 3 0 1 1-2-2.83V6.3L9 7.6z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M9 18a3 3 0 1 1-2-2.83V5l12-2v11a3 3 0 1 1-2-2.83V6.3L9 7.6z" fill="currentColor" opacity=".35"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4"/></svg>'}
 function render(){applyLang();musicIcon();var h=tab==='today'?vToday():tab==='moves'?vMoves():tab==='food'?vFood():tab==='prog'?vProg():vMore();view.innerHTML=h}
@@ -114,7 +120,7 @@ function totalMin(){return Math.round(S.done.reduce(function(a,s){return a+(s.se
 function stageLabel(c){var l=L();return c.stage==='ttc'?l.stTTC:c.stage==='preg'?l.stPreg+' · '+l.tri[c.tri]:l.stPP+(c.cs?' · '+l.cs:'')}
 function stageLine(c){var l=L();return c.stage==='ttc'?l.helloTTC(c.day,c.len):c.stage==='preg'?l.helloPreg(c.week,c.wday):l.helloPP(c.week)}
 function momArt(c){return 'art/'+(c.stage==='ttc'?'mom_ttc':c.stage==='preg'?'mom_preg':'mom_post')+'.webp?v='+BUILD}
-function catTag(x){var l=L();return '<span class="tag '+({pf:'pk',breath:'mn',relax:'mn',birth:'yl',core:'pk'}[x.c]||'')+'">'+l.cats[x.c]+'</span>'+(x.hb?'<span class="tag hb">'+l.hbTag+'</span>':'')}
+function catTag(x){var l=L();return '<span class="tag '+({pf:'pk',breath:'mn',relax:'mn',birth:'yl',core:'pk'}[x.c]||'')+'">'+(x.c==='birth'&&S.stage!=='preg'?l.hipsT:l.cats[x.c])+'</span>'+(x.hb?'<span class="tag hb">'+l.hbTag+'</span>':'')}
 function doseText(it){var l=L();return it.sides==='LR'?it.secs+l.sec+' × '+l.L+'/'+l.R:it.secs+' '+l.sec}
 /* ---------------- TODAY ---------------- */
 function vToday(){
@@ -133,6 +139,7 @@ function vToday(){
  h+='<button class="btn" data-act="start">▶ '+(done?l.again:l.start)+'</button><button class="unwell" data-act="easy">🌿 '+l.easy+'</button>';
  if(c.stage!=='ttc')h+='<p class="disc">'+l.talk+'</p>';
  h+='</div>';
+ if(c.stage==='preg'&&c.week>=37)h+='<button class="card row pk" data-act="arrived" style="width:100%;text-align:left"><span style="font-size:34px">👶</span><div class="grow"><h3>'+l.arrivedT+'</h3><p class="muted small">'+l.arrivedS+'</p></div><span class="chev">›</span></button>';
  if(c.stage==='preg'&&c.week>=24)h+='<button class="card row" data-act="kick" style="width:100%;text-align:left"><span style="font-size:34px">👣</span><div class="grow"><h3>'+l.kick+'</h3><p class="muted small">'+l.kickSub+'</p></div><span class="chev">›</span></button>';
  h+='<div class="card pk"><div class="row"><img src="art/bb_towel.webp?v='+BUILD+'" alt="" style="width:76px;flex:none"><div class="grow"><h3>'+l.bath+'</h3><p class="muted small">'+l.bathSub+'</p>'+(S.bath.best!=null?'<p class="small"><b>'+l.bathBest+': '+S.bath.best+'% '+'★'.repeat(S.bath.stars||0)+'</b></p>':'')+'</div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bathlearn">'+l.learnSteps+'</button><button class="btn" data-act="bath">'+l.play+' 🛁</button></div></div>';
  h+=logCard();
@@ -240,9 +247,35 @@ function vMore(){
  h+='<div class="card"><h3>'+l.about+'</h3><p class="muted small">'+l.credits+'</p><p class="muted small" style="margin-top:6px">'+l.disc+'</p><p class="muted small" style="margin-top:6px">'+l.version+' '+BUILD+' · LANZAGAMES</p><button class="btn ghost sm" data-act="reset" style="margin-top:10px;color:#a3172b">'+l.reset+'</button></div>';
  return h;
 }
+/* ---------------- navigation: one history entry per open screen, so ‹ buttons, iOS swipe-back and browser back all agree ---------------- */
+var NAV={L:[],skip:0,q:[],tabPushed:false,guard:0};
+function navState(n){return {mb:1,tab:tab,n:n}}
+function hpush(st){try{history.pushState(st,'')}catch(e){}}
+function navPush(close,grp){NAV.L.push({close:close,grp:grp||''});var st=navState(NAV.L.length);if(NAV.skip>0)NAV.q.push(st);else hpush(st)}
+function navTop(){return NAV.L[NAV.L.length-1]||null}
+function navOurs(){var st=history.state;return !!(st&&st.mb&&st.n===NAV.L.length&&NAV.skip===0)}
+/* user pressed a back / close button */
+function navBack(){
+ if(!NAV.L.length){if(tab!=='today'){setTab('today');return}return}
+ if(navOurs())history.back();else{var t=NAV.L.pop();try{t.close()}catch(e){}history.replaceState(navState(NAV.L.length),'')}
+}
+/* code closed the top k screens itself (no close callbacks): rewind history quietly */
+function navDrop(k){k=Math.min(k,NAV.L.length);if(k<=0)return;NAV.L.splice(NAV.L.length-k,k);if(NAV.skip===0&&history.state&&history.state.mb&&history.state.n>=k){NAV.skip++;history.go(-k);clearTimeout(NAV.guard);NAV.guard=setTimeout(navFlush,700)}else history.replaceState(navState(NAV.L.length),'')}
+function navDropGroup(g){var k=0;for(var i=NAV.L.length-1;i>=0&&NAV.L[i].grp===g;i--)k++;navDrop(k)}
+function navPopTop(){var t=NAV.L[NAV.L.length-1];if(!t)return;try{t.close()}catch(e){}navDrop(1)}
+function navFlush(){NAV.skip=0;var q=NAV.q;NAV.q=[];q.forEach(function(st){st.tab=tab;hpush(st)})}
+window.addEventListener('popstate',function(e){
+ if(NAV.skip>0){NAV.skip--;if(!NAV.skip){clearTimeout(NAV.guard);navFlush()}return}
+ var st=e.state&&e.state.mb?e.state:{n:0,tab:'today'};
+ while(NAV.L.length>st.n){var t=NAV.L.pop();try{t.close()}catch(er){}}
+ if(st.n>NAV.L.length)history.replaceState(navState(NAV.L.length),''); // forward into a screen that is gone
+ NAV.tabPushed=!NAV.L.length&&st.tab!=='today';
+ if(!NAV.L.length&&st.tab!==tab)setTab(st.tab,true);
+});
 /* ---------------- sheets ---------------- */
-function sheet(h,cls){var d=document.createElement('div');d.className='sheet '+(cls||'');d.innerHTML='<div>'+h+'</div>';d.addEventListener('click',function(e){if(e.target===d)d.remove()});document.body.appendChild(d);return d}
-function closeTop(){var s=document.querySelectorAll('.sheet');if(s.length)s[s.length-1].remove()}
+function sheet(h,cls){var d=document.createElement('div');d.className='sheet '+(cls||'');d.innerHTML='<div>'+h+'</div>';d.addEventListener('click',function(e){if(e.target===d)navBack()});document.body.appendChild(d);navPush(function(){d.remove()},'sheet');return d}
+function topIsSheet(){var t=navTop();return !!(t&&t.grp==='sheet')}
+function closeTop(){if(topIsSheet())navPopTop()}
 function warnSheet(){var l=L(),c=ctx(),pp=c.stage==='pp',list=pp?D.warnPP:D.warnPreg;sheet('<h3>🚨 '+l.stop+'</h3><p class="muted">'+(pp?l.stopPP:l.stopSub)+'</p><ul class="how">'+tx(list).map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul><div class="rp warn">'+l.checkDoc+'</div><button class="btn" data-act="close">'+l.ok+'</button>')}
 /* ---------------- session player ---------------- */
 function startSession(o){
@@ -251,14 +284,14 @@ function startSession(o){
   var plan=buildPlan({easy:o.easy,again:doneOn(today()).length?String(doneOn(today()).length):''}),steps=[];
   plan.items.forEach(function(it,i){steps.push({k:'ready',dur:READY,i:i});if(it.sides==='LR'){steps.push({k:'work',dur:it.secs,i:i,side:'L'});steps.push({k:'switch',dur:SWITCH,i:i,side:'R'});steps.push({k:'work',dur:it.secs,i:i,side:'R'})}else steps.push({k:'work',dur:it.secs,i:i,side:null})});
   P={plan:plan,steps:steps,si:0,el:0,paused:false,last:performance.now(),t0:Date.now(),easy:!!o.easy,worked:0,cueI:0,lastRep:-1};
-  var ov=document.createElement('div');ov.className='ov player';ov.id='player';layer.appendChild(ov);
+  var old=$('player');if(old)old.remove();var ov=document.createElement('div');ov.className='ov player';ov.id='player';layer.appendChild(ov);navPush(function(){if(P)finishSession(true,true)},'player');
   if(S.music)AU.musicOn('lull');drawPlayer(true);stepEnter();requestAnimationFrame(loop);
  };
  if(c.stage==='ttc'){go();return}
  var list=c.stage==='pp'?D.warnPP:D.warnPreg;
  var d=sheet('<h3>'+l.before+'</h3>'+coach('lean',l.beforeQ)+'<ul class="how">'+tx(list).map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul><button class="btn green" id="preGo">✓ '+l.noneGo+'</button><button class="btn ghost" id="preNo" style="margin-top:8px">'+l.haveOne+'</button>');
- d.querySelector('#preGo').onclick=function(){d.remove();go()};
- d.querySelector('#preNo').onclick=function(){d.remove();sheet('<h3>🩺 '+l.stop+'</h3>'+coach('lean',l.checkDoc)+'<button class="btn" data-act="close">'+l.ok+'</button>')};
+ d.querySelector('#preGo').onclick=function(){closeTop();go()};
+ d.querySelector('#preNo').onclick=function(){closeTop();sheet('<h3>🩺 '+l.stop+'</h3>'+coach('lean',l.checkDoc)+'<button class="btn" data-act="close">'+l.ok+'</button>')};
 }
 function curStep(){return P.steps[P.si]}
 function drawPlayer(full){
@@ -308,8 +341,10 @@ function loop(now){
 }
 function nextStep(){P.el=0;P.si++;if(P.si>=P.steps.length){finishSession();return}drawPlayer(false);stepEnter()}
 function skipItem(){var i=curStep().i;while(P.si<P.steps.length&&P.steps[P.si].i===i)P.si++;P.el=0;if(P.si>=P.steps.length){finishSession();return}drawPlayer(false);stepEnter()}
-function finishSession(quit){
- var l=L(),p=P;P=null;AU.hush();var ov=$('player');if(ov)ov.remove();
+function finishSession(quit,fromNav){
+ var l=L(),p=P;if(!p)return;P=null;AU.hush();var ov=$('player');if(ov)ov.remove();
+ while(topIsSheet())navPopTop(); // e.g. the unwell sheet over the player
+ if(!fromNav)navDropGroup('player');
  if(quit&&p.worked<30){if(!S.music)AU.musicOff();render();return}
  var secs=Math.round((Date.now()-p.t0)/1000);
  S.done.push({d:today(),t:Date.now(),secs:Math.min(secs,p.plan.total+120),ids:p.plan.items.map(function(i){return i.id}),easy:p.easy,stage:ctx().key,full:!quit});save();
@@ -322,19 +357,20 @@ function finishSession(quit){
 /* ---------------- kick counter ---------------- */
 var KC=null;
 function kickOpen(){
- var l=L();KC={n:0,t0:null};var ov=document.createElement('div');ov.className='ov';ov.id='kick';layer.appendChild(ov);
- var draw=function(){var el=KC.t0?Math.floor((Date.now()-KC.t0)/1000):0;ov.innerHTML='<div class="ovtop"><button class="x" data-act="kclose">✕</button><h2>👣 '+l.kick+'</h2></div>'+coach('wow',l.kickSub)+
+ var l=L();if($('kick'))return;KC={n:0,t0:null};var ov=document.createElement('div');ov.className='ov';ov.id='kick';layer.appendChild(ov);navPush(function(){kickClose(true)},'kick');
+ var draw=function(){var el=KC.t0?Math.floor((Date.now()-KC.t0)/1000):0;ov.innerHTML='<div class="ovtop"><button class="x" data-act="back" aria-label="'+l.back+'">‹</button><h2>👣 '+l.kick+'</h2></div>'+coach('wow',l.kickSub)+
   '<button class="kickbtn" data-act="ktap"><div><b>'+KC.n+'</b>'+(KC.t0?fmtT(el):l.kickGo)+'</div></button><p class="muted" style="text-align:center">'+(KC.n>=10?'🎉 '+l.kickDone(KC.n,Math.max(1,Math.round(el/60))):l.kickGo)+'</p>'+
   '<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="kreset">'+l.kickReset+'</button><button class="btn green" data-act="ksave" '+(KC.n?'':'disabled')+'>'+l.kickSave+'</button></div><div class="rp warn" style="margin-top:12px">'+l.kickRule+'</div>'};
  KC.draw=draw;draw();KC.iv=setInterval(function(){if(KC&&KC.t0&&$('kick'))draw()},1000);
 }
-function kickClose(){if(KC)clearInterval(KC.iv);KC=null;var k=$('kick');if(k)k.remove();render()}
+function kickClose(fromNav){if(KC)clearInterval(KC.iv);KC=null;var k=$('kick');if(k)k.remove();if(!fromNav)navDropGroup('kick');render()}
 /* ---------------- bath ---------------- */
 function bathOpen(mode){
- AU.unlock();
- window.MB_BATH.open({mode:mode,layer:layer,lang:function(){return S.lang},music:function(){return S.music},audio:AU,
+ AU.unlock();if(window.MB_BATH.isOpen())return;
+ navPush(function(){window.MB_BATH.close(true)},'bath');
+ window.MB_BATH.open({mode:mode,layer:layer,onSub:function(){var t=navTop();if(!(t&&t.grp==='bath'&&t.sub))navPush(function(){window.MB_BATH.toLearn()},'bath');navTop().sub=1},lang:function(){return S.lang},music:function(){return S.music},audio:AU,
   onResult:function(r){S.bath.plays++;if(S.bath.best==null||r.pct>S.bath.best)S.bath.best=r.pct;S.bath.stars=Math.max(S.bath.stars||0,r.stars);save();return S.bath.best},
-  onClose:function(){if(S.music)AU.musicOn('lull');render()}});
+  onClose:function(fromNav){if(!fromNav)navDropGroup('bath');else{while(navTop()&&navTop().grp==='bath'){NAV.L.pop()}}if(S.music)AU.musicOn('lull');render()}});
 }
 /* ---------------- photos ---------------- */
 var photoCb=null;
@@ -343,34 +379,45 @@ $('photoIn').addEventListener('change',function(){var f=this.files&&this.files[0
 function storePhoto(id,u){try{localStorage.setItem(PHK+id,u);return true}catch(e){toast('Photo too big to store');return false}}
 /* ---------------- onboarding ---------------- */
 var OB=null;
-function onboard(){
- OB={step:0,stage:S.stage||null,len:S.ttc.len||60,week:12,day:0,useDue:false,due:addDays(today(),196),ppw:2,type:S.pp.type||'v',con:{}};
- if(S.stage==='preg'&&S.preg.due){var c=ctx();OB.week=c.week;OB.day=c.wday;OB.due=S.preg.due}
- if(S.stage==='pp'&&S.pp.birth){OB.ppw=ctx().week;OB.con=Object.assign({},S.pp.concerns||{})}
- var ov=document.createElement('div');ov.className='ov onb';ov.id='onb';layer.appendChild(ov);drawOnb();
+/* Onboarding is a stack of named screens: stage -> ttc | preg | pp -> (ppcon) -> final.
+   Each step is its own history entry, so ‹, swipe-back and browser back always go to the previous screen. */
+function onboard(o){
+ o=o||{};if($('onb'))return; // never stack a second copy
+ var c=S.stage?ctx():null;
+ OB={scr:[o.start||'stage'],stage:o.stage||S.stage||null,restage:!!S.onboarded,len:S.ttc.len||60,week:12,day:0,useDue:false,due:addDays(today(),196),ppw:2,type:S.pp.type||'v',con:{}};
+ if(S.stage==='preg'&&S.preg.due){OB.week=c.week;OB.day=c.wday;OB.due=S.preg.due}
+ if(S.stage==='pp'&&S.pp.birth){OB.ppw=c.week;OB.con=Object.assign({},S.pp.concerns||{})}
+ OB.orig={week:OB.week,day:OB.day,due:OB.due,ppw:OB.ppw};
+ var ov=document.createElement('div');ov.className='ov onb';ov.id='onb';layer.appendChild(ov);
+ if(OB.restage)navPush(function(){closeOnb(true)},'onb');
+ drawOnb();
 }
+function closeOnb(fromNav){var o=$('onb');if(o)o.remove();OB=null;if(!fromNav)navDropGroup('onb')}
+function obCur(){return OB.scr[OB.scr.length-1]}
+function obGo(name){OB.scr.push(name);navPush(function(){if(OB&&OB.scr.length>1){OB.scr.pop();drawOnb()}},'onb');drawOnb()}
 function drawOnb(){
- var l=L(),ov=$('onb');if(!ov)return;var h='',s=OB.step;
- var top='<div class="ovtop">'+(s>0?'<button class="x" data-act="obback" aria-label="'+l.back+'">‹</button>':'')+'<h2></h2><button class="chip" data-act="lang">'+(S.lang==='ja'?'EN':'日本語')+'</button></div>';
- if(s===0){
+ var l=L(),ov=$('onb');if(!ov||!OB)return;var h='',s=obCur(),canBack=OB.scr.length>1||OB.restage;
+ var top='<div class="ovtop">'+(canBack?'<button class="x" data-act="back" aria-label="'+l.back+'">‹</button>':'<a class="x" href="../" aria-label="LANZAGAMES">⌂</a>')+'<h2></h2><button class="chip" data-act="lang">'+(S.lang==='ja'?'EN':'日本語')+'</button></div>';
+ if(s==='stage'){
   h+=coach('cheer','<b>'+l.onb0+'</b><br>'+l.onb0s)+'<div class="momrow"><img src="art/mom_ttc.webp?v='+BUILD+'" alt=""><img src="art/mom_preg.webp?v='+BUILD+'" alt=""><img src="art/mom_post.webp?v='+BUILD+'" alt=""></div><h3 style="font-weight:900">'+l.onbQ+'</h3><div class="choice">'+
    [['ttc',l.oTTC,l.oTTCs,'mom_ttc'],['preg',l.oPreg,l.oPregs,'mom_preg'],['pp',l.oPP,l.oPPs,'mom_post']].map(function(o){return '<button data-act="obstage" data-v="'+o[0]+'" class="'+(OB.stage===o[0]?'sel':'')+'"><img src="art/'+o[3]+'.webp?v='+BUILD+'" alt=""><span>'+o[1]+'<small>'+o[2]+'</small></span></button>'}).join('')+'</div>';
- }else if(OB.stage==='ttc'&&s===1){
+ }else if(s==='ttc'){
   h+=coach('wink','<b>'+l.lenT+'</b><br>'+l.lenS)+'<div class="choice">'+[[30,l.d30,l.d30s],[60,l.d60,l.d60s],[90,l.d90,l.d90s]].map(function(o){return '<button data-act="oblen" data-v="'+o[0]+'" class="'+(OB.len===o[0]?'sel':'')+'"><span style="font-size:26px;font-weight:900;width:64px;text-align:center;color:#d9596b">'+o[0]+'</span><span>'+o[1]+'<small>'+o[2]+'</small></span></button>'}).join('')+'</div><button class="btn" data-act="obnext">'+l.next2+'</button>';
- }else if(OB.stage==='preg'&&s===1){
+ }else if(s==='preg'){
   h+=coach('wow','<b>'+l.wkT+'</b><br>'+l.wkS);
-  if(!OB.useDue){h+='<div class="stepper"><button data-act="obwk" data-v="-1">−</button><div class="sv">'+OB.week+'<small>'+(S.lang==='ja'?'週':'weeks')+'</small></div><button data-act="obwk" data-v="1">＋</button></div><div class="stepper"><button data-act="obday" data-v="-1">−</button><div class="sv" style="font-size:24px">'+OB.day+'<small>'+l.daysT+'</small></div><button data-act="obday" data-v="1">＋</button></div>';
-   var due=addDays(today(),280-(OB.week*7+OB.day));h+='<p class="muted" style="text-align:center">'+l.dueCalc(fmtDate(due))+'</p>'}
+  if(!OB.useDue){h+='<div class="stepper"><button data-act="obwk" data-v="-1" aria-label="-1">−</button><div class="sv" id="obWeek">'+OB.week+'<small>'+l.weeksU+'</small></div><button data-act="obwk" data-v="1" aria-label="+1">＋</button></div><div class="stepper"><button data-act="obday" data-v="-1" aria-label="-1">−</button><div class="sv" style="font-size:24px">'+OB.day+'<small>'+l.daysT+'</small></div><button data-act="obday" data-v="1" aria-label="+1">＋</button></div>';
+   h+='<p class="muted" style="text-align:center" id="obCalc">'+l.dueCalc(fmtDate(addDays(today(),280-(OB.week*7+OB.day))))+' · '+l.tri[D.tri(OB.week)]+'</p>'}
   else{h+='<div class="stepper"><button data-act="obdue" data-v="-7">−7</button><button data-act="obdue" data-v="-1">−1</button><div class="sv" style="font-size:22px;min-width:120px">'+fmtDate(OB.due)+'<small>'+l.dueT+'</small></div><button data-act="obdue" data-v="1">＋1</button><button data-act="obdue" data-v="7">＋7</button></div>';
-   var gd=280-daysBetween(today(),OB.due);h+='<p class="muted" style="text-align:center">'+l.helloPreg(Math.max(1,Math.floor(gd/7)),gd%7)+'</p>'}
-  h+='<button class="btn ghost sm" data-act="obdueTog" style="margin:6px auto">'+(OB.useDue?l.wkT.replace('?','').replace('？',''):l.useDue)+'</button><button class="btn" data-act="obnext">'+l.next2+'</button>';
- }else if(OB.stage==='pp'&&s===1){
-  h+=coach('wink','<b>'+l.ppT+'</b>')+'<div class="stepper"><button data-act="obppw" data-v="-1">−</button><div class="sv">'+OB.ppw+'<small>'+l.ppS+'</small></div><button data-act="obppw" data-v="1">＋</button></div><h3 style="font-weight:900;margin-top:10px">'+l.birthT+'</h3><div class="seg two">'+
+   var gd=280-daysBetween(today(),OB.due),w=Math.max(0,Math.floor(gd/7));h+='<p class="muted" style="text-align:center" id="obCalc">'+l.helloPreg(Math.max(1,w),Math.max(0,gd-w*7))+' · '+l.tri[D.tri(Math.max(1,w))]+'</p>'}
+  h+='<button class="btn ghost sm" data-act="obdueTog" style="margin:6px auto">'+(OB.useDue?l.useWeeks:l.useDue)+'</button><button class="btn" data-act="obnext">'+l.next2+'</button>';
+ }else if(s==='pp'){
+  h+=coach('wink','<b>'+l.ppT+'</b>')+'<div class="stepper"><button data-act="obppw" data-v="-1" aria-label="-1">−</button><div class="sv" id="obPPW">'+OB.ppw+'<small>'+l.ppS+'</small></div><button data-act="obppw" data-v="1" aria-label="+1">＋</button></div><p class="muted" style="text-align:center">'+l.birthOn(fmtDate(addDays(today(),-OB.ppw*7)))+'</p><h3 style="font-weight:900;margin-top:10px">'+l.birthT+'</h3><div class="seg two">'+
    [['v',l.vag],['c',l.cs]].map(function(o){return '<button data-act="obtype" data-v="'+o[0]+'" class="'+(OB.type===o[0]?'sel':'')+'">'+o[1]+'</button>'}).join('')+'</div><button class="btn" data-act="obnext">'+l.next2+'</button>';
- }else if(OB.stage==='pp'&&s===2){
+ }else if(s==='ppcon'){
   h+=coach('lean','<b>'+l.ppQ+'</b><br>'+l.ppQs)+'<div class="choice">'+tx(D.physio).map(function(r){return '<button data-act="obcon" data-v="'+r[0]+'" class="'+(OB.con[r[0]]?'sel':'')+'"><span style="font-size:22px">'+(OB.con[r[0]]?'☑':'☐')+'</span><span style="font-weight:700;font-size:14px">'+esc(r[1])+'</span></button>'}).join('')+'</div><button class="btn" data-act="obnext">'+l.next2+'</button>';
- }else{
+ }else{ // final
   var any=Object.keys(OB.con).some(function(k){return OB.con[k]});
+  h+='<h3 style="font-weight:900">'+esc(obSummary())+'</h3>';
   if(OB.stage==='pp'&&any)h+='<div class="card pk"><h3>🩺 '+l.physioT+'</h3><p class="muted">'+l.physioS+'</p></div>';
   h+=coach('cheer','<b>'+l.letsGo+'</b><br>'+(OB.stage==='ttc'?l.ttcTip:OB.stage==='preg'?l.talk:l.ppNote(OB.ppw,OB.type==='c')));
   if(OB.stage!=='ttc'){var list=OB.stage==='pp'?D.warnPP:D.warnPreg;h+='<div class="card red"><h3>🚨 '+l.stop+'</h3><ul class="how">'+tx(list).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
@@ -378,21 +425,26 @@ function drawOnb(){
  }
  ov.innerHTML=top+h;ov.scrollTop=0;
 }
+function obSummary(){var l=L();if(OB.stage==='ttc')return l.stTTC+' · '+l.helloTTC(1,OB.len);
+ if(OB.stage==='preg'){var due=OB.useDue?OB.due:addDays(today(),280-(OB.week*7+OB.day)),gd=280-daysBetween(today(),due),w=Math.max(1,Math.floor(gd/7));return l.stPreg+' · '+l.helloPreg(w,Math.max(0,gd-Math.floor(gd/7)*7))+' · '+l.dueCalc(fmtDate(due))}
+ return l.stPP+' · '+l.helloPP(OB.ppw)+' · '+(OB.type==='c'?l.cs:l.vag)}
 function obFinish(){
- S.stage=OB.stage;
- if(OB.stage==='ttc'){if(S.ttc.len!==OB.len||!S.onboarded||S.stage!=='ttc')S.ttc.start=today();S.ttc.len=OB.len}
- if(OB.stage==='preg')S.preg.due=OB.useDue?OB.due:addDays(today(),280-(OB.week*7+OB.day));
- if(OB.stage==='pp'){S.pp.birth=addDays(today(),-OB.ppw*7);S.pp.type=OB.type;S.pp.concerns=OB.con}
- S.onboarded=true;save();THC={};var o=$('onb');if(o)o.remove();OB=null;setTab('today');
+ var prev=S.stage,o=OB;S.stage=o.stage;
+ if(o.stage==='ttc'){if(prev!=='ttc'||!S.onboarded||S.ttc.len!==o.len)S.ttc.start=today();S.ttc.len=o.len}
+ if(o.stage==='preg'){var ch=o.useDue?o.due!==o.orig.due:(o.week!==o.orig.week||o.day!==o.orig.day);if(prev!=='preg'||!S.preg.due||ch)S.preg.due=o.useDue?o.due:addDays(today(),280-(o.week*7+o.day))}
+ if(o.stage==='pp'){if(prev!=='pp'||!S.pp.birth||o.ppw!==o.orig.ppw)S.pp.birth=addDays(today(),-o.ppw*7);S.pp.type=o.type;S.pp.concerns=o.con}
+ S.onboarded=true;save();THC={};closeOnb(false);setTab('today');toast(stageLabel(ctx()));
 }
+
 /* ---------------- intro (mirrors the reference clip) ---------------- */
 function intro(first){
- var l=L(),d=document.createElement('div');d.className='intro';d.id='intro';
+ if($('intro'))return;var l=L(),d=document.createElement('div');d.className='intro';d.id='intro';var replay=!!S.introSeen;
  d.innerHTML='<div class="room"></div><div class="spots"></div><div class="holder" id="ih"><div class="ring"></div><img class="plush" id="ip" src="'+bimg('idle')+'" alt="Coach Bean"><div class="tagm">'+(S.lang==='ja'?'まめママ':'MOMMY')+'</div></div>'+
   '<div class="t" id="it"><b>Mr Bean Fitness</b><i>'+(S.lang==='ja'?'ママ・エディション':'Mommy Edition')+'</i><small>LANZAGAMES</small></div><button class="skip" id="iskip">'+(S.lang==='ja'?'スキップ ›':'Skip ›')+'</button><div class="tapgo" id="igo">'+(S.lang==='ja'?'▶ タップしてスタート':'▶ Tap to start')+'</div>';
  document.body.appendChild(d);
  var done=false,timers=[];
- function end(){if(done)return;done=true;timers.forEach(clearTimeout);d.style.transition='opacity .5s';d.style.opacity='0';setTimeout(function(){d.remove()},500);S.introSeen=true;save();if(S.music)AU.musicOn('lull');if(!S.onboarded)onboard()}
+ function end(fromNav){if(done)return;done=true;timers.forEach(clearTimeout);d.id='introOut';d.style.transition='opacity .5s';d.style.opacity='0';d.style.pointerEvents='none';setTimeout(function(){d.remove()},500);if(replay&&!fromNav)navDropGroup('intro');S.introSeen=true;save();if(S.music)AU.musicOn('lull');if(!S.onboarded)onboard()}
+ if(replay)navPush(function(){end(true)},'intro');
  function play(){
   AU.unlock();var h=$('ih'),p=$('ip');$('igo').classList.remove('on');
   // timings mirror the 8.4 s clip: still, slow sway with a soft hum, squeaky bounce, bow, settle and face the camera
@@ -444,16 +496,17 @@ function preview(v){
 /* ---------------- events ---------------- */
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,v=b.dataset.v,l=L();
+ if(/^ob/.test(a)&&!OB)return;
  if(S.sound&&['ck','ktap','mood','cup'].indexOf(a)<0)AU.beep('tap');
  switch(a){
   case 'tab':setTab(v);break;
   case 'len':S.len=+v;save();render();break;
   case 'ex':closeTop();exSheet(b.dataset.id);break;
-  case 'close':closeTop();break;
+  case 'close':if(topIsSheet())navBack();break;
   case 'start':startSession({});break;
   case 'easy':sheet('<h3>🌿 '+l.easyT+'</h3>'+coach('wink',l.easySub)+'<button class="btn green" id="easyGo">'+l.start+'</button><button class="btn ghost" data-act="warn" style="margin-top:8px">🚨 '+l.stop+'</button>').querySelector('#easyGo').onclick=function(){closeTop();startSession({easy:true})};break;
   case 'warn':closeTop();warnSheet();break;
-  case 'mood':var g=S.log[today()]=S.log[today()]||{};g.mood=+v;save();if(S.sound)AU.beep('good');if(b.closest('.sheet'))closeTop();toast(l.saved);render();break;
+  case 'mood':var g=S.log[today()]=S.log[today()]||{};g.mood=+v;save();if(S.sound)AU.beep('good');if(b.closest('.sheet'))navBack();toast(l.saved);render();break;
   case 'sym':var g2=S.log[today()]=S.log[today()]||{};g2.sym=g2.sym||[];var ix=g2.sym.indexOf(v);if(ix>=0)g2.sym.splice(ix,1);else g2.sym.push(v);save();b.classList.toggle('sel');break;
   case 'cup':var cur=S.water[today()]||0,n=+v;S.water[today()]=n===cur?n-1:n;save();if(S.sound)AU.beep('bubble');var st=view.scrollTop;render();view.scrollTop=st;break;
   case 'nut':if(v==='water')break;var nd=S.nut[today()]=S.nut[today()]||{};nd[v]=!nd[v];save();var st2=view.scrollTop;render();view.scrollTop=st2;break;
@@ -464,15 +517,17 @@ document.addEventListener('click',function(e){
   case 'kreset':if(KC){KC.n=0;KC.t0=null;KC.draw()}break;
   case 'ksave':if(KC&&KC.n){S.kicks.push({d:today(),n:KC.n,secs:Math.round((Date.now()-KC.t0)/1000)});save();toast(l.saved)}kickClose();break;
   case 'kclose':kickClose();break;
+  case 'back':navBack();break;
   case 'bath':bathOpen('play');break;
   case 'bathlearn':bathOpen('learn');break;
-  case 'quit':finishSession(true);break;
+  case 'quit':navBack();break;
   case 'pause':if(!P)break;P.paused=!P.paused;b.textContent=P.paused?l.resume:l.pause;if(P.paused)AU.hush();break;
   case 'skipx':if(P)skipItem();break;
   case 'unwell':if(P){P.paused=true;var pb=$('pbtn');if(pb)pb.textContent=l.resume}warnSheet();break;
   case 'bump':var w=ctx().week;pickPhoto(function(u){var k='bump_'+w;if(storePhoto(k,u)){S.bumps[w]=k;save();toast(l.photoSaved);render()}});break;
-  case 'ppcheck':OB=null;onboard();OB.stage='pp';OB.step=2;drawOnb();break;
+  case 'ppcheck':onboard({start:'ppcon',stage:'pp'});break;
   case 'restage':onboard();break;
+  case 'arrived':onboard({start:'pp',stage:'pp'});if(OB){OB.ppw=0;OB.orig.ppw=-1;drawOnb()}break;
   case 'preview':preview(v);break;
   case 'tog':S[v]=!S[v];save();if(v==='music'){S.music?AU.musicOn('lull'):AU.musicOff()}render();break;
   case 'lang':S.lang=S.lang==='ja'?'en':'ja';save();if($('onb'))drawOnb();render();break;
@@ -487,16 +542,15 @@ document.addEventListener('click',function(e){
   case 'cheatclr':cheatBuf='';var cd2=$('cheatDisp');if(cd2)cd2.textContent='';break;
   case 'cheatgo':if(cheatBuf==='AMSABABY'){S.unlocked=true;demo();save();toast(l.cheatOk);AU.beep('star');cheatBuf='';render()}else{toast(l.cheatBad);cheatBuf='';render()}break;
   case 'reset':sheet('<h3>'+l.reset+'</h3><p class="muted">'+l.resetQ+'</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close">'+l.no+'</button><button class="btn" data-act="resetyes">'+l.yes+'</button></div>');break;
-  case 'resetyes':Object.keys(localStorage).forEach(function(k){if(k.indexOf(PHK)===0)localStorage.removeItem(k)});var lang=S.lang;S=fresh();S.lang=lang;S.introSeen=true;save();closeTop();setTab('today');onboard();break;
+  case 'resetyes':Object.keys(localStorage).forEach(function(k){if(k.indexOf(PHK)===0)localStorage.removeItem(k)});var lang=S.lang;S=fresh();S.lang=lang;S.introSeen=true;save();closeTop();THC={};mvF='me';setTab('today');onboard();break;
   /* onboarding */
-  case 'obstage':OB.stage=v;OB.step=1;drawOnb();break;
-  case 'obback':OB.step=Math.max(0,OB.step-1);drawOnb();break;
-  case 'obnext':OB.step++;if(OB.stage!=='pp'&&OB.step>1)OB.step=9;if(OB.stage==='pp'&&OB.step>2)OB.step=9;drawOnb();break;
+  case 'obstage':if(!OB||obCur()!=='stage')break;OB.stage=v;obGo(v);break;
+  case 'obnext':if(!OB)break;var cs0=obCur();if(cs0==='pp')obGo('ppcon');else if(cs0==='ttc'||cs0==='preg'||cs0==='ppcon')obGo('final');break;
   case 'oblen':OB.len=+v;drawOnb();break;
-  case 'obwk':OB.week=Math.max(1,Math.min(42,OB.week+(+v)));drawOnb();break;
-  case 'obday':OB.day=(OB.day+(+v)+7)%7;drawOnb();break;
-  case 'obdue':OB.due=addDays(OB.due,+v);var gd=280-daysBetween(today(),OB.due);if(gd<0)OB.due=addDays(today(),280);if(gd>294)OB.due=addDays(today(),-14);drawOnb();break;
-  case 'obdueTog':OB.useDue=!OB.useDue;if(OB.useDue)OB.due=addDays(today(),280-(OB.week*7+OB.day));else{var g3=280-daysBetween(today(),OB.due);OB.week=Math.max(1,Math.min(42,Math.floor(g3/7)));OB.day=Math.max(0,g3%7)}drawOnb();break;
+  case 'obwk':OB.week=Math.max(1,Math.min(42,OB.week+(+v)));if(OB.week===42)OB.day=0;drawOnb();break;
+  case 'obday':var tdy=Math.max(7,Math.min(294,OB.week*7+OB.day+(+v)));OB.week=Math.floor(tdy/7);OB.day=tdy%7;drawOnb();break;
+  case 'obdue':OB.due=addDays(OB.due,+v);var gd=280-daysBetween(today(),OB.due);if(gd<7)OB.due=addDays(today(),273);if(gd>294)OB.due=addDays(today(),-14);drawOnb();break;
+  case 'obdueTog':if(!OB)break;OB.useDue=!OB.useDue;if(OB.useDue)OB.due=addDays(today(),280-(OB.week*7+OB.day));else{var g3=280-daysBetween(today(),OB.due);OB.week=Math.max(1,Math.min(42,Math.floor(g3/7)));OB.day=Math.max(0,g3%7)}drawOnb();break;
   case 'obppw':OB.ppw=Math.max(0,Math.min(104,OB.ppw+(+v)));drawOnb();break;
   case 'obtype':OB.type=v;drawOnb();break;
   case 'obcon':OB.con[v]=!OB.con[v];drawOnb();break;
@@ -515,7 +569,8 @@ function chk(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(f
 setInterval(chk,60000);setTimeout(chk,1500);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js?v='+BUILD).catch(function(){});
 /* ---------------- boot ---------------- */
-window.__mb={S:function(){return S},buildPlan:buildPlan,ctx:ctx,elig:elig,setTab:setTab,preview:preview,demo:function(){demo();save()},speed:function(v){SPEED=v},onboard:onboard,intro:intro};
+try{history.replaceState({mb:1,tab:'today',n:0},'')}catch(e){}
+window.__mb={nav:function(){return {L:NAV.L.map(function(x){return x.grp}),skip:NAV.skip,tab:tab,st:history.state,len:history.length}},S:function(){return S},buildPlan:buildPlan,ctx:ctx,elig:elig,setTab:setTab,preview:preview,demo:function(){demo();save()},speed:function(v){SPEED=v},onboard:onboard,intro:intro};
 setTab('today');
 if(!S.introSeen)intro(true);else if(!S.onboarded)onboard();
 setTimeout(remCheck,2500);

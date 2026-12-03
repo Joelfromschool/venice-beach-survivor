@@ -97,16 +97,16 @@ add('co_deadbug',{c:'core',lvl:2,secs:40,tempo:4,sides:'LR',sup:1,alt:'co_birddo
  ja:{n:'デッドバグ',sub:'体幹のコントロール',how:['あおむけで腕を上へ、ひざを腰の上で曲げます。','はきながらおなかをハグし、片脚をゆっくり床へ近づけます（反対の腕は頭の方へ）。','戻して反対側。腰はやさしく床に。'],cues:['腰は床にやさしくつける','ゆっくり動く','おなかがとがらない'],reg:'足を床から始めるヒールタップ。',prog:'脚をのばしぎみに。'}});
 add('co_heelslide',{c:'core',lvl:1,secs:40,tempo:4,sides:'LR',sup:1,alt:'ta_hug',a:{t:1,p:[1,13],v:1,c:3},
  pose:{kf:[s(SUP),s({t:-90,a:[80,90,80,90],l:[145,30,100,82]})],props:['mat'],dur:4},
- en:{n:'Heel Slides',sub:'Gentle early postpartum core',how:['Lie on your back, knees bent.','Breathe out, connect the pelvic floor and deep belly, and slide one heel away along the floor.','Breathe in and slide it back. Alternate.'],cues:['Pelvis stays still','Exhale as the leg slides out','Gentle 30% effort'],reg:'Smaller slide.',prog:'Hover the heel just above the floor.'},
- ja:{n:'ヒールスライド',sub:'産後早期のやさしい体幹',how:['あおむけでひざを立てます。','はきながら骨盤底とおなかの奥をつなげ、片方のかかとを床にすべらせて遠ざけます。','すいながら戻す。交互に。'],cues:['骨盤は動かさない','脚を出すときにはく','3割のやさしい力'],reg:'小さくすべらせる。',prog:'かかとを床から少し浮かせる。'}});
+ en:{n:'Heel Slides',sub:'Gentle deep-core starter (great early postpartum)',how:['Lie on your back, knees bent.','Breathe out, connect the pelvic floor and deep belly, and slide one heel away along the floor.','Breathe in and slide it back. Alternate.'],cues:['Pelvis stays still','Exhale as the leg slides out','Gentle 30% effort'],reg:'Smaller slide.',prog:'Hover the heel just above the floor.'},
+ ja:{n:'ヒールスライド',sub:'やさしい体幹の入門（産後早期にも◎）',how:['あおむけでひざを立てます。','はきながら骨盤底とおなかの奥をつなげ、片方のかかとを床にすべらせて遠ざけます。','すいながら戻す。交互に。'],cues:['骨盤は動かさない','脚を出すときにはく','3割のやさしい力'],reg:'小さくすべらせる。',prog:'かかとを床から少し浮かせる。'}});
 add('co_toetap',{c:'core',lvl:2,secs:40,tempo:4,sides:'LR',sup:1,alt:'co_birddog',a:{t:1,p:[1,13],v:4,c:6},
  pose:{kf:[s({t:-90,a:[80,90,80,90],l:[180,-90,180,-90],ft:[180,180]}),s({t:-90,a:[80,90,80,90],l:[180,-90,135,45],ft:[180,120]})],props:['mat'],dur:4,groundFirst:1},
  en:{n:'Toe Taps',sub:'Tabletop legs, one toe down',how:['Lie on your back with knees bent over your hips (tabletop).','Breathe out and slowly tap one toe to the floor.','Return and switch.'],cues:['Belly stays flat, no doming','Low back stays quiet','Slow is strong'],reg:'One leg in tabletop, other foot down.',prog:'Tap further away.'},
  ja:{n:'トゥタップ',sub:'テーブルトップから片足ずつ床へ',how:['あおむけでひざを腰の上で曲げます（テーブルトップ）。','はきながらゆっくり片方のつま先を床につけます。','戻して反対側。'],cues:['おなかは平らに、とがらない','腰は静かに','ゆっくりが強い'],reg:'片脚だけテーブルトップ。',prog:'つま先を遠くにタップ。'}});
 add('co_quadlift',{c:'core',lvl:1,secs:40,tempo:5,a:{t:1,p:[1,40],v:2,c:4},
  pose:{kf:[q({}),q({t:72,hd:-26})],props:['mat'],dur:5,breath:1},
- en:{n:'All-Fours Baby Hug',sub:'Deep core in four-point kneeling',how:['On all fours, let the belly relax down as you breathe in.','Breathe out and gently lift the belly toward your spine, like lifting baby in a hammock.','Hold 3 s, breathe, release.'],cues:['Back stays still','Lift the belly, not the back','Very pregnancy-friendly'],reg:'Do it seated.',prog:'Hold 10 s with normal breathing.'},
- ja:{n:'よつばいベビーハグ',sub:'よつばいで体幹の奥',how:['よつばいで、すいながらおなかをゆるめます。','はきながら、ハンモックの赤ちゃんを持ち上げるようにおなかを背骨へ引き寄せます。','3秒キープして呼吸、ゆるめる。'],cues:['背中は動かさない','背中ではなくおなかを上げる','妊娠中にぴったり'],reg:'座って行う。',prog:'普通に呼吸しながら10秒。'}});
+ en:{n:'All-Fours Baby Hug',sub:'Deep core in four-point kneeling',how:['On all fours, let the belly relax down as you breathe in.','Breathe out and gently lift the belly toward your spine, like lifting a hammock.','Hold 3 s, breathe, release.'],cues:['Back stays still','Lift the belly, not the back','Friendly for every stage, including pregnancy'],reg:'Do it seated.',prog:'Hold 10 s with normal breathing.'},
+ ja:{n:'よつばいベビーハグ',sub:'よつばいで体幹の奥',how:['よつばいで、すいながらおなかをゆるめます。','はきながら、ハンモックを持ち上げるようにおなかを背骨へ引き寄せます。','3秒キープして呼吸、ゆるめる。'],cues:['背中は動かさない','背中ではなくおなかを上げる','妊娠中も含め、どの時期にもぴったり'],reg:'座って行う。',prog:'普通に呼吸しながら10秒。'}});
 add('co_march',{c:'core',lvl:1,secs:40,tempo:3,a:{t:1,p:[1,42],v:1,c:3},
  pose:{kf:[s({l:[90,-10,90,-10],a:[20,60,20,60]}),s({l:[120,20,90,-10],a:[20,60,20,60]})],props:['ball'],dur:2.5,ballx:-3},
  en:{n:'Seated March',sub:'On a chair or ball · balance and core',how:['Sit tall on a chair or ball, feet flat.','Lift one foot a little off the floor, then the other.','Keep your body tall and still.'],cues:['Tall and steady','Small lifts','Breathe out as you lift'],reg:'On a chair, holding the seat.',prog:'Hold each lift for 3 s.'},
@@ -115,7 +115,7 @@ add('co_bear',{c:'core',lvl:3,secs:30,tempo:0,a:{t:1,p:null,v:12,c:12},
  pose:{kf:[q({}),q({l:[0,-90,0,-90],lift:-4})],props:['mat'],dur:4,groundFirst:1},
  en:{n:'Bear Hover',sub:'Knees float an inch',how:['On all fours, tuck the toes.','Breathe out and float the knees about 2 cm off the floor.','Hold, breathing. Lower gently.'],cues:['Back flat as a table','No belly doming','Short holds are fine'],reg:'Bird dog instead.',prog:'Tap one shoulder at a time.'},
  ja:{n:'ベア・ホバー',sub:'ひざを少し浮かせる',how:['よつばいでつま先を立てます。','はきながら、ひざを床から2cmほど浮かせます。','呼吸しながらキープ。やさしく下ろす。'],cues:['背中はテーブルのように平ら','おなかがとがらない','短いキープでOK'],reg:'バードドッグにする。',prog:'片手ずつ肩タッチ。'}});
-add('co_sbreathe',{c:'core',lvl:1,secs:45,tempo:6,a:{t:1,p:null,v:0,c:1},
+add('co_sbreathe',{c:'core',lvl:1,secs:45,tempo:6,a:{t:null,p:null,v:0,c:1},
  pose:{kf:[s(SUP),s(Object.assign({},SUP))],props:['mat'],dur:6,breath:1,face:'closed'},
  en:{n:'Lying Belly Breath + Hug',sub:'First days after birth',how:['Lie on your back with knees bent and a pillow under your head.','Breathe in and let the belly rise.','Breathe out, gently lift the pelvic floor and hug the belly in. Relax.'],cues:['Gentle, just reconnecting','Support a C-section scar with a pillow','Stop if it hurts'],reg:'Do it on your side.',prog:'Add a 3 s hold.'},
  ja:{n:'あおむけ腹式呼吸＋ハグ',sub:'産後すぐの日々に',how:['ひざを立ててあおむけ、頭の下に枕。','すっておなかをふくらませます。','はきながら骨盤底をそっと引き上げ、おなかをハグ。ゆるめる。'],cues:['やさしく、つながりを取り戻すだけ','帝王切開の傷は枕で支える','痛ければ中止'],reg:'横向きで行う。',prog:'3秒キープを加える。'}});
