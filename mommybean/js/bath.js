@@ -104,11 +104,10 @@ function U(){return UI[L()]}
 function learn(){
  var u=U();root.classList.add('learnm');
  root.innerHTML='<div class="ovtop"><button class="x" data-b="close" aria-label="'+u.close+'">✕</button><h2 class="ovh">'+u.learn+'</h2></div><div class="ovbody">'+
-  '<p class="muted">'+u.learnSub+'</p><ol class="bsteps">'+STEPS.map(function(s){return '<li><b class="bn">'+s.n+'</b><img class="bthumb" src="'+SPR[s.thumb||s.spr].src+'" alt=""><div><b>'+T(s.t)+'</b><p class="muted small">'+T(s.d)+'</p>'+photoFor(s.id)+'</div></li>'}).join('')+'</ol>'+
+  '<p class="muted">'+u.learnSub+'</p><ol class="bsteps">'+STEPS.map(function(s){return '<li><b class="bn">'+s.n+'</b><img class="bthumb" src="'+SPR[s.thumb||s.spr].src+'" alt=""><div><b>'+T(s.t)+'</b><p class="muted small">'+T(s.d)+'</p></div></li>'}).join('')+'</ol>'+
   '<button class="btn" data-b="play">'+u.practice+' 🛁</button></div>';
  root.onclick=function(e){var b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='close')close();if(b.dataset.b==='play'){root.onclick=null;root.classList.remove('learnm');start()}};
 }
-function photoFor(id){var p=window.MB_PHOTOS&&window.MB_PHOTOS['bath_'+id];return p?'<img class="bphoto" src="'+p+'" alt="">':''}
 function start(){
  G={si:0,ai:0,score:[],mist:0,hints:0,stepMist:0,stepHints:0,t0:Date.now(),temp:34,spr:'wrap',rub:{},sel:null,suds:0,wet:0,hand:{},support:{},seq:0};
  if(opt.music())opt.audio.musicOn('bath');

@@ -4,6 +4,13 @@
 (function(){
 "use strict";
 var OL='#4a2c22',SKIN='#f8d9c2',HAIR='#e0694a',HAIRD='#c4533a',TOP='#a9d3a0',TOPD='#8cbd84',CARD='#f5cf4f',CARDD='#e2b636',LEGC='#9a9aa6',LEGD='#85858f',SHOE='#c7a7a3',AR='#ff6f61',FL='#f3e3b5';
+var PAL0={SKIN:SKIN,HAIR:HAIR,HAIRD:HAIRD,TOP:TOP,TOPD:TOPD,CARD:CARD,CARDD:CARDD,LEGC:LEGC,LEGD:LEGD,SHOE:SHOE},
+ PALP={SKIN:'#f3cfb3',HAIR:'#5a3a2a',HAIRD:'#3e2619',TOP:'#f4b9b6',TOPD:'#e39e9a',CARD:'#f4b9b6',CARDD:'#e39e9a',LEGC:'#cfa266',LEGD:'#b88c52',SHOE:'#c9958a'};
+function setPal(p){SKIN=p.SKIN;HAIR=p.HAIR;HAIRD=p.HAIRD;TOP=p.TOP;TOPD=p.TOPD;CARD=p.CARD;CARDD=p.CARDD;LEGC=p.LEGC;LEGD=p.LEGD;SHOE=p.SHOE}
+/* bump centre (front view) and 2-bone IK for hands placed on a target */
+function bumpC(J){return [J.P[0]+J.u[0]*15+J.n[0]*0,J.P[1]+J.u[1]*15]}
+function ik(J,k,T,bend){var S=J['S'+k];if(!S)return;var dx=T[0]-S[0],dy=T[1]-S[1],d=Math.hypot(dx,dy),a1=LEN.ua,a2=LEN.fa;d=Math.max(Math.abs(a1-a2)+0.5,Math.min(a1+a2-0.5,d));var ux=dx/Math.hypot(dx,dy),uy=dy/Math.hypot(dx,dy),a=(a1*a1-a2*a2+d*d)/(2*d),h=Math.sqrt(Math.max(0,a1*a1-a*a));
+ J['E'+k]=[S[0]+ux*a-uy*h*bend,S[1]+uy*a+ux*h*bend];J['W'+k]=[S[0]+ux*d,S[1]+uy*d]}
 var LEN={tor:44,neck:15,ua:23,fa:21,th:30,sh:29,ft:11};
 var UID=0;
 function r1(v){return Math.round(v*10)/10}
@@ -79,8 +86,15 @@ function at(type,vals,dur){return same(vals)?'':'<animateTransform attributeName
 function st(c,w,extra){return 'fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(extra||'')}
 function fl(c,w){return 'fill="'+c+'" stroke="'+OL+'" stroke-width="'+(w||2.4)+'" stroke-linejoin="round"'}
 /* head (drawn at origin, rotated by torso+head angle) */
-function headSvg(v,ex){
+function headSvg(v,ex,hs){
  var s='';
+ if(hs==='partner'){ // short curly hair, front view
+  s+='<path d="M-14,-2 C-17,-12 -12,-21 -4,-21 C0,-25 8,-24 11,-19 C17,-17 18,-9 15,-2 Z" '+fl(HAIR)+'/>';
+  s+='<ellipse cx="0" cy="1" rx="12" ry="12.5" '+fl(SKIN)+'/>';
+  s+='<path d="M-13,-2 C-15,-8 -12,-15 -6,-15 C-4,-19 3,-19 5,-15 C10,-17 15,-12 13,-3 C11,-7 9,-8 7,-7 C5,-10 1,-10 -1,-8 C-4,-10 -8,-9 -9,-6 C-11,-6 -12,-4 -13,-2 Z" fill="'+HAIR+'" stroke="'+OL+'" stroke-width="2"/>';
+  s+='<path d="M-7,1.5 q2.5,2 5,0 M2,1.5 q2.5,2 5,0" '+st(OL,1.8)+'/><ellipse cx="-8" cy="6" rx="2.4" ry="1.5" fill="#f4a6a0" opacity=".8"/><ellipse cx="8" cy="6" rx="2.4" ry="1.5" fill="#f4a6a0" opacity=".8"/><path d="M-3.5,6.5 q3.5,3.5 7,0" '+st(OL,1.7)+'/>';
+  return s;
+ }
  if(v==='s'){ // profile facing +x
   s+='<path d="M-15,-2 C-17,-14 -10,-21 0,-21 C10,-21 15,-15 15,-6 L13,3 C9,4 4,3 2,1 L-2,11 C-8,13 -14,10 -15,-2 Z" '+fl(HAIR)+'/>';
   s+='<path d="M-3,-10 C3,-12 10,-10 13,-5 C15,0 15,6 12,10 C9,14 2,14 -2,11 C-4,6 -4,-4 -3,-10 Z" '+fl(SKIN)+'/>';
@@ -120,6 +134,32 @@ var PROPS={
  bottles:function(){return ''},
  towel:function(j,o){return '<rect x="'+r1(j.P[0]-30)+'" y="'+(o.gy-4)+'" width="60" height="4" rx="2" fill="#bfe3d0" stroke="'+OL+'" stroke-width="1.6"/>'}
 };
+/* magnified detail bubble (top corner), like a handbook close-up */
+function anim(type,vals,dur,extra){return '<animateTransform attributeName="transform" type="'+type+'" values="'+vals+'" dur="'+dur+'s" repeatCount="indefinite"'+(extra||'')+' additive="sum"/>'}
+var INSET={
+ palms:function(d){var sk='#f8d9c2',sk2='#efc3a6',g='';
+  // interlaced fingers seen from the palm side, palms pushed away; forearms turn in
+  g+='<path d="M-15,26 L-10,8 M15,26 L10,8" '+st(OL,10)+'/><path d="M-15,26 L-10,8 M15,26 L10,8" '+st('#f5cf4f',6.5)+'/>';
+  g+='<path d="M-17,6 C-19,-6 -14,-12 -6,-12 L6,-12 C14,-12 19,-6 17,6 C15,13 7,15 0,15 C-7,15 -15,13 -17,6 Z" '+fl(sk,2)+'/>';
+  for(var i=0;i<8;i++){var x=-12.25+i*3.5;g+='<rect x="'+r1(x-1.6)+'" y="-19" width="3.2" height="9" rx="1.6" fill="'+(i%2?sk2:sk)+'" stroke="'+OL+'" stroke-width="1.2"/>'}
+  g+='<path d="M-14,0 q3,6 9,7 M14,0 q-3,6 -9,7" '+st(OL,1.6)+'/><path d="M-4,2 q4,3 8,0" '+st('#d9a88c',1.3)+'/>';
+  return '<g>'+anim('rotate','-14;14;-14',d,' calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"')+g+'</g>'+
+   '<path d="M-22,-4 A22,22 0 0 1 -12,-20" '+st(AR,2.6)+' marker-end="url(#ahI)"/><path d="M22,-4 A22,22 0 0 0 12,-20" '+st(AR,2.6)+' marker-end="url(#ahI)"/>'},
+ foot:function(d){var sk='#f8d9c2',g='';
+  var toes='';for(var i=0;i<5;i++){var y=-3+i*1.6,base=[17,y];toes+='<g transform="translate(17,'+r1(y-1)+')"><ellipse cx="4" cy="0" rx="4.2" ry="2.2" '+fl(sk,1.3)+'>'+'</ellipse>'+'<animateTransform attributeName="transform" type="rotate" values="'+((i-2)*-14)+';35;'+((i-2)*-14)+'" dur="'+d+'s" repeatCount="indefinite" additive="sum"/></g>'}
+  g+='<g transform="translate(-12,-6)">'+anim('rotate','-30;32;-30',d,' calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"')+
+   '<g transform="translate(12,6)"><path d="M-17,-8 C-19,2 -16,7 -8,7 L16,4 C20,3 20,-4 16,-5 L-6,-9 Z" '+fl(sk,2)+'/>'+toes+'</g></g>';
+  return '<g transform="translate(-2,-2) scale(.82)"><path d="M-15,-34 L-12,-8" '+st(OL,12)+'/><path d="M-15,-34 L-12,-8" '+st('#9a9aa6',8)+'/>'+g+'</g>'},
+ thumbs:function(d){var sk='#f8d9c2',g='';
+  g+='<path d="M-2,24 C-11,24 -12,14 -10,6 C-8,-2 -13,-10 -11,-18 C-9,-26 9,-27 11,-18 C13,-10 8,-2 9,8 C10,17 7,24 -2,24 Z" '+fl(sk,2)+'/>';
+  [[-8,-24,3.6],[-2,-27,3.2],[3,-27,2.9],[7.5,-25,2.6],[11,-22,2.3]].forEach(function(t){g+='<circle cx="'+t[0]+'" cy="'+(t[1]+1)+'" r="'+t[2]+'" '+fl(sk,1.4)+'/>'});
+  g+='<ellipse cx="-5" cy="2" rx="4" ry="9" fill="#f4a6a0" opacity=".45"/>';
+  var th='<g>'+'<animateTransform attributeName="transform" type="translate" values="-5,12;-5,-6;-5,12" dur="'+(d*2)+'s" repeatCount="indefinite"/>'+
+   '<ellipse cx="-4" cy="0" rx="4" ry="6" '+fl('#efc3a6',1.6)+'><animate attributeName="ry" values="6;5;6" dur="'+(d/2)+'s" repeatCount="indefinite"/></ellipse><ellipse cx="4" cy="0" rx="4" ry="6" '+fl('#efc3a6',1.6)+'><animate attributeName="ry" values="6;5;6" dur="'+(d/2)+'s" repeatCount="indefinite"/></ellipse>'+
+   '<circle r="9" fill="none" stroke="'+AR+'" stroke-width="1.6"><animate attributeName="r" values="7;12;7" dur="'+(d/2)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="'+(d/2)+'s" repeatCount="indefinite"/></circle></g>';
+  return g+th}
+};
+function insetSvg(name,dur,x,y){if(!INSET[name])return '';return '<g transform="translate('+x+','+y+')"><circle r="31" fill="#fff" stroke="'+OL+'" stroke-width="2.2"/><clipPath id="icl'+UID+'"><circle r="29"/></clipPath><g clip-path="url(#icl'+UID+')">'+INSET[name](dur)+'</g></g>'}
 /* main render */
 function render(spec,opt){
  opt=opt||{};var id='m'+(++UID),bump=opt.bump!=null?opt.bump:0,dur=spec.dur||3,flip=!!spec.flip,gy=152;
@@ -136,10 +176,9 @@ function render(spec,opt){
  var bg=opt.bg||'#fff3c8';
  s+='<rect width="240" height="170" rx="18" fill="'+bg+'"/><circle cx="'+cx+'" cy="84" r="62" fill="#fffaf0" opacity=".9"/>';
  s+='<rect x="0" y="'+gy+'" width="240" height="18" fill="'+FL+'"/><line x1="0" y1="'+gy+'" x2="240" y2="'+gy+'" stroke="#e2cf98" stroke-width="2"/>';
- var fig='';
  (spec.props||[]).forEach(function(pn){if(pn==='ballFront')s+=PROPS.ball(js[0],o);else if(PROPS[pn])s+=PROPS[pn](flip?mirrorJ(js[0]):js[0],o)});
  function mirrorJ(J){return J}
- var D=function(f){return js.map(f)};
+ function drawFig(js,v,face,headBehind,bump,hstyle){var D=function(f){return js.map(f)},fig='';
  if(v==='s'){
   // far limbs (darker)
   fig+=ap(D(function(J){return limb(J.HpF,J.KF,J.AF)}),dur,st(OL,12.5))+ap(D(function(J){return limb(J.HpF,J.KF,J.AF)}),dur,st(LEGD,8.5));
@@ -163,13 +202,12 @@ function render(spec,opt){
  }
  // head
  var hv=D(function(J){return r1(J.H[0])+','+r1(J.H[1])}),hr=D(function(J){return r1(J.ha)});
- var face=spec.face||'smile';
- var headG='<g transform="translate('+hv[0]+')">'+at('translate',hv,dur)+'<g transform="rotate('+hr[0]+')">'+at('rotate',hr,dur)+headSvg(v,face)+'</g></g>';
- if(spec.headBehind)fig=headG+fig;
+  var headG='<g transform="translate('+hv[0]+')">'+at('translate',hv,dur)+'<g transform="rotate('+hr[0]+')">'+at('rotate',hr,dur)+headSvg(v,face,hstyle)+'</g></g>';
+ if(headBehind)fig=headG+fig;
  // neck
  var neck=ap(D(function(J){var a=[J.N[0]-J.u[0]*1,J.N[1]-J.u[1]*1],b=[(J.N[0]+J.H[0])/2,(J.N[1]+J.H[1])/2];return 'M'+M(a)+' L'+M(b)}),dur,st(OL,9))+ap(D(function(J){var a=[J.N[0]-J.u[0]*1,J.N[1]-J.u[1]*1],b=[(J.N[0]+J.H[0])/2,(J.N[1]+J.H[1])/2];return 'M'+M(a)+' L'+M(b)}),dur,st(SKIN,5));
  fig=neck+fig;
- if(!spec.headBehind)fig+=headG;
+ if(!headBehind)fig+=headG;
  // near arm(s) on top
  if(v==='s'){
   fig+=ap(D(function(J){return limb(J.SN,J.EN,J.WN)}),dur,st(OL,11))+ap(D(function(J){return limb(J.SN,J.EN,J.WN)}),dur,st(CARD,7));
@@ -180,6 +218,17 @@ function render(spec,opt){
    fig+=ap(D(function(J){return circ(J['W'+k],3.8)}),dur,fl(SKIN,2));
   });
  }
+ return fig}
+ var D=function(f){return js.map(f)};
+ // partner figure (behind), hands IK'd onto mom's bump
+ var pjs=null;if(spec.partner&&!opt.thumb){var pk=spec.partner.kf.slice();if(pk.length>1&&!spec.noLoop)pk.push(pk[0]);pjs=pk.map(function(p,i){var J=fk(p,0);return shift(J,cx+(spec.partner.dx||22)-J.P[0],gy-lowY(J)+(p.lift||0))});
+  pjs.forEach(function(J,i){var m=js[i]||js[0],c=bumpC(m);ik(J,'L',[c[0]+2,c[1]-3],1);ik(J,'R',[c[0]+13,c[1]+3],-1)});}
+ if(spec.handsTo){var ho=spec.handsOff||[[0,0],[0,0]];js.forEach(function(J){var T=J[spec.handsTo];if(!T)return;ik(J,'N',[T[0]+ho[0][0],T[1]+ho[0][1]],spec.bend||1);ik(J,'F',[T[0]+ho[1][0],T[1]+ho[1][1]],spec.bend||1)})}
+ if(spec.handsOn==='bump')js.forEach(function(J){var c=bumpC(J),rx=7+(J.bump||0)*0.55;ik(J,'L',[c[0]-rx+4,c[1]+2],1);ik(J,'R',[c[0]+rx-8,c[1]+5],-1)});
+ var fig='';
+ if(pjs){setPal(PALP);fig+=drawFig(pjs,'f','smile',0,0,'partner');setPal(PAL0)}
+ fig+=drawFig(js,v,spec.face||'smile',spec.headBehind,bump,'');
+ if(pjs){setPal(PALP);var PD=function(f){return pjs.map(f)};['R'].forEach(function(k){fig+=ap(PD(function(J){return limb(J['S'+k],J['E'+k],J['W'+k])}),dur,st(OL,11))+ap(PD(function(J){return limb(J['S'+k],J['E'+k],J['W'+k])}),dur,st(CARD,7))});['L','R'].forEach(function(k){fig+=ap(PD(function(J){return circ(J['W'+k],3.8)}),dur,fl(SKIN,2))});setPal(PAL0)}
  // hand-held baby / bottles / ball between hands
  if(spec.hold){var hp=D(function(J){var a=J.WN||J.WL,b=J.WF||J.WR;return [(a[0]+b[0])/2,(a[1]+b[1])/2]});
   if(spec.hold==='baby')fig+=ap(hp.map(function(c){return circ([c[0],c[1]-4],9)}),dur,fl('#fff4dc',2))+ap(hp.map(function(c){return circ([c[0]+4,c[1]-8],5.5)}),dur,fl('#f2b544',1.8))+ap(hp.map(function(c){return circ([c[0]+1,c[1]-13],2.2)}),dur,fl('#f2b544',1.4));
@@ -195,9 +244,12 @@ function render(spec,opt){
   if(vw>240){vw=240;vh=192;vx=0}vx=Math.max(0,Math.min(240-vw,vx));vy=Math.max(-20,vy);
   return '<svg class="ill mom thumb" viewBox="'+r1(vx)+' '+r1(vy)+' '+r1(vw)+' '+r1(vh)+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="-20" y="-40" width="280" height="230" fill="'+(opt.bg||'#fff3c8')+'"/>'+s+'</svg>'}
  (spec.arrows||[]).forEach(function(a){s+='<path d="'+a+'" '+st(AR,3.5)+' marker-end="url(#ah'+id+')" opacity=".9"/>'});
+ if(spec.circ)spec.circ.forEach(function(k){var xs=0,ys=0,nn=0;js.forEach(function(J){if(J[k]){xs+=J[k][0];ys+=J[k][1];nn++}});if(!nn)return;var X0=xs/nn,Y0=ys/nn-4;if(flip)X0=2*cx-X0;var r=16,sd=X0<cx?-1:1;X0+=sd*8;function P(a){var t=a*Math.PI/180;return r1(X0+sd*Math.cos(t)*r)+','+r1(Y0-Math.sin(t)*r)}s+='<path d="M'+P(150)+' A'+r+','+r+' 0 1,'+(sd>0?1:0)+' '+P(-120)+'" '+st(AR,3)+' marker-end="url(#ah'+id+')" opacity=".85"/>'});
+ if(spec.pulse&&js[0][spec.pulse]){var pp=js[0][spec.pulse],ppx=flip?2*cx-pp[0]:pp[0];s+='<circle cx="'+r1(ppx)+'" cy="'+r1(pp[1]-4)+'" r="6" fill="none" stroke="'+AR+'" stroke-width="2.4"><animate attributeName="r" values="4;12;4" dur="'+(spec.dur||4)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".95;.1;.95" dur="'+(spec.dur||4)+'s" repeatCount="indefinite"/></circle>'}
+ if(spec.inset)s+=insetSvg(spec.inset,spec.dur||3,spec.insetX||202,spec.insetY||38);
  if(spec.label)s+='<text x="120" y="20" font-size="11" font-weight="800" fill="#7a4a2b" text-anchor="middle" font-family="system-ui,sans-serif">'+spec.label+'</text>';
- if(spec.breath)s+='<g transform="translate('+(cx+(flip?-36:36))+',40)"><circle r="6" fill="#bfe6ff" opacity=".8"><animate attributeName="r" values="4;11;4" dur="'+(spec.dur||6)+'s" repeatCount="indefinite"/></circle></g>';
- return '<svg class="ill mom" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><defs><marker id="ah'+id+'" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker></defs>'+s+'</svg>';
+ if(spec.breath)s+='<g transform="translate('+(spec.partner?cx-44:cx+(flip?-36:36))+',40)"><circle r="6" fill="#bfe6ff" opacity=".8"><animate attributeName="r" values="4;11;4" dur="'+(spec.dur||6)+'s" repeatCount="indefinite"/></circle></g>';
+ return '<svg class="ill mom" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><defs><marker id="ah'+id+'" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker><marker id="ahI" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker></defs>'+s+'</svg>';
 }
 window.MOM={render:render,fk:fk};
 })();

@@ -78,7 +78,6 @@ ul.how,ol.how{margin:6px 0;padding-left:20px;line-height:1.5;font-size:14px}
 .pstage{position:relative;margin:4px 0}.pstage .ill{border:2.5px solid var(--line)}
 .pstage .side{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font-weight:900;font-size:13px;padding:5px 10px;border-radius:12px}
 .pstage .pbean{position:absolute;right:-2px;bottom:-12px;width:64px;filter:drop-shadow(0 4px 6px #0003);transition:transform .25s}
-.pstage .pphoto{position:absolute;left:8px;bottom:8px;width:64px;height:64px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 6px #0003}
 .pname{font-size:21px;font-weight:900;line-height:1.2;margin-top:8px;overflow-wrap:anywhere}
 .pstate{font-size:13px;font-weight:900;letter-spacing:1px;color:var(--pkd);text-transform:uppercase}
 .pcue{min-height:44px;margin:6px 0;font-weight:700;font-size:15px;line-height:1.4;background:#fff;border-radius:16px;padding:9px 12px;border:2px solid var(--line);overflow-wrap:anywhere}
@@ -143,7 +142,6 @@ ul.how,ol.how{margin:6px 0;padding-left:20px;line-height:1.5;font-size:14px}
 .choice button small{display:block;font-weight:600;color:var(--mute);font-size:12px}
 .onb{justify-content:flex-start}
 .onb .momrow{display:flex;justify-content:center;gap:4px;margin:6px 0}.onb .momrow img{height:120px}
-.photo{width:100%;border-radius:16px;margin:6px 0;display:block}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .bumpwk{display:flex;align-items:center;gap:12px}
 .bumpwk .fruit{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--pkd);text-align:center;line-height:1.1;border:3px solid var(--yl);flex:none}
@@ -241,7 +239,6 @@ ul.how,ol.how{margin:6px 0;padding-left:20px;line-height:1.5;font-size:14px}
 .bres .big{font-size:40px;font-weight:900;color:var(--pkd)}
 .bsteps{list-style:none;padding:0;margin:8px 0}.bsteps li{display:flex;gap:10px;padding:8px 0;border-bottom:1.5px dashed var(--line)}
 .bsteps .bn{width:30px;height:30px;border-radius:15px;background:var(--pk);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
-.bphoto{width:100%;max-width:280px;border-radius:12px;margin-top:6px}
 .ovbody{padding-bottom:20px}
 @media (max-width:350px){#logo b{font-size:13px}#homeBtn span{display:none}.tool{width:80px}.tbtn{width:80px}.kickbtn{width:170px;height:170px}.stepper .sv{min-width:90px;font-size:28px}}
 @media (orientation:landscape) and (max-height:500px){

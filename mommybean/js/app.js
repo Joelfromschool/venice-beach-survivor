@@ -101,7 +101,6 @@ function illOf(x,bump,thumb){
  return '<svg class="ill" viewBox="0 0 240 170"><rect width="240" height="170" rx="18" fill="#fff3c8"/></svg>';
 }
 var THC={};function thumbOf(x){var b=Math.round(bumpNow()/3);var k=x.id+'|'+b;if(!THC[k])THC[k]=illOf(x,b*3,1);return THC[k]}
-function photoOf(id){var u=S.photos&&S.photos[id]&&localStorage.getItem(PHK+S.photos[id]);if(u)return u;var p=window.MB_PHOTOS&&window.MB_PHOTOS[id];return p||null}
 /* ---------------- tabs ---------------- */
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});render();view.scrollTop=0}
 function applyLang(){var l=L();document.documentElement.lang=S.lang;$('langBtn').textContent=S.lang==='ja'?'EN':'日本語';document.querySelectorAll('[data-t]').forEach(function(e){var k=e.dataset.t;if(l[k])e.textContent=l[k]});$('logoSub').textContent=l.appSub}
@@ -169,16 +168,14 @@ function availHtml(x){
  return t.join('');
 }
 function exSheet(id){
- var l=L(),x=X[id],t=tx(x),c=ctx(),ok=elig(x,c),ph=photoOf(id);
+ var l=L(),x=X[id],t=tx(x),c=ctx(),ok=elig(x,c);
  var h='<div class="row"><h3 class="grow">'+esc(t.n)+'</h3><button class="x" data-act="close">✕</button></div><div>'+catTag(x)+'</div>'+illOf(x);
- if(ph)h+='<p class="muted small" style="margin-top:6px"><b>'+l.photoRef+'</b></p><img class="photo" src="'+esc(ph)+'" alt="">';
  if(!ok)h+='<div class="rp warn"><b>'+l.notNow+'</b>'+(x.alt&&X[x.alt]?'<button class="btn ghost sm" data-act="ex" data-id="'+x.alt+'" style="margin-top:6px">→ '+esc(tx(X[x.alt]).n)+'</button>':'')+'</div>';
  h+='<p class="muted">'+esc(t.sub)+'</p><b class="small">'+l.how+'</b><ol class="how">'+t.how.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>';
  h+='<b class="small">'+l.cues+'</b><ul class="how">'+t.cues.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>';
  h+='<div class="rp reg"><b>⬇ '+l.reg+'</b>'+esc(t.reg)+'</div><div class="rp pro"><b>⬆ '+l.prog+'</b>'+esc(t.prog)+'</div>';
  h+='<div class="rp"><b>🛡 '+l.safeFor+'</b>'+availHtml(x)+(x.sup?'<div class="small muted" style="margin-top:4px">'+l.noSupine+'</div>':'')+'</div>';
  if(x.warn)h+='<div class="rp warn"><b>⚠ '+l.safety+'</b>'+esc(tx(x.warn))+'</div>';
- h+='<button class="btn ghost" data-act="myphoto" data-id="'+id+'">📷 '+l.myPhoto+'</button>';
  sheet(h);
 }
 /* ---------------- FOOD ---------------- */
@@ -269,9 +266,8 @@ function drawPlayer(full){
  var key=String(st.i)+(st.side||'');
  if(full||ov.dataset.item!==key){
   ov.dataset.item=key;var sd=st.side;if(st.k==='ready'){var n2=P.steps[P.si+1];sd=n2&&n2.i===st.i?n2.side:null}
-  var ph=photoOf(x.id);
   ov.innerHTML='<div class="ovtop"><button class="x" data-act="quit" aria-label="'+l.quit+'">✕</button><div class="segs">'+P.plan.items.map(function(_,i){return '<i><b id="sg'+i+'"></b></i>'}).join('')+'</div><div class="ptotal" id="ptot"></div></div>'+
-   '<div class="pstage">'+illOf(x)+(sd?'<span class="side">'+l[sd]+'</span>':'')+(ph?'<img class="pphoto" src="'+esc(ph)+'" alt="">':'')+'<img class="pbean" id="pbean" src="'+bimg('idle')+'" alt="Coach Bean"></div>'+
+   '<div class="pstage">'+illOf(x)+(sd?'<span class="side">'+l[sd]+'</span>':'')+'<img class="pbean" id="pbean" src="'+bimg('idle')+'" alt="Coach Bean"></div>'+
    '<div class="pstate" id="pst"></div><div class="pname">'+esc(t.n)+'</div><div>'+catTag(x)+'</div><div class="pcue" id="pcue"></div>'+
    '<div class="ptimer"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#f1e3cc" stroke-width="12"/><circle id="pring" cx="60" cy="60" r="52" fill="none" stroke="#ff7f8f" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num"><div><span id="pnum">0</span><small>'+l.sec+'</small></div></div></div><div class="pinfo"><div class="reps" id="preps"></div><div class="muted small" id="pnext"></div></div></div>'+
    '<div class="pctl"><button class="btn ghost" data-act="pause" id="pbtn">'+l.pause+'</button><button class="btn ghost" data-act="skipx">'+l.skip+' ⏭</button></div><button class="unwell" data-act="unwell">'+l.unwell+'</button>';
@@ -474,7 +470,6 @@ document.addEventListener('click',function(e){
   case 'pause':if(!P)break;P.paused=!P.paused;b.textContent=P.paused?l.resume:l.pause;if(P.paused)AU.hush();break;
   case 'skipx':if(P)skipItem();break;
   case 'unwell':if(P){P.paused=true;var pb=$('pbtn');if(pb)pb.textContent=l.resume}warnSheet();break;
-  case 'myphoto':var id=b.dataset.id;pickPhoto(function(u){var k='ex_'+id;if(storePhoto(k,u)){S.photos[id]=k;save();toast(l.photoSaved);closeTop();exSheet(id)}});break;
   case 'bump':var w=ctx().week;pickPhoto(function(u){var k='bump_'+w;if(storePhoto(k,u)){S.bumps[w]=k;save();toast(l.photoSaved);render()}});break;
   case 'ppcheck':OB=null;onboard();OB.stage='pp';OB.step=2;drawOnb();break;
   case 'restage':onboard();break;
