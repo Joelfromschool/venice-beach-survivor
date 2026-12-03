@@ -43,15 +43,17 @@ add('hb_squeeze',{c:'pf',hb:1,lvl:1,secs:45,tempo:6,a:{t:1,p:[1,42],v:0,c:0},
  pose:{kf:[s(Object.assign({a:[30,70,30,70]},CHAIR)),s(Object.assign({a:[30,70,30,70],lift:-2},CHAIR))],props:['chair'],dur:4,face:'smile',breath:1},
  en:{n:'Pelvic Floor Squeeze',sub:'Lying, sitting or standing · squeeze, then fully relax',how:['Sit, stand or lie with knees bent.','Gently squeeze the muscles around the back passage and bottom, as if stopping wind, and lift.','Let go completely. Squeeze and relax in a steady rhythm.'],cues:['Squeeze and lift, then fully let go','Bottom and thighs stay soft','Keep breathing'],reg:'Shorter squeezes with longer rests.',prog:'Hold each squeeze for up to 10 s.'},
  ja:{n:'肛門のひきしめ運動',sub:'寝ても座っても立ってもOK · 締めて、しっかりゆるめる',how:['ひざを立てて寝るか、座るか、立ちます。','おならをがまんするように、肛門とまわりの筋肉をキュッと締めて引き上げます。','しっかりゆるめます。一定のリズムでくり返し。'],cues:['締めて上げて、しっかりゆるめる','お尻と太ももは力をぬく','呼吸は止めない'],reg:'締める時間を短く、休みを長く。',prog:'1回10秒までキープをのばす。'}});
-add('hb_toes',{c:'mob',hb:1,lvl:1,secs:40,tempo:3,a:{t:1,p:[1,42],v:0,c:0},ill:'anklepump',
+add('hb_toes',{c:'mob',hb:1,lvl:1,secs:40,tempo:3,a:{t:1,p:[1,42],v:0,c:0},
+ pose:{kf:[s({t:-8,a:[-30,-15,-30,-15],l:[90,90,90,90],ft:[170,170]}),s({t:-8,a:[-30,-15,-30,-15],l:[90,90,90,90],ft:[105,105]})],props:['mat'],dur:3},
  en:{n:'Foot & Toe Flex-Point',sub:'Flex and spread · point and curl',how:['Sit with your legs out or feet off the floor.','Flex the ankle (toes toward you) and spread the toes wide.','Point the ankle away and gently curl the toes. Keep alternating.'],cues:['Spread on the flex, curl on the point','Slow and full range','Great for swelling and cramps'],reg:'Smaller range, one foot at a time.',prog:'Add ankle circles after every 5.'},
  ja:{n:'足指を曲げてのばす運動',sub:'曲げて開く · のばして閉じる',how:['足を前に出して座ります。','足首を曲げて（つま先を手前へ）、足の指を開きます。','足首をのばしながら、指を閉じます。交互にくり返し。'],cues:['曲げて開く、のばして閉じる','ゆっくり大きく','むくみやこむら返りに'],reg:'片足ずつ、小さな動きで。',prog:'5回ごとに足首まわしを加える。'}});
-add('hb_arch',{c:'relax',hb:1,lvl:1,secs:60,tempo:0,sides:'LR',a:{t:1,p:[1,42],v:0,c:0},ill:'footroll',
+add('hb_arch',{c:'relax',hb:1,lvl:1,secs:60,tempo:0,sides:'LR',a:{t:1,p:[1,42],v:0,c:0},
+ pose:{kf:[s({t:15,hd:25,a:[20,45,15,50],l:[155,10,90,90],ft:[100,170]}),s({t:19,hd:25,a:[22,40,17,45],l:[155,10,90,90],ft:[100,170]})],props:['mat'],dur:2.4},
  en:{n:'Arch Massage (Tsuchifumazu)',sub:'Thumb pressure on the arch',how:['Sit and bring one foot onto the opposite thigh or a cushion.','Press the arch of the foot with your thumbs, working from heel to toes.','Press, hold a moment, release. Then the other foot.'],cues:['Firm but comfortable','Breathe slowly','Skip any sore or swollen spot'],reg:'Roll the arch on a soft ball while seated.',prog:'Add slow thumb circles along the arch.'},
  ja:{n:'土踏まずのマッサージ',sub:'親指で土踏まずを指圧',how:['座って片足を反対の太ももかクッションにのせます。','両手の親指で土踏まずを、かかとからつま先へ押していきます。','押して少しキープ、ゆるめる。反対の足も。'],cues:['気持ちいい強さで','ゆっくり呼吸','痛い所・腫れた所はさける'],reg:'座ってやわらかいボールで転がす。',prog:'土踏まずにそって親指で小さな円を。'}});
 /* ================= breathing & pelvic floor ================= */
 add('br_360',{c:'breath',lvl:1,secs:60,tempo:6,a:{t:1,p:[1,42],v:0,c:0},
- pose:{kf:[s(Object.assign({a:[25,110,25,110]},CROSS,{v:'s',l:[90,-90,90,-90]})),s(Object.assign({a:[25,110,25,110],face:'breath'},{l:[90,-90,90,-90]}))],props:['mat'],dur:6,breath:1,face:'closed'},
+ pose:{kf:[f(Object.assign({a:[20,-60,20,-60]},CROSS)),f(Object.assign({a:[27,-50,27,-50],face:'breath'},CROSS))],props:['mat'],dur:6,breath:1,face:'closed'},
  en:{n:'360° Belly Breathing',sub:'Ribs widen in, soften out',how:['Sit tall with hands around your lower ribs.','Breathe in through the nose: feel the ribs widen to the sides and back.','Breathe out slowly through soft lips, ribs gently closing.'],cues:['In for 4, out for 6','Ribs open like an umbrella','Shoulders stay quiet'],reg:'Lie on your side or lean back on pillows.',prog:'Lengthen the out-breath to 8 counts.'},
  ja:{n:'360°腹式呼吸',sub:'すって肋骨が広がり、はいてゆるむ',how:['背すじをのばして座り、両手を肋骨の下にそえます。','鼻からすって、肋骨が横と背中へ広がるのを感じます。','やわらかい口からゆっくりはき、肋骨を閉じます。'],cues:['4つですって、6つではく','肋骨は傘のように開く','肩は動かさない'],reg:'横向きか、クッションにもたれて。',prog:'はく息を8カウントにのばす。'}});
 add('br_connect',{c:'breath',lvl:1,secs:60,tempo:6,a:{t:1,p:[1,42],v:0,c:0},

@@ -95,12 +95,12 @@ function buildPlan(opt){
  return {items:items,total:planTotal(items),ctx:c};
 }
 /* ---------------- illustrations ---------------- */
-function illOf(x,bump){
- if(x.pose)return MOM.render(x.pose,{bump:bump!=null?bump:bumpNow()});
+function illOf(x,bump,thumb){
+ if(x.pose)return MOM.render(x.pose,{bump:bump!=null?bump:bumpNow(),thumb:!!thumb});
  if(x.ill&&ILL[x.ill]){try{return ILL[x.ill](0)}catch(e){}}
  return '<svg class="ill" viewBox="0 0 240 170"><rect width="240" height="170" rx="18" fill="#fff3c8"/></svg>';
 }
-var THC={};function thumbOf(x){var b=Math.round(bumpNow()/3);var k=x.id+'|'+b;if(!THC[k])THC[k]=illOf(x,b*3);return THC[k]}
+var THC={};function thumbOf(x){var b=Math.round(bumpNow()/3);var k=x.id+'|'+b;if(!THC[k])THC[k]=illOf(x,b*3,1);return THC[k]}
 function photoOf(id){var u=S.photos&&S.photos[id]&&localStorage.getItem(PHK+S.photos[id]);if(u)return u;var p=window.MB_PHOTOS&&window.MB_PHOTOS[id];return p||null}
 /* ---------------- tabs ---------------- */
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});render();view.scrollTop=0}
@@ -135,7 +135,7 @@ function vToday(){
  if(c.stage!=='ttc')h+='<p class="disc">'+l.talk+'</p>';
  h+='</div>';
  if(c.stage==='preg'&&c.week>=24)h+='<button class="card row" data-act="kick" style="width:100%;text-align:left"><span style="font-size:34px">👣</span><div class="grow"><h3>'+l.kick+'</h3><p class="muted small">'+l.kickSub+'</p></div><span class="chev">›</span></button>';
- h+='<div class="card pk"><div class="row"><img src="art/bp_cloth.webp?v='+BUILD+'" alt="" style="width:76px;flex:none"><div class="grow"><h3>'+l.bath+'</h3><p class="muted small">'+l.bathSub+'</p>'+(S.bath.best!=null?'<p class="small"><b>'+l.bathBest+': '+S.bath.best+'% '+'★'.repeat(S.bath.stars||0)+'</b></p>':'')+'</div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bathlearn">'+l.learnSteps+'</button><button class="btn" data-act="bath">'+l.play+' 🛁</button></div></div>';
+ h+='<div class="card pk"><div class="row"><img src="art/bb_towel.webp?v='+BUILD+'" alt="" style="width:76px;flex:none"><div class="grow"><h3>'+l.bath+'</h3><p class="muted small">'+l.bathSub+'</p>'+(S.bath.best!=null?'<p class="small"><b>'+l.bathBest+': '+S.bath.best+'% '+'★'.repeat(S.bath.stars||0)+'</b></p>':'')+'</div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bathlearn">'+l.learnSteps+'</button><button class="btn" data-act="bath">'+l.play+' 🛁</button></div></div>';
  h+=logCard();
  var nk=nutKey(),nd=S.water[today()]||0,goal=D.nut[nk].water;
  h+='<div class="card mn"><div class="row"><h3 class="grow">💧 '+l.water+'</h3><span class="tm">'+nd+' / '+goal+' '+l.cups+'</span></div>'+waterRow(nd,goal)+'<button class="btn ghost sm" data-act="tab" data-v="food">'+l.food+' ›</button></div>';
@@ -220,7 +220,7 @@ function vProg(){
   if(c.week>=24){h+='<div class="card"><div class="row"><h3 class="grow">👣 '+l.kicksT+'</h3><button class="btn sm" data-act="kick">'+l.kickStart+'</button></div>'+(S.kicks.length?S.kicks.slice(-6).reverse().map(function(k3){return '<div class="opt"><span class="grow">'+fmtDate(k3.d)+'</span><b>'+l.kickDone(k3.n,Math.max(1,Math.round(k3.secs/60)))+'</b></div>'}).join(''):'<p class="muted">'+l.noLog+'</p>')+'</div>'}
  }
  if(c.stage==='pp')h+='<div class="card"><h3>🩺 '+l.physioT+'</h3><p class="muted small">'+l.ppQs+'</p><button class="btn ghost sm" data-act="ppcheck" style="margin-top:6px">'+l.ppQ.split('(')[0]+'</button></div>';
- h+='<div class="card pk"><div class="row"><img src="art/bp_bottle.webp?v='+BUILD+'" alt="" style="width:64px"><div class="grow"><h3>'+l.bath+'</h3><p class="small">'+(S.bath.best!=null?l.bathBest+': <b>'+S.bath.best+'%</b> '+'★'.repeat(S.bath.stars||0)+' · '+S.bath.plays+'×':l.noLog)+'</p></div><button class="btn sm" data-act="bath">'+l.play+'</button></div></div>';
+ h+='<div class="card pk"><div class="row"><img src="art/bb_bottle.webp?v='+BUILD+'" alt="" style="width:64px"><div class="grow"><h3>'+l.bath+'</h3><p class="small">'+(S.bath.best!=null?l.bathBest+': <b>'+S.bath.best+'%</b> '+'★'.repeat(S.bath.stars||0)+' · '+S.bath.plays+'×':l.noLog)+'</p></div><button class="btn sm" data-act="bath">'+l.play+'</button></div></div>';
  return h;
 }
 /* ---------------- MORE ---------------- */

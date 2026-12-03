@@ -110,7 +110,7 @@ var PROPS={
   '<path d="M'+r1(bx)+','+r1(y-46)+' L'+r1(bx)+','+r1(y)+' L'+r1(x+dir*14)+','+r1(y)+'" '+st('#c98b5a',6)+' opacity=".0"/>'+
   '<rect x="'+r1(Math.min(bx,x+dir*14)-2)+'" y="'+r1(y-2)+'" width="'+r1(Math.abs(x+dir*14-bx)+4)+'" height="6" rx="3" fill="#c98b5a" stroke="'+OL+'" stroke-width="2"/>'+
   '<rect x="'+r1(bx-3)+'" y="'+r1(y-46)+'" width="6" height="36" rx="3" fill="#c98b5a" stroke="'+OL+'" stroke-width="2"/>'},
- ball:function(j,o){var P=j.P,r=17,x=P[0]+(o.ballx||0),y=o.gy-r;return '<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="'+r+'" fill="#8fc9e8" stroke="'+OL+'" stroke-width="2.4"/><path d="M'+r1(x-9)+','+r1(y-9)+' q5,-5 11,-4" '+st('#fff',3)+' opacity=".8"/>'},
+ ball:function(j,o){var P=j.P,r=Math.max(15,Math.min(24,(o.gy-P[1]-2)/2+(j.v==='f'?3:0))),x=P[0]+(o.ballx||0),y=o.gy-r;return '<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="'+r+'" fill="#8fc9e8" stroke="'+OL+'" stroke-width="2.4"/><path d="M'+r1(x-9)+','+r1(y-9)+' q5,-5 11,-4" '+st('#fff',3)+' opacity=".8"/>'},
  wall:function(j,o){var x=o.wallx!=null?o.wallx:(o.cx+(o.flip?-60:60));return '<rect x="'+(x-(o.flip?14:0))+'" y="8" width="14" height="'+(o.gy-8)+'" fill="#f7e6c4" stroke="'+OL+'" stroke-width="2"/>'},
  wedge:function(j,o){var P=j.P,N=j.N,dir=o.flip?-1:1,gy=o.gy,bx=N[0]-dir*14;return '<path d="M'+r1(P[0]+dir*2)+','+gy+' L'+r1(bx-dir*8)+','+gy+' L'+r1(bx-dir*8)+','+r1(N[1]-2)+' L'+r1(bx)+','+r1(N[1]-6)+' Z" fill="#cfe3f5" stroke="'+OL+'" stroke-width="2.2" stroke-linejoin="round"/>'},
  pillow:function(j,o){var H=j.H;return '<ellipse cx="'+r1(H[0])+'" cy="'+r1(o.gy-5)+'" rx="18" ry="6" fill="#fff" stroke="'+OL+'" stroke-width="2"/>'},
@@ -123,7 +123,7 @@ var PROPS={
 /* main render */
 function render(spec,opt){
  opt=opt||{};var id='m'+(++UID),bump=opt.bump!=null?opt.bump:0,dur=spec.dur||3,flip=!!spec.flip,gy=152;
- var kf=spec.kf.slice();if(kf.length>1&&!spec.noLoop)kf.push(kf[0]);
+ var kf=spec.kf.slice();if(opt.thumb){kf=[kf[spec.tk!=null?spec.tk:(kf.length>1?1:0)]]}else if(kf.length>1&&!spec.noLoop)kf.push(kf[0]);
  var js=kf.map(function(p){return fk(p,p.bump!=null?p.bump:bump)});
  // ground each frame (unless fixed), keep x from frame 0
  var j0=js[0],minx=1e9,maxx=-1e9;each(j0,function(k,p){if(RAD[k]==null)return;minx=Math.min(minx,p[0]-RAD[k]);maxx=Math.max(maxx,p[0]+RAD[k])});
@@ -137,7 +137,7 @@ function render(spec,opt){
  s+='<rect width="240" height="170" rx="18" fill="'+bg+'"/><circle cx="'+cx+'" cy="84" r="62" fill="#fffaf0" opacity=".9"/>';
  s+='<rect x="0" y="'+gy+'" width="240" height="18" fill="'+FL+'"/><line x1="0" y1="'+gy+'" x2="240" y2="'+gy+'" stroke="#e2cf98" stroke-width="2"/>';
  var fig='';
- (spec.props||[]).forEach(function(pn){if(PROPS[pn]&&pn!=='ballFront')s+=PROPS[pn](flip?mirrorJ(js[0]):js[0],o)});
+ (spec.props||[]).forEach(function(pn){if(pn==='ballFront')s+=PROPS.ball(js[0],o);else if(PROPS[pn])s+=PROPS[pn](flip?mirrorJ(js[0]):js[0],o)});
  function mirrorJ(J){return J}
  var D=function(f){return js.map(f)};
  if(v==='s'){
@@ -188,8 +188,12 @@ function render(spec,opt){
  }
  if(flip)fig='<g transform="translate('+(2*cx)+',0) scale(-1,1)">'+fig+'</g>';
  s+=fig;
- (spec.props||[]).forEach(function(pn){if(pn==='ballFront')s+=PROPS.ball(js[0],o)});
  // arrows / labels
+ if(opt.thumb){var bx0=1e9,bx1=-1e9,by0=1e9;each(js[0],function(k,p){var rr=k==='H'?24:(RAD[k]||6);bx0=Math.min(bx0,p[0]-rr);bx1=Math.max(bx1,p[0]+rr);by0=Math.min(by0,p[1]-rr)});
+  if(flip){var t0=2*cx-bx1,t1=2*cx-bx0;bx0=t0;bx1=t1}
+  var vx=bx0-12,vw=bx1-bx0+24,vy=by0-10,vh=gy+10-vy;if(vw/vh<1.25){var nw=vh*1.25;vx-=(nw-vw)/2;vw=nw}else{var nh=vw/1.25;vy-=(nh-vh);vh=nh}
+  if(vw>240){vw=240;vh=192;vx=0}vx=Math.max(0,Math.min(240-vw,vx));vy=Math.max(-20,vy);
+  return '<svg class="ill mom thumb" viewBox="'+r1(vx)+' '+r1(vy)+' '+r1(vw)+' '+r1(vh)+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="-20" y="-40" width="280" height="230" fill="'+(opt.bg||'#fff3c8')+'"/>'+s+'</svg>'}
  (spec.arrows||[]).forEach(function(a){s+='<path d="'+a+'" '+st(AR,3.5)+' marker-end="url(#ah'+id+')" opacity=".9"/>'});
  if(spec.label)s+='<text x="120" y="20" font-size="11" font-weight="800" fill="#7a4a2b" text-anchor="middle" font-family="system-ui,sans-serif">'+spec.label+'</text>';
  if(spec.breath)s+='<g transform="translate('+(cx+(flip?-36:36))+',40)"><circle r="6" fill="#bfe6ff" opacity=".8"><animate attributeName="r" values="4;11;4" dur="'+(spec.dur||6)+'s" repeatCount="indefinite"/></circle></g>';
