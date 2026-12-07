@@ -1,4 +1,4 @@
-/* Power Bean Fitness v2.0.0: app logic (Today, session player, check-ins, progress analysis, options) */
+/* Power Bean Fitness v2.1.0: app logic (Today, session player, check-ins, progress analysis, options) */
 (function(){
 "use strict";
 var BUILD=window.__BUILD__||'v1.0.0',V='?v='+BUILD;
@@ -1508,7 +1508,7 @@ function startSession(o){
  else if(o.kind==='prog'){var ps=S.progs[o.prog];scaleSheet({title:progName(o.prog)+' · '+(S.lang==='ja'?o.day+l.day:l.day+' '+o.day),q:l.readyQ,resp:!!(ps&&ps.log.length),note:l.readyRule,img:'lean'},function(v,e,r){
   if(v!=null&&v>=7){sheet('<div class="card red">🩹 '+l.painHigh+'</div><button class="btn" data-act="close">'+l.cont+'</button>');return}go({painB:v,resp:r})})}
  else if(o.kind==='single')go({painB:null});
- else painSheet(l.painB,function(pb){if(pb!=null&&pb>=7){haptic('warn');sheet('<div class="card red">🩹 '+l.painHigh+'</div><button class="btn" data-act="pgoanyway" data-pb="'+pb+'">'+l.cont+'</button><div style="height:8px"></div><button class="btn ghost" data-act="close">'+l.cancel+'</button>');P0=go;return}go({painB:pb})});
+ else painSheet(l.painB,function(pb){go({painB:pb})});
 }
 var P0=null;
 function stepLabel(st,x){var l=L();if(P.paused)return l.pausedL;if(st.k==='ready')return st.rest&&P.el<(S.rest||0)?l.restL:l.getReady;if(st.k==='switch')return l.switchL;return x.tempo?l.goL:l.holdL}
@@ -1973,10 +1973,50 @@ function obNext(){var ov=$('onb'),st=+(ov.dataset.step||0),rt=$('obRemT');if(rt)
  if(OB.quick&&st>=4){obCommit();ov.remove();OB=null;render();return}
  onboard(Math.min(OB_STEPS.length-1,st+1));AU.beep('tap')}
 
+/* ================= v2.0 round 2: workout overview, board-setup alerts, schedule-aware streak ================= */
+Object.assign(T.en,{ovT:'Workout overview',ovNeed:'You’ll need',ovSetups:'Board setups in this workout',ovPain:'Pain right now? (optional)',ovGo:'Start',setupChange:'Change the board setup',setupFirst:'Board setup',sayBoard:function(s){return 'Board setup: '+s}});
+Object.assign(T.ja,{ovT:'ワークアウトの内容',ovNeed:'使うもの',ovSetups:'このワークアウトのボード設定',ovPain:'今の痛みは？（任意）',ovGo:'スタート',setupChange:'ボードの設定を変えよう',setupFirst:'ボード設定',sayBoard:function(s){return 'ボード設定：'+s}});
+/* streak counts planned days only: rest days never break it */
+function streak(){var dd=doneDays(),n=0,d=new Date(),guard=0;d.setHours(12,0,0,0);
+ if(!dd[dayStr(d)])d.setDate(d.getDate()-1);
+ while(guard++<800){var k=dayStr(d);if(dd[k])n++;else if(isPlanned(d))break;d.setDate(d.getDate()-1)}return n}
+function planFor(o){return o.kind==='custom'?buildCustom(o.id):buildPlan()}
+function overview(o){var l=L(),plan=planFor(o),pain=null,eq={},su=[];
+ plan.items.forEach(function(it){var x=X[it.id];eqOf(x).forEach(function(e){eq[e]=1});if(x.board&&su.indexOf(x.board.d)<0)su.push(x.board.d)});
+ var title=o.kind==='custom'?esc(plan.name||l.myW):l.todayW;
+ var d=sheet('');d.classList.add('tall');
+ function draw(){d.firstChild.innerHTML='<div class="row"><h2 class="grow sh2">'+title+'</h2><button class="x" data-act="close">✕</button></div>'+
+  '<p class="muted">'+l.nMovesMin(plan.items.length,fmtT(plan.total))+(o.kind==='main'?' · '+l.lvlName(S.lvl):'')+'</p>'+
+  '<h3 class="fh">'+l.ovNeed+'</h3><div class="chips wrap">'+Object.keys(eq).filter(function(e){return e!=='none'||Object.keys(eq).length===1}).map(function(e){return '<span class="echip">'+tx(EQUIP[e])+'</span>'}).join('')+'</div>'+
+  (su.length?'<h3 class="fh">'+l.ovSetups+'</h3><div class="sus">'+su.map(function(s,i){return '<div class="su"><span class="sun">'+(i+1)+'</span>'+ILL.boardTop(s,'both')+'<small>'+dName(s)+'</small></div>'}).join('')+'</div>':'')+
+  '<div class="card ovl"><ul class="plan">'+plan.items.map(function(it,i){var x=X[it.id];return '<li data-act="info" data-id="'+it.id+'"><span class="pn">'+(i+1)+'</span><div class="th">'+thumbOf(x)+'</div><div class="grow"><div class="nm">'+tx(x).n+'</div><div><span class="tag tm">⏱ '+doseText(it)+'</span>'+(x.board?'<span class="tag or">'+l.board+' '+dSym(x.board.d)+'</span>':'')+'</div></div></li>'}).join('')+'</ul></div>'+
+  '<h3 class="fh">'+l.ovPain+'</h3><div class="painGrid">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(i){return '<button data-op="'+i+'" class="'+(pain===i?'sel':'')+'">'+i+'</button>'}).join('')+'</div><div class="painLbl"><span>0 = '+l.none+'</span><span>10 = '+l.worst+'</span></div>'+
+  '<div class="obft"><button class="btn" id="ovGo">▶ '+l.ovGo+'</button></div>'}
+ draw();
+ d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.op!=null){pain=+b.dataset.op;haptic('tap');AU.beep('tap');var st=d.firstChild.scrollTop;draw();d.firstChild.scrollTop=st}
+  else if(b.id==='ovGo'){d.remove();if(pain!=null&&pain>=7){haptic('warn');sheet('<div class="card red">🩹 '+l.painHigh+'</div><button class="btn" data-act="pgoanyway" data-pb="'+pain+'">'+l.cont+'</button><div style="height:8px"></div><button class="btn ghost" data-act="close">'+l.cancel+'</button>');P0=function(pre){runSession(o,pre)};return}runSession(o,{painB:pain})}});
+}
+var _startSession=startSession;
+var RUNPRE=null;
+function runSession(o,pre){RUNPRE=pre;_startSession(o)}
+startSession=function(o){o=o||{kind:'main'};
+ if((o.kind==='main'||o.kind==='custom')&&!RUNPRE){AU.unlock();overview(o);return}
+ _startSession(o)};
+/* the original painSheet is used by _startSession for main/custom: feed the overview answer instead */
+var _painSheet=painSheet;painSheet=function(title,cb,withEffort){if(RUNPRE){var pre=RUNPRE;RUNPRE=null;cb(pre.painB);return null}return _painSheet(title,cb,withEffort)};
+/* board setup change alerts in the player */
+function setupNote(i){var it=P.plan.items[i],x=X[it.id];if(!x.board)return null;var prev=null;for(var j=i-1;j>=0;j--){var y=X[P.plan.items[j].id];if(y.board){prev=y.board.d;break}}
+ if(prev===x.board.d)return null;return {first:prev==null,d:x.board.d}}
+var _drawPlayer=drawPlayer;drawPlayer=function(full){var ov=$('player'),before=ov?ov.dataset.item:null;_drawPlayer(full);ov=$('player');if(!ov||!P)return;
+ if(full||ov.dataset.item!==before){var st=curStep();if(st.k!=='ready')return;var n=setupNote(st.i);if(!n)return;var stg=ov.querySelector('.pstage');if(!stg||stg.querySelector('.psetup'))return;
+  var l=L(),e=document.createElement('div');e.className='psetup';e.innerHTML='<div>'+ILL.boardTop(n.d,X[P.plan.items[st.i].id].board.load)+'</div><span><small>🔧 '+(n.first?l.setupFirst:l.setupChange)+'</small><b>'+dName(n.d)+'</b></span>';stg.appendChild(e)}};
+var _stepEnter=stepEnter;stepEnter=function(){_stepEnter();var st=curStep();if(st.k==='ready'){var n=setupNote(st.i);if(n&&S.voice){setTimeout(function(){if(P&&curStep()===st)say(L().sayBoard(dName(n.d)))},1600)}if(n)haptic('switch')}};
+
 /* ---------------- boot ---------------- */
 window.__pb={S:function(){return S},buildPlan:buildPlan,buildRelease:buildRelease,buildProgDay:buildProgDay,planTotal:planTotal,insights:insights,setTab:setTab,analyze:analyze,remCheck:remCheck,demo:function(){demo();save()}};
 setTimeout(remCheck,2500);
 setTab('today');
 if(!S.onboarded)onboard(0);else if(!S.v2seen)setTimeout(whatsNew,700);
-window.__pb2={badgeCheck:badgeCheck,adaptLvl:adaptLvl,weekStats:weekStats,buildCustom:buildCustom,NAV:NAV,P:function(){return P},openLearn:openLearn,reportText:reportText};
+window.__pb2={badgeCheck:badgeCheck,adaptLvl:adaptLvl,weekStats:weekStats,buildCustom:buildCustom,NAV:NAV,P:function(){return P},openLearn:openLearn,reportText:reportText,streakT:function(){return streak()}};
 })();

@@ -315,3 +315,13 @@ ol.steps.num li:before{content:counter(s);position:absolute;left:0;top:0;width:2
  .player .pnext{display:none}.pmid .ring,.pmid .ring svg{width:100px;height:100px}.hcard h2{max-width:60%}.hc-bean{width:100px}
  .lgrid,.gpick{grid-template-columns:repeat(3,1fr)}.bgrid{grid-template-columns:repeat(6,1fr)}.kpis{grid-template-columns:repeat(4,1fr)}
 }
+/* round 2 */
+.echip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:10px;background:var(--blT);color:var(--blD);font-weight:700;font-size:13px}
+.sus{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+.su{flex:none;width:132px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:8px;position:relative}
+.su svg{width:100%;height:auto;display:block}.su small{display:block;font-size:11.5px;font-weight:700;line-height:1.3;margin-top:4px}
+.sun{position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:10px;background:var(--or);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.card.ovl{padding:4px 14px}
+.psetup{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;background:#231a13e6;color:#fff;border-radius:16px;padding:8px 12px 8px 8px;animation:sheetUp .35s ease}
+.psetup>div{width:92px;flex:none;background:#fff;border-radius:10px;padding:2px}.psetup svg{width:100%;height:auto;display:block}
+.psetup small{display:block;font-size:11.5px;font-weight:800;color:#ffb08a;text-transform:uppercase;letter-spacing:.04em}.psetup b{font-size:14px;line-height:1.3}
