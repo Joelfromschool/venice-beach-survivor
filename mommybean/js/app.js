@@ -519,9 +519,9 @@ function obFinish(){
 
 /* ---------------- intro (mirrors the reference clip) ---------------- */
 function intro(first){
- if($('intro'))return;var l=L(),d=document.createElement('div');d.className='intro';d.id='intro';var replay=!!S.introSeen;
+ if($('intro'))return;var l=L(),d=document.createElement('div');d.className='intro';d.id='intro';d.setAttribute('role','dialog');d.setAttribute('aria-label','Mr Bean Fitness: Mommy Edition');var replay=!!S.introSeen;
  d.innerHTML='<div class="room"></div><div class="spots"></div><div class="holder" id="ih"><div class="ring"></div><img class="plush" id="ip" src="'+bimg('idle')+'" alt="Coach Bean"><div class="tagm">'+(S.lang==='ja'?'まめママ':'MOMMY')+'</div></div>'+
-  '<div class="t" id="it"><b>Mr Bean Fitness</b><i>'+(S.lang==='ja'?'ママ・エディション':'Mommy Edition')+'</i><small>LANZAGAMES</small></div><button class="skip" id="iskip">'+(S.lang==='ja'?'スキップ ›':'Skip ›')+'</button><div class="tapgo" id="igo">'+(S.lang==='ja'?'▶ タップしてスタート':'▶ Tap to start')+'</div>';
+  '<div class="t" id="it"><b>Mr Bean Fitness</b><i>'+(S.lang==='ja'?'ママ・エディション':'Mommy Edition')+'</i><small>LANZAGAMES</small></div><button class="skip" id="iskip">'+(S.lang==='ja'?'スキップ ›':'Skip ›')+'</button><div class="tapgo" id="igo" role="button" tabindex="0">'+(S.lang==='ja'?'▶ タップしてスタート':'▶ Tap to start')+'</div>';
  document.body.appendChild(d);
  var done=false,timers=[];
  function end(fromNav){if(done)return;done=true;timers.forEach(clearTimeout);d.id='introOut';d.style.transition='opacity .5s';d.style.opacity='0';d.style.pointerEvents='none';setTimeout(function(){d.remove()},500);if(replay&&!fromNav)navDropGroup('intro');S.introSeen=true;save();if(S.music)AU.musicOn('lull');if(!S.onboarded)onboard()}

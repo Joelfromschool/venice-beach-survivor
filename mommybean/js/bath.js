@@ -117,7 +117,7 @@ function start(){
  root.innerHTML='<div class="ovtop"><button class="x" data-b="close" aria-label="'+U().close+'">✕</button><div class="bprog" id="bprog"></div><button class="hintb" data-b="hint">💡 '+U().hint+'</button></div>'+
   '<div class="bhead"><div class="bstepn" id="bstepn"></div><div class="btitle" id="btitle"></div><div class="btext" id="btext"></div></div>'+
   '<div class="bstage" id="bstage"><svg class="btub" viewBox="0 0 390 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+tubSvg()+'</svg>'+
-  '<div class="bmat" id="bmat"></div><div class="bbaby" id="bbaby"><div class="bhb" id="bhb"></div><img id="bimg" alt="Baby Pooh" draggable="false"><div class="bfx" id="bfx"></div><div class="bspots" id="bspots"></div><div class="bhf" id="bhf"></div></div><div class="bzone" id="bzone"></div><div class="bmsg" id="bmsg"></div></div>'+
+  '<div class="bmat" id="bmat"></div><div class="bbaby" id="bbaby"><div class="bhb" id="bhb"></div><img id="bimg" alt="Baby Pooh" draggable="false"><div class="bfx" id="bfx"></div><div class="bspots" id="bspots"></div><div class="bhf" id="bhf"></div></div><div class="bzone" id="bzone"></div><div class="bmsg" id="bmsg" role="status" aria-live="polite"></div></div>'+
   '<div class="btray" id="btray"></div>';
  root.addEventListener('click',onClick);
  var st=$('bstage');st.addEventListener('pointerdown',pd);st.addEventListener('pointermove',pm);st.addEventListener('pointerup',pu);st.addEventListener('pointercancel',pu);
@@ -214,8 +214,9 @@ function showHint(paid){
  if(a.type==='swipe'){spots([a.spot],'glow arrow'+(a.dir<0?' l':' r'))}
  if(a.type==='flip'||a.type==='lower'){spots([],'');msg(T(a.hint),'h pulse')}
 }
-function mistake(t){G.mist++;G.stepMist++;opt.audio.beep('bad');msg(t||U().wrongSpot,'bad');var bb=$('bbaby');bb.classList.remove('wob');void bb.offsetWidth;bb.classList.add('wob');if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
-function good(){opt.audio.beep('good')}
+function mistake(t){vib([40,40,40]);G.mist++;G.stepMist++;opt.audio.beep('bad');msg(t||U().wrongSpot,'bad');var bb=$('bbaby');bb.classList.remove('wob');void bb.offsetWidth;bb.classList.add('wob');if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}
+function vib(p){var A=window.MB_API;try{if(A&&A.S().haptic&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function good(){opt.audio.beep('good');vib(15)}
 function nextAct(){
  clearTimeout(G.tmr);var s=cur();G.ai++;
  if(G.ai>=s.acts.length){finishStep();return}
@@ -223,7 +224,7 @@ function nextAct(){
 }
 function finishStep(){
  var sc=Math.max(0,100-G.stepMist*25-G.stepHints*10);G.score.push(sc);
- msg(sc===100?U().perfect+' ✨':'+'+sc,'good');opt.audio.beep('star');sparkle();
+ msg(sc===100?U().perfect+' ✨':'+'+sc,'good');opt.audio.beep('star');sparkle();vib([20,40,20]);var pr=$('bprog');if(pr&&pr.children[G.si])pr.children[G.si].classList.add('pop');
  G.sel=null;
  setTimeout(function(){if(!G)return;G.si++;if(G.si>=STEPS.length){results();return}enterStep()},900);
 }
@@ -339,10 +340,11 @@ function results(){
  root.querySelector('.bhead').innerHTML='<div class="btitle">'+u.great+'</div>';
  $('btray').innerHTML='';setSprite('bottle','mat');$('bspots').innerHTML='';$('bmsg').className='bmsg';
  var card=document.createElement('div');card.className='bres';
- card.innerHTML='<div class="stars">'+[1,2,3].map(function(i){return '<span class="'+(i<=stars?'on':'')+'">★</span>'}).join('')+'</div><div class="big">'+pct+'%</div><p><b>'+u.stars[stars]+'</b></p>'+
+ card.innerHTML='<div class="stars" role="img" aria-label="'+stars+' / 3">'+[1,2,3].map(function(i){return '<span class="'+(i<=stars?'on':'')+'" style="animation-delay:'+(0.25*i)+'s">★</span>'}).join('')+'</div><div class="big">'+pct+'%</div><p><b>'+u.stars[stars]+'</b></p>'+
   '<p class="muted small">'+G.mist+' '+u.mist+' · '+G.hints+' '+u.hints+' · '+u.time+' '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+(best!=null?' · '+u.best+' '+best+'%':'')+'</p>'+
   '<div class="row" style="gap:8px;margin-top:10px"><button class="btn ghost" data-b="learn">'+u.learn+'</button><button class="btn" data-b="again">'+u.again+'</button></div><button class="btn ghost" data-b="close" style="margin-top:8px">'+u.done+'</button>';
- root.appendChild(card);sparkle();
+ root.appendChild(card);sparkle();if(stars>=2)confetti();
 }
+function confetti(){var fx=document.createElement('div');fx.className='bconf';fx.setAttribute('aria-hidden','true');var cs=['#ff8fb1','#ffd84d','#7fd3c4','#a99cff','#ff9f6b'];for(var i=0;i<36;i++){var c=document.createElement('i');c.style.left=(Math.random()*100)+'%';c.style.background=cs[i%5];c.style.animationDelay=(Math.random()*0.6)+'s';c.style.animationDuration=(1.6+Math.random()*1.2)+'s';c.style.transform='rotate('+(Math.random()*360)+'deg)';fx.appendChild(c)}root.appendChild(fx);setTimeout(function(){fx.remove()},3600)}
 window.MB_BATH={open:open,close:close,toLearn:toLearn,isOpen:function(){return !!root},STEPS:STEPS,SPR:SPR,TOOLS:TOOLS,icon:icon,dbg:function(){return G&&G.si>=STEPS.length?null:G?{si:G.si,ai:G.ai,spr:G.spr,mist:G.mist,hints:G.hints,act:act(),step:cur().id,temp:G.temp,tapI:G.tapI,seq:G.seq,rub:G.rub}:null}};
 })();

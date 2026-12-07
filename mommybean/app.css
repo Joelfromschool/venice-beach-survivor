@@ -396,3 +396,12 @@ html[data-theme=dark] .scard{background:var(--card)!important}
 .gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .gpick button{display:flex;align-items:center;gap:8px;min-height:58px;padding:8px 10px;border-radius:16px;background:var(--card);border:2.5px solid var(--line);font-weight:800;font-size:14px;text-align:left;line-height:1.2}
 .gpick button span{font-size:24px}.gpick button.sel{border-color:var(--pk);background:var(--pkbg)}
+/* ===== v2.0 bath + intro polish ===== */
+.bres .stars span{display:inline-block;animation:starPop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+.bprog i.pop{animation:dotPop .5s ease}@keyframes dotPop{50%{transform:scale(1.8)}}
+.bconf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.bconf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:confFall linear forwards}
+@keyframes confFall{to{top:105%;transform:rotate(720deg) translateX(30px)}}
+.intro .plush{filter:drop-shadow(0 10px 18px rgba(120,60,90,.25))}
+@media (prefers-reduced-motion:reduce){.bconf,.spark{display:none}.bres .stars span,.obbody{animation:none}}
