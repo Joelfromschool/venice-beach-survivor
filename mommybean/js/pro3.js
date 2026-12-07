@@ -17,11 +17,10 @@ function weekPlan(){var st=S(),cd=code(),wk=wkKey(),key=wk+'|'+cd,sw=(st.mealSwa
  if(cd==='1'){var easy=R.filter(function(r){return r.n.indexOf('easy')>=0});main=main.concat(easy.filter(function(r){return main.indexOf(r)<0}))}
  var out=[];for(var d=0;d<7;d++){var r=rng(key+'|'+d+'|'+(sw[d]||0)),pick=function(arr,avoid){var a2=arr.filter(function(x){return x!==avoid});return a2[Math.floor(r()*a2.length)]||arr[0]};var lu=pick(main),di=pick(main,lu);out.push({b:pick(bf),l:lu,d:di,s:L().snacks[Math.floor(r()*L().snacks.length)]})}return out}
 PRO.weekPlan=weekPlan;
-function cleanI(i){return i.replace(/[（(].*?[)）]/g,'').replace(/^\s*([\d½¼¾][\d\/.½]*)\s*(cups?|tbsp|tsp|g|ml|bowls?|packs?|handful|bunch|head|portion|fillet|slices?)?\s*(of\s+)?/i,'').replace(/[ 　]*([\d\/.]+)?\s*(カップ|大さじ|小さじ|個|本|枚|膳|束|玉|切れ|株|パック|ひとつかみ|半膳|少々)\s*[\d\/.]*\s*$/,'').replace(/\s+[\d\/.]+(g|ml)?$/,'').trim()}
-function grocList(){var st=S(),wk=wkKey(),g=st.groc[wk]=st.groc[wk]||{chk:{},extra:[]},items={},order=[];
- var add=function(r){rt(r)[1].forEach(function(i){var k=cleanI(i);if(!k)return;var key=k.toLowerCase();if(!items[key]){items[key]=k;order.push(key)}})};
+function grocList(){var st=S(),wk=wkKey(),g=st.groc[wk]=st.groc[wk]||{chk:{},extra:[]},seen={},order=[],GC=LN().groc;
+ var add=function(r){(r.g||'').split(' ').forEach(function(k){if(k&&GC[k]&&!seen[k]){seen[k]=1;order.push(k)}})};
  weekPlan().forEach(function(d){[d.b,d.l,d.d].forEach(add)});(g.extra||[]).forEach(function(id){var r=rec(id);if(r)add(r)});
- return {g:g,list:order.map(function(k){return [k,items[k]]})}}
+ var j=S().lang==='ja';return {g:g,list:order.map(function(k){return [k,GC[k][j?1:0],GC[k][2]]})}}
 PRO.grocList=grocList;
 PRO.food=function(base){
  var l=L(),h='<div class="seg four subtabs">'+[['today',l.fdToday],['plan',l.fdPlan],['rec',l.fdRec],['groc',l.fdGroc]].map(function(o){return '<button data-act="f_t" data-v="'+o[0]+'" class="'+(FD.t===o[0]?'sel':'')+'">'+o[1]+'</button>'}).join('')+'</div>';
@@ -40,7 +39,7 @@ function recSheet(id){var a=A(),l=L(),r=rec(id);if(!r)return;var t=rt(r),g=grocL
  a.sheet('<div class="row"><h3 class="grow">'+r.ic+' '+esc(t[0])+'</h3><button class="x" data-act="close" aria-label="'+l.close+'">✕</button></div><p class="small muted">⏱ '+r.m+' '+l.minutes+' · '+r.n.map(function(n){return l['nut_'+n]}).join(' · ')+'</p><b class="small">'+l.ingr+'</b><ul class="how">'+t[1].map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul><b class="small">'+l.steps+'</b><ol class="how">'+t[2].map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol><p class="small muted">'+l.cookSafe+'</p><button class="btn '+(inl?'ghost':'')+'" data-act="f_addg" data-v="'+id+'" style="margin-top:10px">'+(inl?'✓ '+l.inGroc:'🛒 '+l.addGroc)+'</button>')}
 function grocView(){var l=L(),G=grocList(),g=G.g,h='<div class="card"><div class="row"><h3 class="grow">🛒 '+l.grocT+'</h3><span class="tm">'+G.list.filter(function(x){return g.chk[x[0]]}).length+' / '+G.list.length+'</span></div><p class="muted small">'+l.grocSub+'</p>';
  if(!G.list.length)return h+'<p class="muted">'+l.grocEmpty+'</p></div>';
- h+=G.list.map(function(x){var on=!!g.chk[x[0]];return '<button class="chk '+(on?'on':'')+'" data-act="f_gchk" data-v="'+esc(x[0])+'" role="checkbox" aria-checked="'+on+'"><span class="box">'+(on?'✓':'')+'</span><span class="grow" style="'+(on?'text-decoration:line-through;opacity:.6':'')+'">'+esc(x[1].charAt(0).toUpperCase()+x[1].slice(1))+'</span></button>'}).join('');
+ var j=S().lang==='ja';LN().grocAisles.forEach(function(ai){var its=G.list.filter(function(x){return x[2]===ai[0]});if(!its.length)return;h+='<div class="aisle">'+esc(j?ai[2]:ai[1])+'</div>'+its.map(function(x){var on=!!g.chk[x[0]];return '<button class="chk '+(on?'on':'')+'" data-act="f_gchk" data-v="'+esc(x[0])+'" role="checkbox" aria-checked="'+on+'"><span class="box">'+(on?'✓':'')+'</span><span class="grow">'+esc(x[1])+'</span></button>'}).join('')});
  return h+'<button class="btn ghost sm" data-act="f_gclr" style="margin-top:8px">'+l.grocClear+'</button></div>'}
 var prevAct=PRO.act;
 PRO.act=function(a,v,b,e){var api=A(),st=S(),l=L();

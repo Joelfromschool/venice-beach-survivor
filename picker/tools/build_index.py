@@ -21,8 +21,8 @@ def git_meta(game_id):
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
  dict(id='mommybean', new=True, cat='puz', pos='50% 50%',
-  en=('Mr Bean Fitness: Mommy Edition','Pregnancy & postpartum fitness','Coach Mr Bean builds gentle 5-15 minute sessions for getting ready for pregnancy (30, 60 or 90-day plans), every week of pregnancy and life after birth, including the Boshi Techo handbook moves. Japan-friendly nutrition checklists, water tracker, kick counter, bump diary and a Baby Pooh bath-time game that teaches the 15 bath steps. Not medical advice.'),
-  ja=('ミスター・ビーン・フィットネス：ママ編','妊活・妊娠中・産後のエクササイズ','コーチのミスター・ビーンが、妊活（30・60・90日プラン）、妊娠の週数ごと、産後のからだに合わせた5〜15分のやさしいセッションを作ります。母子手帳の運動も収録。食事チェックリスト、水分記録、胎動カウンター、おなかの記録、沐浴の15ステップを覚えるベビー・プーの沐浴ゲームつき。医療アドバイスではありません。')),
+  en=('Mr Bean Fitness: Mommy Edition','Pregnancy & postpartum fitness','Coach Mr Bean plans safe 5-15 minute workouts for trying to conceive, every week of pregnancy and recovery after birth, and adapts them to how you felt last time. Guided player, breathing and labour prep, contraction timer, week-by-week baby guide, postpartum core and pelvic floor programme, workout builder, weekly schedule, meal plans with recipes and a grocery list, plus a baby bath-time game. Not medical advice.'),
+  ja=('ミスター・ビーン・フィットネス：ママ編','妊活・妊娠中・産後のエクササイズ','コーチのミスター・ビーンが、妊活・妊娠の週数ごと・産後の回復に合わせて安全な5〜15分のセッションを作り、前回の感想に合わせて調整します。ガイド付きプレーヤー、呼吸とお産の準備、陣痛タイマー、週ごとの赤ちゃんガイド、産後の体幹・骨盤底プログラム、オリジナルメニュー作成、週間スケジュール、献立・レシピ・買い物リスト、沐浴ゲームつき。医療アドバイスではありません。')),
  dict(id='powerbean', new=True, cat='puz', pos='50% 50%',
   en=('Power Bean Fitness','Foot & calf trainer','Coach Mr Bean guides daily foot, ankle and calf workouts on a split balance board. 10-day injury programs, a guided player, effort and pain feedback that adjusts your level, weekly schedule and streaks, balance tests, progress rings and a physio summary. Not medical advice.'),
   ja=('パワービーン・フィットネス','足とふくらはぎのトレーナー','コーチのミスター・ビーンが、スプリット・バランスボードを使った毎日の足・足首・ふくらはぎトレーニングをガイド。10日間の症状別プログラム、ガイド付きプレーヤー、きつさと痛みでレベルを自動調整、週間スケジュールと連続記録、バランステスト、進捗リング、理学療法士向けサマリー。医療アドバイスではありません。')),

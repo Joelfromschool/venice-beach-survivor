@@ -36,7 +36,7 @@ Object.assign(T.en,{
  snacks:['Yogurt & fruit','Rice ball','Nuts (small handful)','Cheese & crackers','Edamame','Banana & milk','Sweet potato','Mixed nuts & dried fruit'],goalsT:'What would you like help with?',goalsS:'Pick any. Your daily plan leans towards these.',g_energy:'More energy',g_aches:'Ease aches',g_birth:'Prepare for birth',g_core:'Core & pelvic floor',g_calm:'Calm & sleep',g_strong:'Stay strong',
  levelT:'How active are you right now?',lvNew:'Just starting',lvNewS:'Little or no exercise lately',lvActive:'Already active',lvActiveS:'Exercising most weeks',
  planT:'Plan your week',planS:'Which days suit you? Short sessions on 3–5 days a week work well.',remQ:'Remind me on these days',stepOf:function(a,b){return 'Step '+a+' of '+b},
- cookSafe:'Cook meat, fish and eggs all the way through.'
+ calmN:'calm sessions',calmTag:'Calm',calmStreak:'(count towards your streak)',cookSafe:'Cook meat, fish and eggs all the way through.'
 });
 Object.assign(T.ja,{
  rest:'休けい',upNext:'次の運動',addRest:'+10秒',prevB:'ひとつ前へ',
@@ -72,6 +72,6 @@ Object.assign(T.ja,{
  snacks:['ヨーグルトとフルーツ','おにぎり','ナッツひとつかみ','チーズとクラッカー','枝豆','バナナと牛乳','ふかし芋','ナッツとドライフルーツ'],goalsT:'どんなサポートがほしいですか？',goalsS:'いくつでも。毎日のプランに反映します。',g_energy:'元気がほしい',g_aches:'痛みをやわらげたい',g_birth:'お産にそなえたい',g_core:'体幹と骨盤底',g_calm:'リラックスと睡眠',g_strong:'体力を保ちたい',
  levelT:'いまの運動習慣は？',lvNew:'これから始める',lvNewS:'最近ほとんど運動していない',lvActive:'運動している',lvActiveS:'ほぼ毎週運動している',
  planT:'1週間の予定',planS:'運動する曜日は？短いセッションを週3〜5日がおすすめです。',remQ:'この曜日にリマインダー',stepOf:function(a,b){return 'ステップ '+a+' / '+b},
- cookSafe:'肉・魚・卵は中までしっかり加熱しましょう。'
+ calmN:'回のリラックス',calmTag:'リラックス',calmStreak:'（連続記録にカウント）',cookSafe:'肉・魚・卵は中までしっかり加熱しましょう。'
 });
 })();
