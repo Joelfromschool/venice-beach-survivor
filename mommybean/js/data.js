@@ -22,7 +22,8 @@ D.weekNote=function(w,lang){
  else {en='Full term is near. Gentle walks, ball circles, long-exhale breathing and pelvic floor release help you feel ready.';ja='正期産が近づいています。やさしい散歩、ボール回し、長くはく呼吸、骨盤底のリリースで準備を。'}
  return lang==='ja'?ja:en;
 };
-D.tri=function(w){return w<=13?1:w<=27?2:3};
+D.triEnd=function(){return window.MB_TRI==='jp'?15:13};
+D.tri=function(w){return w<=D.triEnd()?1:w<=27?2:3};
 D.triFocus={1:{en:'Keep moving gently, build the pelvic floor habit, protect your energy.',ja:'やさしく動き続け、骨盤底のクセづけ、エネルギーを大切に。'},
  2:{en:'Strength for legs, glutes and upper back, posture, balance-safe moves. No lying flat from week 16.',ja:'脚・お尻・背中上部の筋力、姿勢、転びにくい運動。16週からはあおむけを避けます。'},
  3:{en:'Comfort, mobility, breathing, pelvic floor release and birth preparation. Lighter effort is fine.',ja:'快適さ・柔軟性・呼吸・骨盤底のリリース・お産の準備。軽めでOK。'}};

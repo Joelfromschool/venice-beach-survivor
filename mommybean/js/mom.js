@@ -159,7 +159,7 @@ var INSET={
    '<circle r="9" fill="none" stroke="'+AR+'" stroke-width="1.6"><animate attributeName="r" values="7;12;7" dur="'+(d/2)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="'+(d/2)+'s" repeatCount="indefinite"/></circle></g>';
   return g+th}
 };
-function insetSvg(name,dur,x,y){if(!INSET[name])return '';return '<g transform="translate('+x+','+y+')"><circle r="31" fill="#fff" stroke="'+OL+'" stroke-width="2.2"/><clipPath id="icl'+UID+'"><circle r="29"/></clipPath><g clip-path="url(#icl'+UID+')">'+INSET[name](dur)+'</g></g>'}
+function insetSvg(name,dur,x,y,sc){if(!INSET[name])return '';return '<g transform="translate('+x+','+y+') scale('+(sc||1.18)+')"><circle r="31" fill="#fff" stroke="'+OL+'" stroke-width="2.2"/><clipPath id="icl'+UID+'"><circle r="29"/></clipPath><g clip-path="url(#icl'+UID+')">'+INSET[name](dur)+'</g></g>'}
 /* main render */
 function render(spec,opt){
  opt=opt||{};var id='m'+(++UID),bump=opt.bump!=null?opt.bump:0,dur=spec.dur||3,flip=!!spec.flip,gy=152;
@@ -174,8 +174,8 @@ function render(spec,opt){
  var v=js[0].v,s='';
  // scene
  var bg=opt.bg||'#fff3c8';
- s+='<rect width="240" height="170" rx="18" fill="'+bg+'"/><circle cx="'+cx+'" cy="84" r="62" fill="#fffaf0" opacity=".9"/>';
- s+='<rect x="0" y="'+gy+'" width="240" height="18" fill="'+FL+'"/><line x1="0" y1="'+gy+'" x2="240" y2="'+gy+'" stroke="#e2cf98" stroke-width="2"/>';
+ if(spec.zoom&&!opt.thumb)s+='<rect x="-80" y="-80" width="400" height="330" fill="'+bg+'"/>';s+='<rect width="240" height="170" rx="18" fill="'+bg+'"/><circle cx="'+cx+'" cy="84" r="62" fill="#fffaf0" opacity=".9"/>';
+ s+='<rect x="'+(spec.zoom?-80:0)+'" y="'+gy+'" width="'+(spec.zoom?400:240)+'" height="'+(spec.zoom?60:18)+'" fill="'+FL+'"/><line x1="0" y1="'+gy+'" x2="240" y2="'+gy+'" stroke="#e2cf98" stroke-width="2"/>';
  (spec.props||[]).forEach(function(pn){if(pn==='ballFront')s+=PROPS.ball(js[0],o);else if(PROPS[pn])s+=PROPS[pn](flip?mirrorJ(js[0]):js[0],o)});
  function mirrorJ(J){return J}
  function drawFig(js,v,face,headBehind,bump,hstyle){var D=function(f){return js.map(f)},fig='';
@@ -221,7 +221,7 @@ function render(spec,opt){
  return fig}
  var D=function(f){return js.map(f)};
  // partner figure (behind), hands IK'd onto mom's bump
- var pjs=null;if(spec.partner&&!opt.thumb){var pk=spec.partner.kf.slice();if(pk.length>1&&!spec.noLoop)pk.push(pk[0]);pjs=pk.map(function(p,i){var J=fk(p,0);return shift(J,cx+(spec.partner.dx||22)-J.P[0],gy-lowY(J)+(p.lift||0))});
+ var pjs=null;if(spec.partner&&!opt.thumb){var pk=spec.partner.kf.slice();if(pk.length>1&&!spec.noLoop)pk.push(pk[0]);var psc=spec.partner.scale||1;pjs=pk.map(function(p,i){var J=fk(p,0);J=shift(J,cx+(spec.partner.dx||22)-J.P[0],gy-lowY(J)+(p.lift||0));if(psc!==1){var ox=J.P[0];each(J,function(k,q){q[0]=ox+(q[0]-ox)*psc;q[1]=gy+(q[1]-gy)*psc})}return J});
   pjs.forEach(function(J,i){var m=js[i]||js[0],c=bumpC(m);ik(J,'L',[c[0]+2,c[1]-3],1);ik(J,'R',[c[0]+13,c[1]+3],-1)});}
  if(spec.handsTo){var ho=spec.handsOff||[[0,0],[0,0]];js.forEach(function(J){var T=J[spec.handsTo];if(!T)return;ik(J,'N',[T[0]+ho[0][0],T[1]+ho[0][1]],spec.bend||1);ik(J,'F',[T[0]+ho[1][0],T[1]+ho[1][1]],spec.bend||1)})}
  if(spec.handsOn==='bump')js.forEach(function(J){var c=bumpC(J),rx=7+(J.bump||0)*0.55;ik(J,'L',[c[0]-rx+4,c[1]+2],1);ik(J,'R',[c[0]+rx-8,c[1]+5],-1)});
@@ -246,10 +246,11 @@ function render(spec,opt){
  (spec.arrows||[]).forEach(function(a){s+='<path d="'+a+'" '+st(AR,3.5)+' marker-end="url(#ah'+id+')" opacity=".9"/>'});
  if(spec.circ)spec.circ.forEach(function(k){var xs=0,ys=0,nn=0;js.forEach(function(J){if(J[k]){xs+=J[k][0];ys+=J[k][1];nn++}});if(!nn)return;var X0=xs/nn,Y0=ys/nn-4;if(flip)X0=2*cx-X0;var r=16,sd=X0<cx?-1:1;X0+=sd*8;function P(a){var t=a*Math.PI/180;return r1(X0+sd*Math.cos(t)*r)+','+r1(Y0-Math.sin(t)*r)}s+='<path d="M'+P(150)+' A'+r+','+r+' 0 1,'+(sd>0?1:0)+' '+P(-120)+'" '+st(AR,3)+' marker-end="url(#ah'+id+')" opacity=".85"/>'});
  if(spec.pulse&&js[0][spec.pulse]){var pp=js[0][spec.pulse],ppx=flip?2*cx-pp[0]:pp[0];s+='<circle cx="'+r1(ppx)+'" cy="'+r1(pp[1]-4)+'" r="6" fill="none" stroke="'+AR+'" stroke-width="2.4"><animate attributeName="r" values="4;12;4" dur="'+(spec.dur||4)+'s" repeatCount="indefinite"/><animate attributeName="opacity" values=".95;.1;.95" dur="'+(spec.dur||4)+'s" repeatCount="indefinite"/></circle>'}
- if(spec.inset)s+=insetSvg(spec.inset,spec.dur||3,spec.insetX||202,spec.insetY||38);
+ if(spec.inset)s+=insetSvg(spec.inset,spec.dur||3,Math.min(spec.insetX||200,201),Math.max(spec.insetY||40,39),spec.insetS);
  if(spec.label)s+='<text x="120" y="20" font-size="11" font-weight="800" fill="#7a4a2b" text-anchor="middle" font-family="system-ui,sans-serif">'+spec.label+'</text>';
  if(spec.breath)s+='<g transform="translate('+(spec.partner?cx-44:cx+(flip?-36:36))+',40)"><circle r="6" fill="#bfe6ff" opacity=".8"><animate attributeName="r" values="4;11;4" dur="'+(spec.dur||6)+'s" repeatCount="indefinite"/></circle></g>';
- return '<svg class="ill mom" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><defs><marker id="ah'+id+'" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker><marker id="ahI" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker></defs>'+s+'</svg>';
+ var z=(!opt.thumb&&spec.zoom)||1,vb=z===1?'0 0 240 170':r1(120-120/z)+' '+r1(gy+8-(gy+8)/z)+' '+r1(240/z)+' '+r1(170/z);
+ return '<svg class="ill mom" viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"><defs><marker id="ah'+id+'" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker><marker id="ahI" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="'+AR+'"/></marker></defs>'+s+'</svg>';
 }
 window.MOM={render:render,fk:fk};
 })();
