@@ -385,3 +385,14 @@ html[data-theme=dark] .scard{background:var(--card)!important}
 .wd.pl i{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--pk2)}.wd.dn i{background:var(--mn);color:#fff;box-shadow:none}.wd.td small{color:var(--pkd)}.wd.td i{outline:2.5px solid var(--pkd);outline-offset:2px}
 .lnkb{font-size:13px;font-weight:900;color:var(--pkd)}
 .dpick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.dpick button{height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:900}.dpick button.sel{background:var(--pk);border-color:var(--pk);color:#fff}
+/* ===== v1.7 nutrition ===== */
+.mday.today{box-shadow:0 0 0 2.5px var(--pk2),0 6px 18px #0000000d}
+.mrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 0;border-top:1.5px dashed var(--line);font-size:14px;font-weight:700}
+.mrow .k{flex:0 0 64px;font-size:11px;font-weight:900;color:var(--mute);text-transform:uppercase}.mrow .ic{font-size:20px}
+.rcard{min-height:130px}
+/* ===== v2.0 onboarding ===== */
+.obdots{flex:1;display:flex;gap:5px;justify-content:center}.obdots i{width:8px;height:8px;border-radius:4px;background:var(--track2);transition:all .3s}.obdots i.on{background:var(--pk2)}.obdots i.cur{width:22px;background:var(--pk)}
+.obbody{animation:ovIn .32s cubic-bezier(.2,.9,.25,1)}
+.gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gpick button{display:flex;align-items:center;gap:8px;min-height:58px;padding:8px 10px;border-radius:16px;background:var(--card);border:2.5px solid var(--line);font-weight:800;font-size:14px;text-align:left;line-height:1.2}
+.gpick button span{font-size:24px}.gpick button.sel{border-color:var(--pk);background:var(--pkbg)}

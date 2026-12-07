@@ -29,7 +29,14 @@ Object.assign(T.en,{
  nm:['My workout','Morning flow','Lunch break','Evening calm','Strong legs','Core & floor','Back care','Quick 5'],
  skipped:function(n){return n+' moves skipped (not for your stage now)'},
  schedT:'My week',schedS:'Pick your workout days. Reminders follow this plan.',schedDone:function(a,b){return a+' of '+b+' planned days done'},schedNone:'Plan your week',schedEdit:'Edit plan',daysShort:['M','T','W','T','F','S','S'],daysLong:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],schedEvery:'Every day',restDay:'Rest day',
- remDays:'Reminder days'
+ remDays:'Reminder days',
+ fdToday:'Today',fdPlan:'Meal plan',fdRec:'Recipes',fdGroc:'Grocery',planWeek:'This week\'s meal plan',planSub:'Japanese-style home cooking matched to your stage. Swap any day.',snack:'Snack',swap:'Swap',
+ nut_iron:'Iron',nut_calcium:'Calcium',nut_folate:'Folate',nut_protein:'Protein',nut_dha:'DHA / fish',nut_fibre:'Fibre',nut_easy:'Easy on nausea',nutAll:'All',
+ ingr:'Ingredients',steps:'Steps',addGroc:'Add to grocery list',inGroc:'In your grocery list',grocT:'Grocery list',grocSub:'From this week\'s meal plan and recipes you added.',grocClear:'Clear ticked',grocEmpty:'Your list is empty.',grocAdded:'Added to grocery list',
+ snacks:['Yogurt & fruit','Rice ball','Nuts (small handful)','Cheese & crackers','Edamame','Banana & milk','Sweet potato','Mixed nuts & dried fruit'],goalsT:'What would you like help with?',goalsS:'Pick any. Your daily plan leans towards these.',g_energy:'More energy',g_aches:'Ease aches',g_birth:'Prepare for birth',g_core:'Core & pelvic floor',g_calm:'Calm & sleep',g_strong:'Stay strong',
+ levelT:'How active are you right now?',lvNew:'Just starting',lvNewS:'Little or no exercise lately',lvActive:'Already active',lvActiveS:'Exercising most weeks',
+ planT:'Plan your week',planS:'Which days suit you? Short sessions on 3–5 days a week work well.',remQ:'Remind me on these days',stepOf:function(a,b){return 'Step '+a+' of '+b},
+ cookSafe:'Cook meat, fish and eggs all the way through.'
 });
 Object.assign(T.ja,{
  rest:'休けい',upNext:'次の運動',addRest:'+10秒',prevB:'ひとつ前へ',
@@ -58,6 +65,13 @@ Object.assign(T.ja,{
  nm:['マイ運動','朝のストレッチ','お昼休み','夜のリラックス','脚を強く','体幹と骨盤底','腰ケア','5分クイック'],
  skipped:function(n){return n+'種目はいまの時期に合わないため省きました'},
  schedT:'今週の予定',schedS:'運動する曜日を選びましょう。リマインダーもこの予定に合わせます。',schedDone:function(a,b){return '予定'+b+'日中'+a+'日 達成'},schedNone:'1週間の予定を立てる',schedEdit:'予定を編集',daysShort:['月','火','水','木','金','土','日'],daysLong:['月','火','水','木','金','土','日'],schedEvery:'毎日',restDay:'おやすみの日',
- remDays:'リマインダーの曜日'
+ remDays:'リマインダーの曜日',
+ fdToday:'今日',fdPlan:'献立',fdRec:'レシピ',fdGroc:'買い物',planWeek:'今週の献立',planSub:'時期に合わせた和の家庭料理。日ごとに入れかえられます。',snack:'おやつ',swap:'入れかえ',
+ nut_iron:'鉄',nut_calcium:'カルシウム',nut_folate:'葉酸',nut_protein:'たんぱく質',nut_dha:'DHA・魚',nut_fibre:'食物繊維',nut_easy:'つわりでも食べやすい',nutAll:'すべて',
+ ingr:'材料',steps:'作り方',addGroc:'買い物リストに追加',inGroc:'買い物リストに追加済み',grocT:'買い物リスト',grocSub:'今週の献立と、追加したレシピから。',grocClear:'チェック済みを消す',grocEmpty:'リストは空です。',grocAdded:'買い物リストに追加しました',
+ snacks:['ヨーグルトとフルーツ','おにぎり','ナッツひとつかみ','チーズとクラッカー','枝豆','バナナと牛乳','ふかし芋','ナッツとドライフルーツ'],goalsT:'どんなサポートがほしいですか？',goalsS:'いくつでも。毎日のプランに反映します。',g_energy:'元気がほしい',g_aches:'痛みをやわらげたい',g_birth:'お産にそなえたい',g_core:'体幹と骨盤底',g_calm:'リラックスと睡眠',g_strong:'体力を保ちたい',
+ levelT:'いまの運動習慣は？',lvNew:'これから始める',lvNewS:'最近ほとんど運動していない',lvActive:'運動している',lvActiveS:'ほぼ毎週運動している',
+ planT:'1週間の予定',planS:'運動する曜日は？短いセッションを週3〜5日がおすすめです。',remQ:'この曜日にリマインダー',stepOf:function(a,b){return 'ステップ '+a+' / '+b},
+ cookSafe:'肉・魚・卵は中までしっかり加熱しましょう。'
 });
 })();
