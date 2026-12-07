@@ -165,7 +165,7 @@ function vToday(){
  else {h+='<div class="phases">'+[0,1,2,3].map(function(i){return '<i class="'+(i<c.phase?'on':i===c.phase?'cur':'')+'"></i>'}).join('')+'</div><div class="muted small"><b>'+l.phasePP[c.phase]+'</b></div>'}
  h+='</div></div>';
  var tip=c.stage==='ttc'?l.ttcTip:c.stage==='preg'?D.weekNote(c.week,S.lang):l.ppNote(c.week,c.cs);
- h+=coach(c.stage==='preg'?'wink':'cheer',esc(tip));
+ h+=coach(c.stage==='preg'?'wink':'cheer',esc(tip));if(PRO.weekCard)h+=PRO.weekCard(c);if(PRO.toolsRow)h+=PRO.toolsRow(c);
  var done=doneOn(today()).length,plan=buildPlan({again:done?String(done):''});
  h+='<div class="card"><div class="row"><h3 class="grow">'+(done?l.alsoDone:l.today)+'</h3><span class="tm">'+Math.round(plan.total/60)+' '+l.minutes+' · '+plan.items.length+' '+l.moves+'</span></div>';
  h+='<div class="seg">'+[5,10,15].map(function(m){return '<button data-act="len" data-v="'+m+'" class="'+(S.len===m?'sel':'')+'">'+m+' '+l.minutes+'</button>'}).join('')+'</div>';
@@ -176,7 +176,7 @@ function vToday(){
  if(c.stage!=='ttc')h+='<p class="disc">'+l.talk+'</p>';
  h+='</div>';
  if(c.stage==='preg'&&c.week>=37)h+='<button class="card row pk" data-act="arrived" style="width:100%;text-align:left"><span style="font-size:34px">👶</span><div class="grow"><h3>'+l.arrivedT+'</h3><p class="muted small">'+l.arrivedS+'</p></div><span class="chev">›</span></button>';
- if(c.stage==='preg'&&c.week>=24)h+='<button class="card row" data-act="kick" style="width:100%;text-align:left"><span style="font-size:34px">👣</span><div class="grow"><h3>'+l.kick+'</h3><p class="muted small">'+l.kickSub+'</p></div><span class="chev">›</span></button>';
+ 
  h+='<div class="card pk"><div class="row"><img src="art/bb_towel.webp?v='+BUILD+'" alt="" style="width:76px;flex:none"><div class="grow"><h3>'+l.bath+'</h3><p class="muted small">'+l.bathSub+'</p>'+(S.bath.best!=null?'<p class="small"><b>'+l.bathBest+': '+S.bath.best+'% '+'★'.repeat(S.bath.stars||0)+'</b></p>':'')+'</div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="bathlearn">'+l.learnSteps+'</button><button class="btn" data-act="bath">'+l.play+' 🛁</button></div></div>';
  h+=logCard();
  var nk=nutKey(),nd=S.water[today()]||0,goal=D.nut[nk].water;
@@ -251,6 +251,7 @@ function vProg(){
  var pts=[];for(var j=13;j>=0;j--){var dsj=addDays(t0,-j),g=S.log[dsj];pts.push(g&&g.mood?g.mood:null)}
  var sv='<svg class="chart" viewBox="0 0 280 90"><rect width="280" height="90" rx="12" fill="#fff8ec"/>';var path='';pts.forEach(function(v,i){if(v==null)return;var x=12+i*(256/13),yy=78-(v-1)*15;sv+='<circle cx="'+x+'" cy="'+yy+'" r="5" fill="#ff7f8f"/>';path+=(path?'L':'M')+x+','+yy});sv+=(path?'<path d="'+path+'" fill="none" stroke="#ff9aa6" stroke-width="2.5"/>':'')+'</svg>';
  var cnt={};Object.keys(S.log).forEach(function(k2){(S.log[k2].sym||[]).forEach(function(s){cnt[s]=(cnt[s]||0)+1})});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,4);
+ if(PRO.badgesCard)h+=PRO.badgesCard();if(PRO.historyCard)h+=PRO.historyCard();
  h+='<div class="card"><h3>'+l.moodT+'</h3>'+(pts.some(function(v){return v!=null})?sv:'<p class="muted">'+l.noLog+'</p>')+(top.length?'<p class="muted small" style="margin-top:6px"><b>'+l.symT+':</b> '+top.map(function(s){return l.syms[s]+' ('+cnt[s]+')'}).join(', ')+'</p>':'')+'</div>';
  if(c.stage==='preg'){
   var sz=D.size[Math.min(40,c.week)];
@@ -281,6 +282,7 @@ function vMore(){
  h+='<div class="card"><h3>🔔 '+l.remind+'</h3><p class="muted small">'+l.remS+'</p><div class="opt"><div class="grow"><b>'+l.remind+'</b></div><button class="tog '+(S.rem.on?'on':'')+'" data-act="rem" aria-label="'+l.remind+'"></button></div>'+
   '<div class="opt"><div class="grow"><b>'+l.time+'</b></div><button class="btn ghost sm" data-act="remt" data-v="-30">−</button><b style="min-width:60px;text-align:center;font-size:18px">'+S.rem.time+'</b><button class="btn ghost sm" data-act="remt" data-v="30">＋</button></div>'+
   '<div class="row" style="margin-top:8px">'+(window.Notification&&Notification.permission!=='granted'?'<button class="btn ghost sm" data-act="notif">'+l.notif+'</button>':'<span class="tag mn">'+(window.Notification?l.remOn:l.remNo)+'</span>')+'<button class="btn ghost sm" data-act="ics">📅 '+l.ics+'</button></div></div>';
+ if(PRO.toolsRow)h+='<div class="card"><h3>🧰 '+l.tools+'</h3>'+PRO.toolsRow(c)+'</div>';
  h+='<div class="card"><h3>🛁 '+l.bath+'</h3><div class="row"><button class="btn ghost" data-act="bathlearn">'+l.learnSteps+'</button><button class="btn" data-act="bath">'+l.play+'</button></div></div>';
  h+='<div class="card"><h3>💾 '+l.exportT+'</h3><div class="row"><button class="btn ghost sm" data-act="export">'+l.exportB+'</button><button class="btn ghost sm" data-act="import">'+l.importB+'</button></div></div>';
  h+='<div class="card"><h3>🎮 '+l.cheatL+'</h3><div class="cheat"><div class="disp" id="cheatDisp">'+esc(cheatBuf)+'</div><button class="btn sm" data-act="cheatgo">'+l.enter+'</button><button class="btn ghost sm" data-act="cheatclr">'+l.clear+'</button><div class="keys">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(ch){return '<button data-act="ck" data-v="'+ch+'">'+ch+'</button>'}).join('')+'</div></div></div>';
@@ -615,6 +617,7 @@ document.addEventListener('click',function(e){
   case 'intro':intro(false);break;
   case 'ck':if(cheatBuf.length<12)cheatBuf+=v;var cd=$('cheatDisp');if(cd)cd.textContent=cheatBuf;if(S.sound)AU.beep('tap');break;
   case 'cheatclr':cheatBuf='';var cd2=$('cheatDisp');if(cd2)cd2.textContent='';break;
+  default:if(PRO.act)PRO.act(a,v,b,e);break;
   case 'cheatgo':if(cheatBuf==='AMSABABY'){S.unlocked=true;demo();save();toast(l.cheatOk);AU.beep('star');cheatBuf='';render()}else{toast(l.cheatBad);cheatBuf='';render()}break;
   case 'reset':sheet('<h3>'+l.reset+'</h3><p class="muted">'+l.resetQ+'</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close">'+l.no+'</button><button class="btn" data-act="resetyes">'+l.yes+'</button></div>');break;
   case 'resetyes':Object.keys(localStorage).forEach(function(k){if(k.indexOf(PHK)===0)localStorage.removeItem(k)});var lang=S.lang;S=fresh();S.lang=lang;S.introSeen=true;save();closeTop();THC={};mvF='me';setTab('today');onboard();break;
@@ -645,6 +648,8 @@ setInterval(chk,60000);setTimeout(chk,1500);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js?v='+BUILD).catch(function(){});
 /* ---------------- boot ---------------- */
 try{history.replaceState({mb:1,tab:'today',n:0},'')}catch(e){}
+window.MB_API={S:function(){return S},save:save,L:L,tx:tx,esc:esc,ctx:ctx,sheet:sheet,navPush:navPush,navBack:navBack,navDropGroup:navDropGroup,closeTop:closeTop,topIsSheet:topIsSheet,render:render,toast:toast,coach:coach,fmtDate:fmtDate,fmtT:fmtT,today:today,addDays:addDays,daysBetween:daysBetween,illOf:illOf,thumbOf:thumbOf,catTag:catTag,startSession:startSession,elig:elig,setTab:setTab,bimg:bimg,say:say,buzz:buzz,layer:layer,BUILD:BUILD,doneDays:doneDays,doneOn:doneOn,streak:streak,totalMin:totalMin,doseText:doseText,mk:mk,planTotal:planTotal,itemTotal:itemTotal,stageLabel:stageLabel,tab:function(){return tab},AU:AU,X:X,D:D,warnSheet:warnSheet,kickOpen:kickOpen,bathOpen:bathOpen,exSheet:exSheet,triMode:triMode,adapt:adapt,mvF:function(v){if(v!=null)mvF=v;return mvF}};
+var PRO=window.MB_PRO||{};
 window.__mb={nav:function(){return {L:NAV.L.map(function(x){return x.grp}),skip:NAV.skip,tab:tab,st:history.state,len:history.length}},S:function(){return S},buildPlan:buildPlan,ctx:ctx,elig:elig,setTab:setTab,preview:preview,demo:function(){demo();save()},speed:function(v){SPEED=v},onboard:onboard,intro:intro,fbSheet:function(){feedbackSheet({secs:600,ids:['a','b','c']})},render:render,start:startSession};
 setTab('today');
 if(!S.introSeen)intro(true);else if(!S.onboarded)onboard();
