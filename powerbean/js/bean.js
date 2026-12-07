@@ -151,6 +151,7 @@ function render(sp,o){
     if(f.deep!=null){hy=anN[1]-45+f.deep*25;hx=anN[0]-2-f.deep*14}
     var farA=null,farFoot=null,farTh=0;
     if(st==='single'){var hip0=[hx,hy-jump];farA=[hx-22+(f.fl||0)*-6,hy+24-jump-(f.fl||0)*6];
+     if(sp.fp==='front')farA=[hx+22,hy+30-jump];else if(sp.fp==='knee')farA=[hx+14,hy+24-jump];else if(sp.fp==='low')farA=[hx-10,hy+40-jump];
      if(f.plane!=null){var pu=f.plane;farA=[hx-22-pu*24,hy+24-pu*22]}
      if(f.deep!=null){var du=f.deep;farA=[hx-10+du*52,hy+30-du*24]}}
     else if(st==='double'){farA=[bx-30,G-8];}
@@ -187,7 +188,7 @@ function render(sp,o){
     var Hh=[hx,hy-jump];anN=[anN[0],anN[1]-jump];fN2=fN2.map(function(q){return [q[0],q[1]-jump]});
     out.legN.push(ptsD([Hh,ik(Hh,anN,24,24,1),anN]));out.footN.push(ptsD(fN2,1));
     var Hf=[Hh[0]-2,Hh[1]];
-    if(st==='single'){var fa2=[farA[0],farA[1]];out.legF.push(ptsD([Hf,ik(Hf,fa2,24,24,1),fa2]));out.footF.push(ptsD(f.deep!=null&&f.deep>.4?footSide([fa2[0]+17,fa2[1]-4],-20):footSide([fa2[0]+15,fa2[1]+10],38+(f.plane||0)*40),1))}
+    if(st==='single'){var fa2=[farA[0],farA[1]];out.legF.push(ptsD([Hf,ik(Hf,fa2,24,24,1),fa2]));out.footF.push(ptsD(f.deep!=null&&f.deep>.4?footSide([fa2[0]+17,fa2[1]-4],-20):(sp.fp==='front'||sp.fp==='knee'?footSide([fa2[0]+15,fa2[1]+6],6):footSide([fa2[0]+15,fa2[1]+10],38+(f.plane||0)*40)),1))}
     else {var fb2=[farA[0]+14,G];var th2=farTh;if(st==='double'&&f.raise)th2=f.raise;var fa3=ankleSide(fb2,th2);out.legF.push(ptsD([Hf,ik(Hf,fa3,24,24,1),fa3]));out.footF.push(ptsD(footSide(fb2,th2),1))}
     out.body.push([Hh[0],Hh[1],lean]);
    }
@@ -209,9 +210,10 @@ function render(sp,o){
    if(st==='single'||st==='seated'){
     var fl=f.fl||0,rc=f.reach,ru=f.ru||0;
     var aR=[hR[0]+8+fl*16,hR[1]+30-fl*4];
+    var FP=sp.fp,kRx=null;if(FP==='side'){aR=[hR[0]+30,hR[1]+28];kRx=[hR[0]+18,hR[1]+12]}else if(FP==='knee'){aR=[hR[0]+5,hR[1]+30];kRx=[hR[0]+9,hR[1]+9]}else if(FP==='cross'){aR=[hR[0]-8,hR[1]+36];kRx=[hR[0]+8,hR[1]+18]}else if(FP==='low'){aR=[hR[0]+14,hR[1]+40];kRx=[hR[0]+9,hR[1]+20]}
     if(rc!=null){var dirs=[[22,8],[30,30],[-6,34]];aR=[hR[0]+4+dirs[rc][0]*ru,hR[1]+34-ru*2];if(rc===2)aR=[hR[0]+2,hR[1]+36+ru*0];}
     if(f.hike!=null)aR=[hR[0]+3,hR[1]+33];
-    var kR=[lerp(hR[0],aR[0],.5)+6,lerp(hR[1],aR[1],.5)-4];
+    var kR=[lerp(hR[0],aR[0],.5)+6,lerp(hR[1],aR[1],.5)-4];if(kRx&&rc==null&&!f.tree&&!fl)kR=kRx;
     if(f.tree){aR=[kL[0]+7,kL[1]+2];kR=[hR[0]+26,hR[1]+20]}
     out.legF.push(ptsD([hR,kR,aR]));out.footF.push(ptsD(footFront(aR,f.tree?-70:10),1));
    }else{ // double: right foot on the floor beside the board
