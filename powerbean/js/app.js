@@ -1,4 +1,4 @@
-/* Power Bean Fitness v2.1.0: app logic (Today, session player, check-ins, progress analysis, options) */
+/* Power Bean Fitness v2.1.1: app logic (Today, session player, check-ins, progress analysis, options) */
 (function(){
 "use strict";
 var BUILD=window.__BUILD__||'v1.0.0',V='?v='+BUILD;
@@ -1523,9 +1523,9 @@ function drawPlayer(full){
   var ni=nextItemIdx(),nit=ni!=null?P.plan.items[ni]:null,nx=nit?X[nit.id]:null;
   ov.innerHTML='<div class="ptop"><button class="x" data-act="ppause" aria-label="'+l.pause+'">'+ICO.close+'</button><div class="segs">'+P.plan.items.map(function(_,i){return '<i class="'+(i<st.i?'dn':'')+'"><b id="sg'+i+'"></b></i>'}).join('')+'</div><div class="ptotal" id="ptot"></div></div>'+
    '<div class="pstage">'+illOf(x,sd==='L'?'L':null)+side+'<span class="pcount">'+l.ofN(st.i+1,P.plan.items.length)+'</span></div>'+
-   '<div class="pbody"><div class="pst" id="pst"></div><div class="pname">'+t.n+(it.bonus?' ＋':'')+'</div><div class="ptags">'+tagsShort(x)+'</div>'+
+   '<div class="pbody"><div class="pst" id="pst" aria-live="polite"></div><div class="pname" aria-live="polite">'+t.n+(it.bonus?' ＋':'')+'</div><div class="ptags">'+tagsShort(x)+'</div>'+
    '<div class="pmid"><div class="ring" id="pringw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="rbg" fill="none" stroke-width="10"/><circle id="pring" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num"><span id="pnum">0</span></div></div>'+
-   '<div class="pside"><div class="reps" id="preps"></div><div class="pcue"><img id="pbean" src="'+bimg('idle')+'" alt=""><span id="pcue"></span></div></div></div>'+
+   '<div class="pside"><div class="reps" id="preps"></div><div class="pcue"><img id="pbean" src="'+bimg('idle')+'" alt=""><span id="pcue" aria-live="polite"></span></div></div></div>'+
    (nx?'<div class="pnext"><span class="th">'+thumbOf(nx)+'</span><span class="grow"><small>'+l.upNext+'</small><b>'+tx(nx).n+'</b></span><em>'+doseText(nit)+'</em></div>':'<div class="pnext last"><span class="grow"><b>🏁 '+l.lastOne+'</b></span></div>')+'</div>'+
    '<div class="pctl"><button class="pcs" data-act="pprev" aria-label="'+l.prevL+'">'+ICO.prev+'</button><button class="pcp" data-act="ppause" id="pbtn2" aria-label="'+l.pause+'">'+ICO.pause+'</button><button class="pcs" data-act="pskip" aria-label="'+l.skip+'">'+ICO.next+'</button></div>';
   if(P.paused)pauseOverlay(false,true);
