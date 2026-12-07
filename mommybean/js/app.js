@@ -136,8 +136,9 @@ function illOf(x,bump,thumb){
 var THC={};function thumbOf(x){var b=Math.round(bumpNow()/3);var k=x.id+'|'+b;if(!THC[k])THC[k]=illOf(x,b*3,1);return THC[k]}
 /* ---------------- tabs ---------------- */
 function setTab(t,fromPop){
+ if(!fromPop&&NAV.skip>0){NAV.after=function(){setTab(t)};return} // a quiet history rewind is in flight: switch once it lands
  if(!fromPop&&!NAV.L.length&&t!==tab){
-  if(t==='today'){if(NAV.tabPushed&&history.state&&history.state.mb&&history.state.tab!=='today'){NAV.tabPushed=false;history.back();return}}
+  if(t==='today'){if(NAV.tabPushed&&history.state&&history.state.mb&&history.state.tab!=='today'){NAV.tabPushed=false;NAV.toToday=1;history.back();return}}
   else if(tab==='today'&&!NAV.tabPushed){tab=t;hpush(navState(0));NAV.tabPushed=true}
   else{tab=t;history.replaceState(navState(0),'')}
  }
@@ -159,11 +160,12 @@ function doseText(it){var l=L();return it.sides==='LR'?it.secs+l.sec+' × '+l.L+
 /* ---------------- TODAY ---------------- */
 function vToday(){
  var l=L(),c=ctx(),h='';
- h+='<div class="hero"><img class="momart" src="'+momArt(c)+'" alt=""><div class="txt"><div class="stage">'+esc(stageLabel(c))+'</div><h2>'+esc(stageLine(c))+'</h2>';
+ var hh='<div class="hero"><img class="momart" src="'+momArt(c)+'" alt=""><div class="txt"><div class="stage">'+esc(stageLabel(c))+'</div><h2>'+esc(stageLine(c))+'</h2>';
  if(c.stage==='ttc'){h+='<div class="phases">'+[0,1,2].map(function(i){return '<i class="'+(i<c.phase?'on':i===c.phase?'cur':'')+'"></i>'}).join('')+'</div><div class="muted small"><b>'+l.phaseTTC[c.phase]+'</b> · '+Math.round(c.day/c.len*100)+'%</div>'}
  else if(c.stage==='preg'){var sz=D.size[Math.min(40,c.week)];h+='<div class="pbar"><b style="width:'+Math.min(100,c.week/40*100)+'%"></b></div><div class="muted small">'+(sz?l.babySize(S.lang==='ja'?sz[1]:sz[0])+(sz[2]?' · '+sz[2]+l.cm:'')+(sz[3]?' · '+sz[3]+l.g:''):'')+'</div>'}
  else {h+='<div class="phases">'+[0,1,2,3].map(function(i){return '<i class="'+(i<c.phase?'on':i===c.phase?'cur':'')+'"></i>'}).join('')+'</div><div class="muted small"><b>'+l.phasePP[c.phase]+'</b></div>'}
  h+='</div></div>';
+ h=hh+h;if(PRO.weekStrip)h+=PRO.weekStrip();
  var tip=c.stage==='ttc'?l.ttcTip:c.stage==='preg'?D.weekNote(c.week,S.lang):l.ppNote(c.week,c.cs);
  h+=coach(c.stage==='preg'?'wink':'cheer',esc(tip));if(PRO.weekCard)h+=PRO.weekCard(c);if(PRO.toolsRow)h+=PRO.toolsRow(c);
  var done=doneOn(today()).length,plan=buildPlan({again:done?String(done):''});
@@ -194,6 +196,7 @@ function waterRow(n,goal){var h='<div class="water">';for(var i=0;i<Math.max(goa
 /* ---------------- MOVES ---------------- */
 var mvF='me';
 function vMoves(){
+ if(PRO.moves)return PRO.moves();
  var l=L(),c=ctx(),all=Object.keys(X).map(function(k){return X[k]}),me=all.filter(function(x){return elig(x,c)});
  var cats=['breath','pf','mob','post','str','core','up','cardio','birth','relax'];
  var h='<div class="filters"><button data-act="mvf" data-v="me" class="'+(mvF==='me'?'sel':'')+'">⭐ '+l.forMe+'</button><button data-act="mvf" data-v="all" class="'+(mvF==='all'?'sel':'')+'">'+l.all+'</button><button data-act="mvf" data-v="hb" class="'+(mvF==='hb'?'sel':'')+'">📘 '+l.hbTag+'</button>'+cats.map(function(k){return '<button data-act="mvf" data-v="'+k+'" class="'+(mvF===k?'sel':'')+'">'+l.cats[k]+'</button>'}).join('')+'</div>';
@@ -212,7 +215,7 @@ function availHtml(x){
 }
 function exSheet(id){
  var l=L(),x=X[id],t=tx(x),c=ctx(),ok=elig(x,c);
- var h='<div class="row"><h3 class="grow">'+esc(t.n)+'</h3><button class="x" data-act="close">✕</button></div><div>'+catTag(x)+'</div>'+illOf(x);
+ var fv=!!(S.fav&&S.fav[id]);var h='<div class="row"><h3 class="grow">'+esc(t.n)+'</h3><button class="x fav '+(fv?'on':'')+'" data-act="fav" data-id="'+id+'" aria-label="'+(fv?l.favRm:l.favAdd)+'">'+(fv?'♥':'♡')+'</button><button class="x" data-act="close" aria-label="'+l.close+'">✕</button></div><div>'+catTag(x)+'</div>'+illOf(x);
  if(!ok)h+='<div class="rp warn"><b>'+l.notNow+'</b>'+(x.alt&&X[x.alt]?'<button class="btn ghost sm" data-act="ex" data-id="'+x.alt+'" style="margin-top:6px">→ '+esc(tx(X[x.alt]).n)+'</button>':'')+'</div>';
  h+='<p class="muted">'+esc(t.sub)+'</p><b class="small">'+l.how+'</b><ol class="how">'+t.how.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>';
  h+='<b class="small">'+l.cues+'</b><ul class="how">'+t.cues.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>';
@@ -306,10 +309,11 @@ function navBack(){
 function navDrop(k){k=Math.min(k,NAV.L.length);if(k<=0)return;NAV.L.splice(NAV.L.length-k,k);if(NAV.skip===0&&history.state&&history.state.mb&&history.state.n>=k){NAV.skip++;history.go(-k);clearTimeout(NAV.guard);NAV.guard=setTimeout(navFlush,700)}else history.replaceState(navState(NAV.L.length),'')}
 function navDropGroup(g){var k=0;for(var i=NAV.L.length-1;i>=0&&NAV.L[i].grp===g;i--)k++;navDrop(k)}
 function navPopTop(){var t=NAV.L[NAV.L.length-1];if(!t)return;try{t.close()}catch(e){}navDrop(1)}
-function navFlush(){NAV.skip=0;var q=NAV.q;NAV.q=[];q.forEach(function(st){st.tab=tab;hpush(st)})}
+function navFlush(){NAV.skip=0;var q=NAV.q;NAV.q=[];q.forEach(function(st){st.tab=tab;hpush(st)});var af=NAV.after;NAV.after=null;if(af)af()}
 window.addEventListener('popstate',function(e){
  if(NAV.skip>0){NAV.skip--;if(!NAV.skip){clearTimeout(NAV.guard);navFlush()}return}
  var st=e.state&&e.state.mb?e.state:{n:0,tab:'today'};
+ if(NAV.toToday){if(e.state&&e.state.mb&&st.tab!=='today'&&st.n<=NAV.L.length&&NAV.toToday<12){NAV.toToday++;history.back();return}NAV.toToday=0} // skip stale tab entries on the way home
  while(NAV.L.length>st.n){var t=NAV.L.pop();try{t.close()}catch(er){}}
  if(st.n>NAV.L.length)history.replaceState(navState(NAV.L.length),''); // forward into a screen that is gone
  NAV.tabPushed=!NAV.L.length&&st.tab!=='today';
@@ -326,7 +330,7 @@ function startSession(o){
  var go=function(){
   var plan=buildPlan({easy:o.easy,again:doneOn(today()).length?String(doneOn(today()).length):''}),steps=[];
   plan=o.plan||plan;plan.items.forEach(function(it,i){var rs=i>0?(S.rest||0):0;steps.push({k:'ready',dur:READY+rs,rest:rs,i:i});if(it.sides==='LR'){steps.push({k:'work',dur:it.secs,i:i,side:'L'});steps.push({k:'switch',dur:SWITCH,i:i,side:'R'});steps.push({k:'work',dur:it.secs,i:i,side:'R'})}else steps.push({k:'work',dur:it.secs,i:i,side:null})});
-  P={total:steps.reduce(function(a,q){return a+q.dur},0),title:o.title||'',kind:o.kind||(o.easy?'easy':'daily'),plan:plan,steps:steps,si:0,el:0,paused:false,last:performance.now(),t0:Date.now(),easy:!!o.easy,worked:0,cueI:0,lastRep:-1};
+  P={total:steps.reduce(function(a,q){return a+q.dur},0),title:o.title||'',kind:o.kind||(o.easy?'easy':'daily'),sid:o.sid||null,lv:o.lv||null,plan:plan,steps:steps,si:0,el:0,paused:false,last:performance.now(),t0:Date.now(),easy:!!o.easy,worked:0,cueI:0,lastRep:-1};
   var old=$('player');if(old)old.remove();var ov=document.createElement('div');ov.className='ov player';ov.id='player';layer.appendChild(ov);navPush(function(){if(P)finishSession(true,true)},'player');
   if(S.music)AU.musicOn('lull');wakeOn();drawPlayer(true);stepEnter();requestAnimationFrame(loop);
  };
@@ -393,7 +397,7 @@ function finishSession(quit,fromNav){
  if(!fromNav)navDropGroup('player');
  if(quit&&p.worked<30){if(!S.music)AU.musicOff();render();return}
  var secs=Math.round((Date.now()-p.t0)/1000);
- var rec={d:today(),t:Date.now(),secs:Math.min(secs,p.total+120),ids:p.plan.items.map(function(i){return i.id}),easy:p.easy,stage:ctx().key,full:!quit,kind:p.kind,title:p.title};
+ var rec={d:today(),t:Date.now(),secs:Math.min(secs,p.total+120),ids:p.plan.items.map(function(i){return i.id}),easy:p.easy,stage:ctx().key,full:!quit,kind:p.kind,title:p.title,sid:p.sid,lv:p.lv};
  S.done.push(rec);save();
  if(S.sound&&!quit)AU.beep('done');if(!quit){say(l.sayDone);buzz([80,60,120])}
  feedbackSheet(rec,quit);
@@ -532,13 +536,13 @@ function intro(first){
 /* ---------------- reminders ---------------- */
 function remCheck(){
  try{if(!S.rem.on)return;var now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),d=today();
-  if(hm>=S.rem.time&&S.rem.last!==d&&!doneOn(d).length){S.rem.last=d;save();toast(L().nudge);
+  if(hm>=S.rem.time&&S.rem.last!==d&&!doneOn(d).length&&(!PRO.planned||PRO.planned(d))){S.rem.last=d;save();toast(L().nudge);
    if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(function(r){r.showNotification('Mommy Bean',{body:L().nudge,icon:'icon-192.png',tag:'mb-daily'})})}}catch(e){}
 }
 setInterval(remCheck,60000);
 function icsDownload(){
  var t=S.rem.time.replace(':',''),d=today().replace(/-/g,'');
- var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LANZAGAMES//Mommy Bean//EN','BEGIN:VEVENT','UID:mommybean-daily@lanzagames','DTSTAMP:'+d+'T000000','DTSTART:'+d+'T'+t+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Mommy Bean 🤰','DESCRIPTION:'+L().nudge,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Mommy Bean','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LANZAGAMES//Mommy Bean//EN','BEGIN:VEVENT','UID:mommybean-daily@lanzagames','DTSTAMP:'+d+'T000000','DTSTART:'+d+'T'+t+'00','DURATION:PT10M',((S.sched.days||[]).length?'RRULE:FREQ=WEEKLY;BYDAY='+S.sched.days.map(function(i){return ['MO','TU','WE','TH','FR','SA','SU'][i]}).join(','):'RRULE:FREQ=DAILY'),'SUMMARY:Mommy Bean 🤰','DESCRIPTION:'+L().nudge,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Mommy Bean','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  dl('mommybean-reminder.ics',ics,'text/calendar')
 }
 function dl(name,txt,type){var b=new Blob([txt],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
@@ -608,8 +612,8 @@ document.addEventListener('click',function(e){
   case 'preview':preview(v);break;
   case 'tog':S[v]=!S[v];save();if(v==='music'){S.music?AU.musicOn('lull'):AU.musicOff()}render();break;
   case 'lang':S.lang=S.lang==='ja'?'en':'ja';save();if($('onb'))drawOnb();render();break;
-  case 'rem':S.rem.on=!S.rem.on;S.rem.last=null;save();if(S.rem.on&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(render);render();break;
-  case 'remt':var p=S.rem.time.split(':').map(Number),mins=(p[0]*60+p[1]+(+v)+1440)%1440;S.rem.time=pad(Math.floor(mins/60))+':'+pad(mins%60);S.rem.last=null;save();render();break;
+  case 'rem':S.rem.on=!S.rem.on;S.rem.last=null;save();if(S.rem.on&&window.Notification&&Notification.permission==='default')Notification.requestPermission().then(render);render();if(PRO.refreshSched)PRO.refreshSched();break;
+  case 'remt':var p=S.rem.time.split(':').map(Number),mins=(p[0]*60+p[1]+(+v)+1440)%1440;S.rem.time=pad(Math.floor(mins/60))+':'+pad(mins%60);S.rem.last=null;save();render();if(PRO.refreshSched)PRO.refreshSched();break;
   case 'notif':if(!window.Notification){toast(l.remNo);break}Notification.requestPermission().then(render);break;
   case 'ics':icsDownload();break;
   case 'export':doExport();break;
@@ -620,7 +624,7 @@ document.addEventListener('click',function(e){
   default:if(PRO.act)PRO.act(a,v,b,e);break;
   case 'cheatgo':if(cheatBuf==='AMSABABY'){S.unlocked=true;demo();save();toast(l.cheatOk);AU.beep('star');cheatBuf='';render()}else{toast(l.cheatBad);cheatBuf='';render()}break;
   case 'reset':sheet('<h3>'+l.reset+'</h3><p class="muted">'+l.resetQ+'</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="close">'+l.no+'</button><button class="btn" data-act="resetyes">'+l.yes+'</button></div>');break;
-  case 'resetyes':Object.keys(localStorage).forEach(function(k){if(k.indexOf(PHK)===0)localStorage.removeItem(k)});var lang=S.lang;S=fresh();S.lang=lang;S.introSeen=true;save();closeTop();THC={};mvF='me';setTab('today');onboard();break;
+  case 'resetyes':Object.keys(localStorage).forEach(function(k){if(k.indexOf(PHK)===0)localStorage.removeItem(k)});var lang=S.lang;S=fresh();S.lang=lang;S.introSeen=true;save();closeTop();THC={};mvF='me';if(PRO.mvState){PRO.mvState.t='sessions';PRO.mvState.who='me';PRO.mvState.area='';PRO.mvState.eq='';PRO.mvState.dur=''}setTab('today');onboard();break;
   /* onboarding */
   case 'obstage':if(!OB||obCur()!=='stage')break;OB.stage=v;obGo(v);break;
   case 'obnext':if(!OB)break;var cs0=obCur();if(cs0==='pp')obGo('ppcon');else if(cs0==='ttc'||cs0==='preg'||cs0==='ppcon')obGo('final');break;

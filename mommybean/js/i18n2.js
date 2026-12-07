@@ -21,7 +21,15 @@ Object.assign(T.en,{
  bagT:'Hospital bag',bagSub:function(a,b){return a+' of '+b+' packed'},
  learnT:'Learn',readMore:'Read',read:'Read',
  badgesT:'Badges',badgeNew:function(n){return 'New badge: '+n},histT:'History',noHist:'No sessions yet.',kind_daily:'Daily session',kind_easy:'Easy day',kind_custom:'My workout',kind_session:'Guided session',kind_rehab:'Core rehab',
- breathMin:'breathing'
+ breathMin:'breathing',
+ mvSessions:'Sessions',mvMoves:'Moves',mvMine:'My workouts',guided:'Guided sessions',programs:'Programs',rehabT:'Core & pelvic floor rehab',rehabS:'4 levels for after birth. Each unlocks with time since birth.',rehabPreg:'Starts after your baby arrives.',locked:'Locked',unlockAt:function(w){return 'Unlocks at week '+w+' after birth'},fromWk:function(w){return 'From pregnancy week '+w},
+ fStage:'Stage',fArea:'Area',fEquip:'Equipment',fDur:'Time',favs:'Favorites',eqAny:'Any',eq_none:'None',eq_mat:'Mat',eq_chair:'Chair',eq_wall:'Wall',eq_ball:'Ball',eq_bottle:'Bottles',eq_pillow:'Pillow',eq_step:'Step',durAny:'Any',durShort:'≤ 40 s',durLong:'> 40 s',stAll:'Any stage',
+ favAdd:'Add to favorites',favRm:'Remove from favorites',noFav:'Tap ♡ on any move to save it here.',
+ buildT:'Build a workout',buildNew:'+ Build a workout',buildEdit:'Edit',buildDel:'Delete',buildSave:'Save workout',buildAdd:'Add moves',buildEmpty:'Add moves from the list below.',buildName:'Name',buildMax:'Up to 15 moves',noCustom:'No workouts yet. Build your own from moves that are safe for you now.',delQ:'Delete this workout?',
+ nm:['My workout','Morning flow','Lunch break','Evening calm','Strong legs','Core & floor','Back care','Quick 5'],
+ skipped:function(n){return n+' moves skipped (not for your stage now)'},
+ schedT:'My week',schedS:'Pick your workout days. Reminders follow this plan.',schedDone:function(a,b){return a+' of '+b+' planned days done'},schedNone:'Plan your week',schedEdit:'Edit plan',daysShort:['M','T','W','T','F','S','S'],daysLong:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],schedEvery:'Every day',restDay:'Rest day',
+ remDays:'Reminder days'
 });
 Object.assign(T.ja,{
  rest:'休けい',upNext:'次の運動',addRest:'+10秒',prevB:'ひとつ前へ',
@@ -42,6 +50,14 @@ Object.assign(T.ja,{
  bagT:'入院準備リスト',bagSub:function(a,b){return b+'個中'+a+'個 準備OK'},
  learnT:'まなぶ',readMore:'読む',read:'既読',
  badgesT:'バッジ',badgeNew:function(n){return '新しいバッジ：'+n},histT:'履歴',noHist:'まだ記録がありません。',kind_daily:'今日のセッション',kind_easy:'ゆっくりの日',kind_custom:'マイ運動',kind_session:'ガイドつきセッション',kind_rehab:'腹筋リハビリ',
- breathMin:'呼吸'
+ breathMin:'呼吸',
+ mvSessions:'セッション',mvMoves:'運動',mvMine:'マイ運動',guided:'ガイドつきセッション',programs:'プログラム',rehabT:'腹筋・骨盤底リハビリ',rehabS:'産後のための4レベル。産後の週数に合わせて解放されます。',rehabPreg:'赤ちゃんが生まれてから始めます。',locked:'ロック中',unlockAt:function(w){return '産後'+w+'週から'},fromWk:function(w){return '妊娠'+w+'週から'},
+ fStage:'時期',fArea:'部位',fEquip:'道具',fDur:'時間',favs:'お気に入り',eqAny:'すべて',eq_none:'なし',eq_mat:'マット',eq_chair:'椅子',eq_wall:'壁',eq_ball:'ボール',eq_bottle:'ペットボトル',eq_pillow:'クッション',eq_step:'段差',durAny:'すべて',durShort:'40秒以下',durLong:'40秒より長い',stAll:'すべての時期',
+ favAdd:'お気に入りに追加',favRm:'お気に入りから外す',noFav:'運動の ♡ をタップするとここに保存されます。',
+ buildT:'運動をつくる',buildNew:'＋ 運動をつくる',buildEdit:'編集',buildDel:'削除',buildSave:'保存する',buildAdd:'運動を追加',buildEmpty:'下のリストから運動を追加しましょう。',buildName:'名前',buildMax:'最大15種目',noCustom:'まだありません。いまのあなたに安全な運動から、オリジナルの運動をつくりましょう。',delQ:'この運動を削除しますか？',
+ nm:['マイ運動','朝のストレッチ','お昼休み','夜のリラックス','脚を強く','体幹と骨盤底','腰ケア','5分クイック'],
+ skipped:function(n){return n+'種目はいまの時期に合わないため省きました'},
+ schedT:'今週の予定',schedS:'運動する曜日を選びましょう。リマインダーもこの予定に合わせます。',schedDone:function(a,b){return '予定'+b+'日中'+a+'日 達成'},schedNone:'1週間の予定を立てる',schedEdit:'予定を編集',daysShort:['月','火','水','木','金','土','日'],daysLong:['月','火','水','木','金','土','日'],schedEvery:'毎日',restDay:'おやすみの日',
+ remDays:'リマインダーの曜日'
 });
 })();
