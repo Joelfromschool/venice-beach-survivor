@@ -52,7 +52,8 @@ const APP=(()=>{
  function extend(){const P=pool();if(!P.length)return;const r=rngS(shuffleSeed++);
   if(cat==='mine'){feed.push(...P);return}
   let arr=P.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
-  if(cat==='all'){const wk=i=>{const c=CL[i];const w=c.w!=null?c.w:(c.bb?2.2:c.cat==='parent'?1.7:1);return -Math.log(Math.max(1e-9,r()))/w};const K=new Map(arr.map(i=>[i,wk(i)]));arr.sort((a,b)=>K.get(a)-K.get(b))}
+  if(cat==='la'&&!feed.length){arr.sort((a,b)=>(CL[b].nw?1:0)-(CL[a].nw?1:0))}
+  if(cat==='all'){const wk=i=>{const c=CL[i];const w=c.w!=null?c.w:(c.nw?2.4:c.bb?2.2:c.cat==='parent'?1.7:1);return -Math.log(Math.max(1e-9,r()))/w};const K=new Map(arr.map(i=>[i,wk(i)]));arr.sort((a,b)=>K.get(a)-K.get(b))}
   if(cat==='all'){// spread categories and put a real video clip early
    const out=[];const rest=arr.slice();while(rest.length){const last=out.length?CL[out[out.length-1]].cat:null;let k=rest.findIndex(i=>CL[i].cat!==last);if(k<0)k=0;out.push(rest.splice(k,1)[0])}arr=out;
    if(!feed.length){const vi=arr.findIndex(i=>CL[i].vid);if(vi>1){const v=arr.splice(vi,1)[0];arr.splice(1,0,v)}const fi=arr.findIndex(i=>CL[i].id==='f01');if(fi>0&&!st.seen){const f=arr.splice(fi,1)[0];arr.unshift(f)}}}

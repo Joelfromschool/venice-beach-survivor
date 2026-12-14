@@ -96,6 +96,12 @@ const AU=(()=>{
    drums:{kick:'x.......x.......',wood:'x..x..x.x..x..x.'},chord:'pluck',crhythm:'..x...x...x...x.',bass:'tuba',brhythm:'x.......x.......',lead:'marimba',ldens:.5},
   silent:{bpm:[122,132],swing:.05,scale:[MAJ],root:[55,57,58],progs:[[0,4,0,4],[0,3,4,0],[0,5,1,4]],
    drums:{kick:'x.......x.......',rim:'....x.......x...'},chord:'harpsi',crhythm:'....x.......x...',bass:'bass',brhythm:'x.......x.......',lead:'harpsi',ldens:.65},
+  carol:{bpm:[88,96],swing:.12,scale:[MAJ],root:[57,58,60,62],progs:[[0,3,4,0],[0,5,1,4],[3,4,2,5],[0,2,3,4]],
+   drums:{kick:'x.......x.......',rim:'....x.......x...',sleigh:'x...x...x...x.x.'},chord:'keys',crhythm:'x.....x.x.......',bass:'bass',brhythm:'x.......x.......',lead:'musicbox',ldens:.45,pad:1},
+  nye:{bpm:[120,126],swing:0,scale:[MAJ,MIX],root:[53,55,57],progs:[[0,4,5,3],[5,3,0,4],[0,3,4,4]],
+   drums:{kick:'x...x...x...x...',clap:'....x.......x...',hat:'..x...x...x...x.',ohat:'......x.......x.',shaker:'x.x.x.x.x.x.x.x.'},chord:'stab',crhythm:'..x...x...x...x.',bass:'bass',brhythm:'x.x...x.x.x...x.',lead:'bell',ldens:.45,pump:1},
+  shogatsu:{bpm:[92,100],swing:0,scale:[[0,2,4,7,9,12,14],[0,2,5,7,9,12,14]],root:[57,59,62],progs:[[0,3,0,4],[0,2,3,0],[3,0,4,0]],
+   drums:{kick:'x.....x.x.......|x...x.....x.x...',wood:'x...x...x.x.x...',rim:'........x.......'},chord:'pluck',crhythm:'x...x.....x.....',bass:'sub',brhythm:'x.......x.......',lead:'pluck',ldens:.5},
   stream:{bpm:[138,146],swing:0,scale:[MIN,DOR],root:[50,53,55],progs:[[0,5,3,4],[0,6,5,4]],
    drums:{kick808:'x.........x.....|x......x..x.....',clap:'........x.......',hat:'x.xxx.x.x.xxx.xx'},chord:'keys',crhythm:'x.......x.......',bass:'sub',brhythm:'x.........x.....',lead:'bell',ldens:.3,half:1},
  };

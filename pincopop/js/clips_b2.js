@@ -29,14 +29,14 @@ CLIPS.push(
 ]},
 // bb17 SCRAPBOOK: Oshogatsu in LA (JANM, Little Tokyo)
 {id:'bb17',cat:'la',also:['parent','lng'],bb:1,by:'bronny',song:'sweet',seed:5203,bpm:96,likes:208000,cm:7800,note:1,
- cap:['a Japanese New Year in LA for Baby Bean 🎍🫛 JANM’s Oshogatsu Family Festival (2027 date TBA) #littletokyo #oshogatsu #babybean','LAでベビービーンのお正月🎍🫛 全米日系人博物館のお正月ファミリーフェス（2027年は日程未発表） #リトル東京'],
+ cap:['a Japanese New Year in LA for Baby Bean 🎍🫛 Oshogatsu in Little Tokyo, Fri Jan 1 #littletokyo #oshogatsu #babybean','LAでベビービーンのお正月🎍🫛 リトル東京のお正月イベント（1/1金） #リトル東京'],
  snd:['Mochitsuki Morning','もちつきの朝'],
- com:[['pooping','we are watching the mochi pounding from a safe distance','もちつきは安全な距離から見学します'],['pinco','LA + oshogatsu = perfect','LA＋お正月＝最高']],
+ com:[['pooping','we are watching the mochi-maki from a safe distance','もちまきは安全な距離から見学します'],['pinco','LA + oshogatsu = perfect','LA＋お正月＝最高']],
  shots:[
  {d:5,bg:'la_lights',a:[['c_bronny_1',.38,.9,.44,'bob'],['bbean_0',.74,.84,.24,'hop']],fx:[['sparkle',0,5]],tx:[[0,5,'Baby Bean’s first oshogatsu… in LA 🎍','ベビービーン初めてのお正月…LAで 🎍','big',.2]],sx:[[0,'chime']]},
- {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_teapot',.5,.6,.15,'float',{sh:0}]],fx:[['sparkle',0,6,{x:.5,y:.6,r:.2}]],tx:[[0,6,'📍 JANM Oshogatsu Family Festival','📍 全米日系人博物館 お正月ファミリーフェス','loc',.2,{s:.85}],[1.5,6,'last time: Sun Jan 11, 2026 · JACCC Plaza, Little Tokyo · free','前回：2026年1月11日(日)・リトル東京 JACCCプラザ・無料','tag',.32,{s:.9}]],sx:[[0,'shutter']]},
- {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_onigiri',.5,.6,.14,'float',{sh:0}]],tx:[[0,6,'last year: mochitsuki (rice pounding) by Kodama Taiko + crafts + origami','前回：コダマ太鼓のもちつき、工作、折り紙','tag',.24,{s:.9}]],sx:[[0,'boing']]},
- {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_calendar',.5,.6,.14,'float',{sh:0}]],tx:[[0,6,'2027 date not announced yet — watch janm.org','2027年の日程は未発表 — janm.org をチェック','tag',.24,{s:.9}]],sx:[[0,'ding']]},
+ {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_teapot',.5,.6,.15,'float',{sh:0}]],fx:[['sparkle',0,6,{x:.5,y:.6,r:.2}]],tx:[[0,6,'📍 Oshogatsu in Little Tokyo','📍 リトル東京のお正月イベント','loc',.2,{s:.85}],[1.5,6,'Fri Jan 1, 2027 · Weller Court + Japanese Village Plaza','2027年1月1日(金)・ウェラーコート＋ジャパニーズ・ビレッジ・プラザ','tag',.32,{s:.9}]],sx:[[0,'shutter']]},
+ {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_onigiri',.5,.6,.14,'float',{sh:0}]],tx:[[0,6,'last year: taiko, a lion dance, mochi-maki + a kimono contest','昨年：太鼓、獅子舞、もちまき、着物コンテスト','tag',.24,{s:.9}]],sx:[[0,'boing']]},
+ {d:6,bg:B2P,dots:0,tr:'slide',a:[['p_calendar',.5,.6,.14,'float',{sh:0}]],tx:[[0,6,'JANM’s pavilion is closed for renovation — no 2027 family festival listed yet','全米日系人博物館は改修で休館中 — 2027年のファミリーフェスは未掲載','tag',.24,{s:.9}]],sx:[[0,'ding']]},
  {d:5,bg:'la_lights',tr:'zoom',a:[['c_bronny_4',.35,.9,.42,'hop'],['bbean_1',.74,.84,.24,'hop']],fx:[['confetti',0,5]],tx:[[0,5,'あけましておめでとう from LA 🎍','LAから、あけましておめでとう 🎍','big',.2]],sx:[[0,'cheer']]}
 ]},
 // bb18 COMEDY: peekaboo with Mogu (Mogu stays in his mound)

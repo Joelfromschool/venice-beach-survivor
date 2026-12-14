@@ -69,7 +69,7 @@ CLIPS.push(
  shots:[
  {d:5,bg:'la_lights',a:[['c_bronny_1',.38,.9,.44,'bob'],['bbean_0',.74,.84,.24,'hop']],tx:[[0,5,'Uncle Bronny says it snows in LA 🌴❄️','ブロニーおじさん「LAにも雪降るよ」🌴❄️','big',.2]],sx:[[0,'pop']]},
  {d:10,bg:'#111/#222',dots:0,tr:'wipe',panes:[{r:[0,0,.5,1],bg:'la_lights',a:[['bbean_0',.5,.82,.34,'idle']],fx:[['snow',0,10,{n:40}],['sparkle',0,10]],tx:[[0,10,'EXPECTATION','理想','pill',.15]]},{r:[.5,0,.5,1],bg:'la_lights',a:[['bbean_2',.5,.84,.34,'tremble']],fx:[['snow',0,10,{n:60}]],tx:[[0,10,'REALITY','現実','pill',.15],[3,10,'one flake.\non the bonnet.\noffended.','雪ひとつ。\nボンネットに。\nご立腹。','tag',.3,{x:.5,s:.85}]]}],sx:[[0,'swish'],[3,'boing']]},
- {d:6,bg:'la_lights',tr:'cut',a:[['c_bronny_3',.5,.9,.44,'talk']],tx:[[0,6,'📍 The Grove, LA · snowfall every evening at 6 pm + 8 pm','📍 ザ・グローブ（LA）・毎晩18時と20時に人工雪','tag',.22],[1.5,6,'it started Nov 17 this season','今シーズンは11/17から','tag',.32]],sx:[[0,'ding']]},
+ {d:6,bg:'la_lights',tr:'cut',a:[['c_bronny_3',.5,.9,.44,'talk']],tx:[[0,6,'📍 The Grove, LA · snowfall every evening at 6 pm + 8 pm','📍 ザ・グローブ（LA）・毎晩18時と20時に人工雪','tag',.22],[1.5,6,'this season: Nov 17 – Jan 3','今シーズンは11/17〜1/3','tag',.32]],sx:[[0,'ding']]},
  {d:5,bg:'la_lights',tr:'zoom',a:[['c_bronny_4',.35,.9,.42,'hop'],['bbean_1',.74,.84,.24,'hop']],fx:[['snow',0,5,{n:40}],['confetti',0,5]],tx:[[0,5,'8 pm round: a giggle ❄️🫛','20時の回：笑った ❄️🫛','big',.22]],sx:[[0,'giggle']]}
 ]},
 // pa03 CHECKLIST: INSPIRE TOKYO family day

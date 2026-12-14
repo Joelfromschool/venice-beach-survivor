@@ -9,13 +9,13 @@ CLIPS.push(
 {id:'la01',cat:'la',by:'bronny',song:'xmas',seed:5001,bpm:108,likes:226000,cm:9400,look:'glow',note:1,
  cap:['4 LA holiday light nights to save this season 🎄🌴 #losangeles #holidaylights #LAchristmas','この冬保存したいLAのイルミ4選🎄🌴 #ロサンゼルス #イルミネーション'],
  snd:['Palm Tree Lights Countdown','ヤシの木イルミ・カウントダウン'],
- com:[['pinco','#1 is my whole weekend 🛥️💗','1位で週末決まり🛥️💗'],['prof','Dates match the official pages. Approved.','日程は公式どおり。承認。']],
+ com:[['pinco','#1 is my whole weekend 🎡💗','1位で週末決まり🎡💗'],['prof','Dates match the official pages. Approved.','日程は公式どおり。承認。']],
  shots:[
  {d:5,bg:'la_lights',cam:[1.1,1.02,.5,.5,.45,.5],a:[['c_bronny_3',.5,.9,.46,'bob',{in:'pop'}]],fx:[['sparkle',0,5,{x:.5,y:.35,r:.3}]],tx:[[0,5,'4 LA holiday light nights 🎄🌴','LAのイルミ4選 🎄🌴','big',.17]],sx:[[0,'bells']]},
  {d:6,bg:'la_lights',tr:'whip',cam:[1,1.1,.5,.5,.5,.45],a:[['c_pinco_2',.74,.9,.38,'idle']],fx:[['bokeh',0,6,{cols:['#ffd88a','#ff9ad5']}]],tx:[[0,6,'4','4','num',.2,{x:.25}],[.4,6,'📍 L.A. Zoo Lights','📍 L.A. Zoo Lights（ロサンゼルス動物園）','loc',.36,{x:.45}],[1.2,6,'select nights Nov 20 – Jan 10','11/20〜1/10の指定日の夜','tag',.46]],sx:[[0,'whoosh'],[.4,'pop']]},
  {d:6,bg:'la_lights',tr:'whip',cam:[1.2,1.25,.7,.3,.4,.4],a:[['c_pooh_1',.72,.9,.38,'bob']],fx:[['sparkle',0,6,{x:.4,y:.45,r:.2}]],tx:[[0,6,'3','3','num',.2,{x:.25}],[.4,6,'📍 Enchanted · Descanso Gardens','📍 デスカンソ・ガーデンズ「Enchanted」','loc',.36,{x:.45}],[1.2,6,'10th year! Nov 22 – Jan 9','10周年！11/22〜1/9','tag',.46]],sx:[[0,'whoosh'],[.4,'pop']]},
  {d:6,bg:'la_harbor',tr:'whip',cam:[1,1.08,.5,.5,.5,.55],a:[['c_bean_1',.72,.9,.38,'bob']],fx:[['stars',0,6]],tx:[[0,6,'2','2','num',.2,{x:.25}],[.4,6,'📍 Harbor Glow · West Harbor, San Pedro','📍 ハーバー・グロウ（サンペドロ）','loc',.36,{x:.45}],[1.2,6,'nightly Nov 20 – Jan 3','11/20〜1/3 毎晩','tag',.46]],sx:[[0,'whoosh'],[.4,'pop']]},
- {d:7,bg:'la_harbor',tr:'zoom',cam:[1,1.1,.5,.5,.5,.45],a:[['c_bronny_1',.3,.9,.4,'hop'],['c_pinco_1',.72,.9,.4,'hop']],fx:[['sparkle',0,7,{x:.5,y:.3,r:.3}],['confetti',1,7]],tx:[[0,7,'1','1','num',.2,{x:.25}],[.4,7,'📍 Marina del Rey Holiday Boat Parade','📍 マリナ・デル・レイ ホリデー・ボートパレード','loc',.36,{x:.45,s:.9}],[1.2,7,'Sat Dec 12 · starts with a light show','12/12(土)・ライトショーで開幕','tag',.46]],sx:[[0,'whoosh'],[.4,'pop'],[1.2,'cheer']]}
+ {d:7,bg:'la_pier',tr:'zoom',cam:[1,1.1,.5,.5,.5,.45],a:[['c_bronny_1',.3,.9,.4,'hop'],['c_pinco_1',.72,.9,.4,'hop']],fx:[['sparkle',0,7,{x:.5,y:.3,r:.3}],['confetti',1,7]],tx:[[0,7,'1','1','num',.2,{x:.25}],[.4,7,'📍 Swiss Winter Village · Santa Monica Pier','📍 スイス・ウィンター・ビレッジ（サンタモニカ桟橋）','loc',.36,{x:.45,s:.9}],[1.2,7,'Nov 18 – Jan 3 · chalets + ice rink by the sea','11/18〜1/3・シャレーと海辺のスケートリンク','tag',.46]],sx:[[0,'whoosh'],[.4,'pop'],[1.2,'cheer']]}
 ]},
 // la02 NIGHT VLOG: L.A. Zoo Lights (REC, typewriter)
 {id:'la02',cat:'la',also:['parent'],by:'pooping',song:'lofi',seed:5002,bpm:84,likes:188000,cm:7100,look:'night',note:1,
@@ -26,8 +26,8 @@ CLIPS.push(
  {d:5,bg:'la_lights',cam:[1.15,1.05,.5,.5,.45,.45],a:[['pooping_parent_0',.5,.9,.46,'bob',{in:'pop'}]],fx:[['rec',0,5]],tx:[[0,5,'family night at L.A. Zoo Lights 🦋','家族でL.A. Zoo Lights 🦋','big',.27]],sx:[[0,'shutter']]},
  {d:6,bg:'la_lights',tr:'cut',cam:[1.3,1.3,.6,.4,.5,.5],a:[['babies_1',.5,.84,.3,'idle']],fx:[['sparkle',0,6,{x:.5,y:.35,r:.25}]],tx:[[0,6,'2026 theme: plants, pollinators and Ice Age giants — all in light','2026年のテーマは植物・ポリネーター・氷河期の巨獣、ぜんぶ光で','type',.22,{cps:24}]],sx:[[0,'type']]},
  {d:6,bg:'la_lights',tr:'cut',cam:[1.2,1.2,.35,.6,.5,.5],a:[['pooping_parent_1',.5,.9,.44,'talk']],tx:[[0,6,'select nights Nov 20 – Jan 10 · most people spend 60–90 min','11/20〜1/10の指定日・所要時間はだいたい60〜90分','type',.22,{cps:24}]],sx:[[0,'type']]},
- {d:6,bg:'la_lights',tr:'cut',a:[['pooping_parent_2',.5,.9,.44,'idle']],fx:[['snow',0,6,{n:20}]],tx:[[0,6,'closed: Nov 26, 30 · Dec 1, 7, 14–16, 24, 25, 31 · Jan 4–7','休み：11/26・30、12/1・7・14〜16・24・25・31、1/4〜7','type',.22,{cps:28}]],sx:[[0,'type']]},
- {d:5,bg:'la_lights',tr:'zoom',a:[['pooping_parent_0',.35,.9,.42,'bob'],['babies_1',.72,.86,.26,'hop']],fx:[['hearts',0,5,{x:.6,y:.5,n:8}]],tx:[[0,5,'quieter Sensory Inclusive night: Tue Dec 8 💙','音や混雑を控えめにした夜：12/8(火) 💙','cap',.22,{wps:3}]],sx:[[0,'aww']]}
+ {d:6,bg:'la_lights',tr:'cut',a:[['pooping_parent_2',.5,.9,.44,'idle']],fx:[['snow',0,6,{n:20}]],tx:[[0,6,'still closed: Dec 14–16, 24, 25, 31 · Jan 4–7','残りの休み：12/14〜16・24・25・31、1/4〜7','type',.22,{cps:28}]],sx:[[0,'type']]},
+ {d:5,bg:'la_lights',tr:'zoom',a:[['pooping_parent_0',.35,.9,.42,'bob'],['babies_1',.72,.86,.26,'hop']],fx:[['hearts',0,5,{x:.6,y:.5,n:8}]],tx:[[0,5,'last glow night: Sun Jan 10 💙','最終日は1/10(日) 💙','cap',.22,{wps:3}]],sx:[[0,'aww']]}
 ]},
 // la03 ASMR: Enchanted at Descanso Gardens
 {id:'la03',cat:'la',by:'pinco',song:'asmr',seed:5003,bpm:66,likes:154000,cm:5200,look:'asmr',note:1,
@@ -38,7 +38,7 @@ CLIPS.push(
  {d:6,bg:'la_lights',cam:[1.2,1.1,.5,.5,.5,.5],a:[['c_pinco_0',.5,.9,.44,'sway']],fx:[['bokeh',0,6,{cols:['#ffb0d8','#c9a8ff']}]],tx:[[0,6,'🎧 ASMR','🎧 ASMR','pill',.16,{x:.15,s:.7}],[.5,6,'Enchanted at Descanso Gardens, 10 years 🌸','デスカンソ・ガーデンズ「Enchanted」10周年 🌸','cap',.25,{wps:2}]],sx:[[0,'chime']]},
  {d:7,bg:'la_lights',tr:'cut',cam:[1.4,1.5,.65,.4,.6,.4],fx:[['sparkle',0,7,{x:.5,y:.4,r:.3}]],tx:[[0,7,'new this year: a laser light show with a “snowfall” finale','今年の新作：「雪」がフィナーレのレーザーショー','cap',.25,{wps:2}]],sx:[[0,'sparkle']]},
  {d:7,bg:'la_lights',tr:'cut',cam:[1.3,1.3,.3,.7,.4,.6],a:[['c_pinco_4',.6,.9,.42,'idle']],fx:[['glow',0,7,{x:.4,y:.6,c:'rgba(255,170,120,.6)'}]],tx:[[0,7,'Giant Koi for the Japanese Garden’s 60th anniversary 🎏','日本庭園60周年を祝う「ジャイアント・コイ」🎏','cap',.25,{wps:2}]],sx:[[0,'chime']]},
- {d:6,bg:'la_lights',tr:'cut',a:[['c_pinco_2',.5,.9,.44,'sway']],fx:[['stars',0,6]],tx:[[0,6,'Nov 22 – Jan 9 · Holiday Market Dec 2–6 ✨','11/22〜1/9・ホリデーマーケットは12/2〜6 ✨','cap',.25,{wps:2}]],sx:[[0,'chime']]}
+ {d:6,bg:'la_lights',tr:'cut',a:[['c_pinco_2',.5,.9,.44,'sway']],fx:[['stars',0,6]],tx:[[0,6,'open through Sat Jan 9 ✨','1/9(土)まで ✨','cap',.25,{wps:2}]],sx:[[0,'chime']]}
 ]},
 // la04 POV / duet-style: Harbor Glow
 {id:'la04',cat:'la',by:'bean',song:'synth',seed:5004,bpm:100,likes:132000,cm:4300,note:1,
@@ -50,29 +50,6 @@ CLIPS.push(
  {d:6,bg:'la_harbor',tr:'glitch',cam:[1.4,1.4,.3,.5,.4,.45],fx:[['stars',0,6],['sparkle',0,6,{x:.3,y:.45,r:.2}]],tx:[[0,6,'📍 Harbor Glow · West Harbor, San Pedro','📍 ハーバー・グロウ（ウェストハーバー／サンペドロ）','loc',.24,{x:.5,s:.9}],[1,6,'open every night Nov 20 – Jan 3, holidays included','11/20〜1/3、祝日も含めて毎晩','tag',.34]],sx:[[0,'whoosh']]},
  {d:6,bg:'la_harbor',tr:'cut',a:[['c_bean_2',.5,.9,.44,'talk']],tx:[[0,6,'Fri–Sun 5:00–10:30 pm · Mon–Thu 5:30–9:30 pm','金〜日 17:00〜22:30・月〜木 17:30〜21:30','tag',.24],[1.5,6,'timed tickets: arrive ~15 min early','時間指定チケット：15分前には到着を','tag',.34]],sx:[[0,'ding']]},
  {d:5,bg:'la_harbor',tr:'zoom',a:[['c_bean_1',.5,.9,.46,'hop']],fx:[['confetti',0,5]],tx:[[0,5,'Christmas Eve + New Year’s Eve: open till 10:30 pm 🎆','イブと大みそかは22:30まで 🎆','big',.24]],sx:[[0,'cheer']]}
-]},
-// la05 ANIME: Marina del Rey Holiday Boat Parade
-{id:'la05',cat:'la',by:'pinco',song:'anime',seed:5005,bpm:150,likes:171000,cm:6600,look:'anime',note:1,
- cap:['EPISODE 64: the Holiday Boat Parade ⛵✨ “Hollywood Under The Stars” #marinadelrey #boatparade','第64話：ホリデー・ボートパレード⛵✨「Hollywood Under The Stars」 #マリナデルレイ'],
- snd:['Sail Henshin','セイル変身'],
- com:[['party','boats in costumes 🎉🎉','コスプレする船🎉🎉'],['bronny','Westside represent 🌴','ウエストサイド代表🌴']],
- shots:[
- {d:7,bg:'la_harbor',cam:[1.2,1,.5,.5,.4,.5],a:[['c_pinco_3',.5,.9,.48,'hop',{in:'b'}]],fx:[['lines',0,7],['speed',0,7]],tx:[[0,7,'EPISODE 64','第64話','manga',.18,{rot:-6}],[2,7,'The Holiday Boat Parade','ホリデー・ボートパレード','big',.3]],sx:[[0,'riser'],[2,'drop']]},
- {d:7,bg:'la_harbor',tr:'spin',a:[['c_pinco_1',.5,.9,.44,'dance']],fx:[['speed',0,7],['sparkle',0,7,{x:.5,y:.35,r:.35}]],tx:[[0,7,'theme: “Hollywood Under The Stars”!!','テーマは「Hollywood Under The Stars」！！','manga',.2,{rot:4}]],sx:[[0,'whoosh']]},
- {d:7,bg:'la_harbor',tr:'whip',cam:[1.3,1.3,.3,.7,.5,.5],a:[['c_pinco_4',.3,.9,.42,'hop'],['c_party_2',.7,.9,.4,'hop']],fx:[['lines',0,7,{c:'#ffd0f0'}]],tx:[[0,7,'Saturday, Dec 12!','12月12日（土）！','manga',.2,{rot:-4}],[2,7,'boats in lights + costumes + live music','光る船・仮装・生演奏','tag',.32]],sx:[[0,'drop'],[2,'ding']]},
- {d:6,bg:'la_harbor',tr:'zoom',a:[['c_pinco_2',.5,.9,.46,'hop']],fx:[['rays',0,6,{c:'#ffe0f6'}],['confetti',1,6]],tx:[[0,6,'TO BE CONTINUED…','つづく…','manga',.2,{rot:-3}]],sx:[[0,'drop'],[1,'cheer']]}
-]},
-// la06 SILENT FILM: Hollywood Christmas Parade
-{id:'la06',cat:'la',by:'asmon',song:'silent',seed:5006,bpm:132,likes:149000,cm:5100,look:'film',bw:1,note:1,
- cap:['a silent film about the Hollywood Christmas Parade 🎞️🎄 Sun Nov 29 #hollywood #christmasparade','サイレント映画で紹介：ハリウッド・クリスマス・パレード🎞️🎄 11/29(日) #ハリウッド'],
- snd:['Ragtime on the Boulevard','大通りのラグタイム'],
- com:[['bean','the title cards 😭','字幕カード😭'],['pinco','toys for tots 🥹💗','おもちゃの寄付🥹💗']],
- shots:[
- {d:6,bg:'#111/#222',dots:0,tx:[[0,6,'“THE PARADE”\na Hollywood tradition since 1928','「パレード」\n1928年から続くハリウッドの伝統','serif',.4]],sx:[[0,'tick']]},
- {d:7,bg:'stage',tr:'cut',a:[['c_asmon_2',.45,.9,.44,'bob',{mv:[.6,.9],mvd:7}]],tx:[[0,7,'Act I. A former villain hears about a parade.','第一幕：元・悪役、パレードのうわさを聞く。','serif',.2,{s:.85}]],sx:[[0,'boing']]},
- {d:6,bg:'#111/#222',dots:0,tr:'cut',tx:[[0,6,'The 94th Hollywood Christmas Parade.\nSunday, November 29, 2026.','第94回ハリウッド・クリスマス・パレード\n2026年11月29日（日）','serif',.4]],sx:[[0,'tick']]},
- {d:7,bg:'stage',tr:'cut',a:[['c_asmon_4',.5,.9,.44,'hop']],fx:[['confetti',0,7]],tx:[[0,7,'Act II. He learns it supports Toys for Tots.','第二幕：「Toys for Tots」支援と知る。','serif',.2,{s:.85}]],sx:[[0,'cheer']]},
- {d:5,bg:'#111/#222',dots:0,tr:'cut',tx:[[0,5,'He is now a good guy.\nTHE END','そして彼は善人になった。\n完','serif',.4]],sx:[[0,'tick']]}
 ]},
 // la07 SPLIT SCREEN: NYELA expectation vs reality
 {id:'la07',cat:'la',by:'bronny',song:'comedy',seed:5007,bpm:116,likes:197000,cm:8800,note:1,
@@ -100,10 +77,10 @@ CLIPS.push(
 {id:'la09',cat:'la',by:'pinco',song:'comedy',seed:5009,bpm:112,likes:181000,cm:10400,note:1,
  cap:['LA holiday season tier list 2026–27 🌴🎄 (by vibe, not quality) #LA #tierlist','LAホリデーシーズン格付け2026–27🌴🎄（気分で分類） #格付け'],
  snd:['Tier Time','格付けタイム'],
- com:[['bronny','putting the boat parade in “chaos” is accurate','ボートパレードが「カオス」なの正しい'],['bean','I am cozy tier','ぼくはほっこり枠']],
+ com:[['bronny','Swiss village in “sparkly” is accurate','スイス村が「キラキラ」なの正しい'],['bean','I am cozy tier','ぼくはほっこり枠']],
  shots:[
  {d:4,bg:'la_lights',a:[['c_pinco_5',.5,.9,.46,'bob',{in:'pop'}]],tx:[[0,4,'LA holiday tier list 🌴🎄','LAホリデー格付け 🌴🎄','big',.2],[1,4,'(by vibe, not quality)','（気分で分類・優劣じゃないよ）','tag',.3]],sx:[[0,'pop']]},
- {d:12,bg:'#1d1430/#3a2350',dots:0,tr:'whip',fx:[['tier',0,12,{rows:[['cozy','ほっこり'],['sparkly','キラキラ'],['family','ファミリー'],['chaos','カオス']],y:.22,rh:.11,items:[['bg_la_lights',1,.6],['bg_la_harbor',3,2],['bg_stage',3,3.4],['bg_promenade',2,4.8],['bg_la_cafe',0,6.2]]}]],tx:[[.6,2,'Descanso “Enchanted” (Nov 22–Jan 9)','デスカンソ「Enchanted」（11/22〜1/9）','tag',.72],[2,3.4,'Boat Parade (Sat Dec 12)','ボートパレード（12/12）','tag',.72],[3.4,4.8,'NYELA (Dec 31, free + RSVP)','NYELA（12/31・無料／要RSVP）','tag',.72],[4.8,6.2,'Rose Parade (Jan 1)','ローズパレード（1/1）','tag',.72],[6.2,8,'a latte the morning after','翌朝のラテ','tag',.72],[8,12,'save for your plans 📌','予定用に保存📌','tag',.72]],sx:[[.6,'pop'],[2,'pop'],[3.4,'pop'],[4.8,'pop'],[6.2,'pop']]}
+ {d:12,bg:'#1d1430/#3a2350',dots:0,tr:'whip',fx:[['tier',0,12,{rows:[['cozy','ほっこり'],['sparkly','キラキラ'],['family','ファミリー'],['chaos','カオス']],y:.22,rh:.11,items:[['bg_la_lights',1,.6],['bg_la_pier',1,2],['bg_stage',3,3.4],['bg_promenade',2,4.8],['bg_la_cafe',0,6.2]]}]],tx:[[.6,2,'Descanso “Enchanted” (Nov 22–Jan 9)','デスカンソ「Enchanted」（11/22〜1/9）','tag',.72],[2,3.4,'Swiss Winter Village (to Jan 3)','スイス・ウィンター・ビレッジ（1/3まで）','tag',.72],[3.4,4.8,'NYELA (Dec 31, free + RSVP)','NYELA（12/31・無料／要RSVP）','tag',.72],[4.8,6.2,'Rose Parade (Jan 1)','ローズパレード（1/1）','tag',.72],[6.2,8,'a latte the morning after','翌朝のラテ','tag',.72],[8,12,'save for your plans 📌','予定用に保存📌','tag',.72]],sx:[[.6,'pop'],[2,'pop'],[3.4,'pop'],[4.8,'pop'],[6.2,'pop']]}
 ]},
 // la10 ASMR café: Intelligentsia Venice
 {id:'la10',cat:'la',also:['food'],by:'bronny',song:'asmr',seed:5010,bpm:66,likes:142000,cm:4700,look:'asmr',note:1,
