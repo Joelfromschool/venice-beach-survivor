@@ -16,7 +16,7 @@ CLIPS.push(
  {d:5,bg:'la_pier',cam:[1.1,1.02,.5,.55,.5,.6],a:[['bbean_1',.5,.88,.32,'hop',{in:'pop'}]],fx:[['sparkle',0,5,{x:.5,y:.35,r:.3}]],tx:[[0,5,'5 West LA Christmas things still on 🎄','まだ間に合う 西LAのクリスマス5選 🎄','big',.17],[1,5,'Baby Bean’s list 🫛','ベビービーンのリスト 🫛','tag',.29]],sx:[[0,'bells']]},
  {d:6,bg:'la_rink',tr:'whip',a:[['c_pinco_1',.72,.9,.38,'sway']],fx:[['snow',0,6,{n:18}]],tx:[[0,6,'5','5','num',.2,{x:.25}],[.4,6,'📍 Frost on 5th ice rink · Downtown Santa Monica','📍 Frost on 5th（サンタモニカのスケートリンク）','loc',.36,{x:.45,s:.9}],[1.2,6,'open to Jan 18 · $22 incl. skates','1/18まで・スケート靴込み$22','tag',.47]],sx:[[0,'whoosh'],[.4,'pop']]},
  {d:6,bg:'la_pier',tr:'whip',cam:[1.15,1.2,.6,.4,.55,.4],a:[['w_gang_0',.74,.9,.36,'bob']],fx:[['sparkle',0,6,{x:.7,y:.35,r:.2}]],tx:[[0,6,'4','4','num',.2,{x:.25}],[.4,6,'📍 Swiss Winter Village · Santa Monica Pier','📍 スイス・ウィンター・ビレッジ（サンタモニカ桟橋）','loc',.36,{x:.45,s:.9}],[1.2,6,'to Jan 3 · from $14.90','1/3まで・$14.90〜','tag',.47]],sx:[[0,'whoosh'],[.4,'pop']]},
- {d:6,bg:'la_lights',tr:'whip',a:[['w_gang_2',.74,.9,.38,'hop']],fx:[['stars',0,6]],tx:[[0,6,'3','3','num',.2,{x:.25}],[.4,6,'📍 Santa’s Sleigh rolls through Culver City','📍 サンタのそりがカルバーシティを巡回','loc',.36,{x:.45,s:.9}],[1.2,6,'evenings Dec 17–21 · free','12/17〜21の夕方・無料','tag',.47]],sx:[[0,'whoosh'],[.4,'bells']]},
+ {d:6,bg:'la_lights',tr:'whip',a:[['w_gang_2',.74,.9,.38,'hop']],fx:[['stars',0,6]],tx:[[0,6,'3','3','num',.2,{x:.25}],[.4,6,'📍 Santa’s Sleigh rolls through Culver City','📍 サンタのそりがカルバーシティを巡回','loc',.36,{x:.45,s:.9}],[1.2,6,'evenings Dec 18–21 · free','12/18〜21の夕方・無料','tag',.47]],sx:[[0,'whoosh'],[.4,'bells']]},
  {d:6,bg:'la_lights',tr:'whip',a:[['xb_bean_1',.74,.9,.38,'wiggle']],fx:[['snow',0,6,{n:30}]],tx:[[0,6,'2','2','num',.2,{x:.25}],[.4,6,'📍 Palisades Village nightly “snow”','📍 パリセーズ・ビレッジの毎晩の「雪」','loc',.36,{x:.45,s:.9}],[1.2,6,'6 pm, to Dec 31 · its first season back','18時・12/31まで・再開後初のシーズン','tag',.47]],sx:[[0,'whoosh'],[.4,'sparkle']]},
  {d:7,bg:'la_harbor',tr:'zoom',a:[['c_bronny_3',.3,.9,.4,'hop'],['bbean_0',.72,.86,.26,'hop']],fx:[['bgtint',0,7,{c:'#0a0f3a',a:.5}],['fireworks',0,7],['stars',0,7]],tx:[[0,7,'1','1','num',.2,{x:.25}],[.4,7,'📍 Marina del Rey NYE Glow Party','📍 マリナ・デル・レイ 大みそかグロウパーティー','loc',.36,{x:.45,s:.9}],[1.2,7,'Thu Dec 31 · free · fireworks 11:59 pm','12/31(木)・無料・23:59から花火','tag',.47]],sx:[[0,'whoosh'],[.4,'pop'],[1.2,'cheer']]}
 ]},
@@ -43,26 +43,14 @@ CLIPS.push(
  {d:7,bg:IC,dots:0,tr:'cut',a:[['p_mittens',.5,.66,.14,'float',{sh:0}]],tx:[[0,7,'$22 with skate rental · 60-minute sessions','スケート靴レンタル込み$22・1回60分','cap',.22,{wps:2}],[2,7,'kids 48 in or shorter can rent a skate helper ($6)','身長約122cm以下の子はスケートヘルパー（$6）','cap',.34,{wps:2}]],sx:[[0,'chime']]},
  {d:6,bg:'la_rink',tr:'cut',a:[['c_pooh_3',.38,.9,.42,'idle'],['babies_2',.72,.86,.24,'bob']],fx:[['stars',0,6]],tx:[[0,6,'open through Mon Jan 18 ✨','1/18(月)まで ✨','cap',.25,{wps:2}]],sx:[[0,'chime']]}
 ]},
-// lx04 FAMILY VLOG: Sandy Cane Lane locals' night, Santa Monica Pier (Mr Pooping + Baby Bean)
-{id:'lx04',ts:1.2,cat:'la',nw:1,bb:1,also:['parent'],by:'pooping',song:'parent',seed:5404,bpm:88,likes:176000,cm:6900,look:'night',note:1,
- cap:['free family night on the Santa Monica Pier 🎅🏄 Sandy Cane Lane, Thu Dec 17 #santamonicapier #cheeronthepier #babybean','サンタモニカ桟橋の無料ファミリーナイト🎅🏄 Sandy Cane Lane（12/17木） #ベビービーン'],
- snd:['Pier Night Parade','桟橋ナイトパレード'],
- com:[['bronny','decorating the car with lights. who’s in','車をライトで飾る人〜'],['pinco','SURFING Santa 😭','サーフィンするサンタ😭']],
- shots:[
- {d:5,bg:'la_pier',a:[['pooping_parent_0',.5,.9,.46,'bob',{in:'pop'}]],fx:[['rec',0,5]],tx:[[0,5,'free family night on the pier 🎅','桟橋で無料ファミリーナイト 🎅','big',.24]],sx:[[0,'shutter']]},
- {d:6,bg:'la_pier',tr:'cut',cam:[1.2,1.2,.5,.5,.5,.5],a:[['pooping_parent_1',.5,.9,.44,'talk']],tx:[[0,6,'Sandy Cane Lane locals’ night · Thu Dec 17, 3:30–8 pm · free','Sandy Cane Lane ローカルズナイト・12/17(木)15:30〜20時・無料','type',.22,{cps:26}]],sx:[[0,'type']]},
- {d:6,bg:'la_pier',tr:'cut',a:[['bbean_1',.5,.86,.3,'hop']],fx:[['sparkle',0,6,{x:.5,y:.4,r:.25}]],tx:[[0,6,'photos with Surfing Santa + Mrs. Claus · a holiday sand sculpture','サーフィン・サンタ＆ミセス・クロースと写真・砂の彫刻','type',.22,{cps:26}]],sx:[[0,'type']]},
- {d:6,bg:'la_pier',tr:'cut',a:[['pooping_parent_2',.5,.9,.44,'idle']],fx:[['stars',0,6]],tx:[[0,6,'marionette shows 5:30 + 6:30 pm · letters to Santa 4–7 pm','マリオネット劇は17:30と18:30・サンタへの手紙は16〜19時','type',.22,{cps:26}]],sx:[[0,'type']]},
- {d:5,bg:'la_pier',tr:'zoom',a:[['c_pooping_3',.35,.9,.42,'hop'],['bbean_0',.72,.86,.26,'wiggle']],fx:[['confetti',0,5]],tx:[[0,5,'holiday car-decorating contest: roll in at 5 pm 🚗✨','車デコのコンテスト：17時に集合 🚗✨','cap',.22,{wps:3}]],sx:[[0,'cheer']]}
-]},
 // lx05 Santa's Sleigh in Culver City (Uncle Bronny + Baby Bean)
 {id:'lx05',ts:1.45,cat:'la',nw:1,bb:1,also:['parent'],by:'bronny',song:'xmas',seed:5405,bpm:108,likes:207000,cm:8300,note:1,
- cap:['Santa’s sleigh is touring Culver City 🛷 last stops Dec 17–21, free #culvercity #santa #babybean','サンタのそりがカルバーシティを巡回中🛷 残りは12/17〜21・無料 #ベビービーン'],
+ cap:['Santa’s sleigh is touring Culver City 🛷 last stops Dec 18–21, free #culvercity #santa #babybean','サンタのそりがカルバーシティを巡回中🛷 残りは12/18〜21・無料 #ベビービーン'],
  snd:['Sleigh on Sawtelle','ソーテルのそり'],
  com:[['bbean','🎅!!!!','🎅!!!!'],['sawtelle','Blanco Park is right by us 🍜','ブランコ公園うちの近く🍜']],
  shots:[
  {d:5,bg:'la_lights',a:[['c_bronny_1',.38,.9,.44,'bob'],['bbean_0',.74,.84,.24,'hop']],fx:[['snow',0,5,{n:14}]],tx:[[0,5,'Uncle Bronny heard Santa is in Culver City 🛷','ブロニーおじさん情報：サンタがカルバーシティに 🛷','big',.18]],sx:[[0,'bells']]},
- {d:6,bg:SW,dots:0,tr:'slide',a:[['p_gift',.5,.68,.14,'float',{sh:0}]],tx:[[0,6,'Santa + his sleigh with Culver City Police · free','サンタとそり、カルバーシティ警察と一緒に・無料','tag',.2,{s:.9}],[1.3,6,'Thu Dec 17 · Culver West Park 4:30–6 pm','12/17(木) カルバー・ウエスト公園 16:30〜18時','tag',.31,{s:.9}],[2.4,6,'Fri Dec 18 · Fox Hills Park 5–8 pm','12/18(金) フォックスヒルズ公園 17〜20時','tag',.41,{s:.9}]],sx:[[0,'pop'],[1.3,'tick'],[2.4,'tick']]},
+ {d:6,bg:SW,dots:0,tr:'slide',a:[['p_gift',.5,.68,.14,'float',{sh:0}]],tx:[[0,6,'Santa + his sleigh with Culver City Police · free','サンタとそり、カルバーシティ警察と一緒に・無料','tag',.2,{s:.9}],[2.4,6,'Fri Dec 18 · Fox Hills Park 5–8 pm','12/18(金) フォックスヒルズ公園 17〜20時','tag',.41,{s:.9}]],sx:[[0,'pop'],[1.3,'tick'],[2.4,'tick']]},
  {d:6,bg:SW,dots:0,tr:'slide',a:[['p_star',.5,.68,.14,'float',{sh:0}]],tx:[[0,6,'Sat Dec 19 · Blanco Park (on Sawtelle Blvd) 5–8 pm','12/19(土) ブランコ公園（ソーテル通り）17〜20時','tag',.2,{s:.9}],[1.3,6,'Sun Dec 20 · Westfield Culver City, north lot entrance 5–8 pm','12/20(日) ウエストフィールド・カルバーシティ北駐車場入口 17〜20時','tag',.31,{s:.9}],[2.6,6,'Mon Dec 21 · last stop: Police Station 5–8 pm','12/21(月) 最後は警察署前 17〜20時','tag',.44,{s:.9}]],sx:[[0,'tick'],[1.3,'tick'],[2.6,'bells']]},
  {d:5,bg:'la_lights',tr:'zoom',a:[['c_bronny_4',.35,.9,.42,'hop'],['bbean_1',.74,.84,.26,'wiggle']],fx:[['hearts',0,5,{x:.7,y:.5,n:8}]],tx:[[0,5,'Baby Bean’s wish: one more snack 🫛','ベビービーンのお願い：おやつもう1個 🫛','big',.2]],sx:[[0,'giggle']]}
 ]},

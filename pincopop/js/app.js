@@ -52,7 +52,7 @@ const APP=(()=>{
  function extend(){const P=pool();if(!P.length)return;const r=rngS(shuffleSeed++);
   if(cat==='mine'){feed.push(...P);return}
   let arr=P.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
-  if(cat==='la'&&!feed.length){arr.sort((a,b)=>(CL[b].nw?1:0)-(CL[a].nw?1:0))}
+  if(cat==='la'&&!feed.length){arr.sort((a,b)=>(CL[b].nw||0)-(CL[a].nw||0))}
   if(cat==='all'){const wk=i=>{const c=CL[i];const w=c.w!=null?c.w:(c.nw?2.4:c.bb?2.2:c.cat==='parent'?1.7:1);return -Math.log(Math.max(1e-9,r()))/w};const K=new Map(arr.map(i=>[i,wk(i)]));arr.sort((a,b)=>K.get(a)-K.get(b))}
   if(cat==='all'){// spread categories and put a real video clip early
    const out=[];const rest=arr.slice();while(rest.length){const last=out.length?CL[out[out.length-1]].cat:null;let k=rest.findIndex(i=>CL[i].cat!==last);if(k<0)k=0;out.push(rest.splice(k,1)[0])}arr=out;
@@ -303,7 +303,7 @@ const APP=(()=>{
    (c.cap||[]).forEach(x=>p.push(x));(c.snd||[]).forEach(x=>p.push(x));if(c.bb)p.push(EXN.bbean);
    const walk=sh=>{(sh.tx||[]).forEach(t=>{p.push(t[2],t[3])});(sh.a||[]).forEach(a=>{const n=String(a[0]);if(/^(bbean_|babies_1)/.test(n))p.push(EXN.bbean);else if(/^babies_0/.test(n))p.push('baby pinco ベビーピンコ');else{const m=/^(?:c_|w_|xb_)?([a-z]+)/.exec(n);if(m&&EXN[m[1]])p.push(EXN[m[1]])}});(sh.panes||[]).forEach(walk)};
    (c.shots||[]).forEach(walk);return exNorm(p.join(' \n '))});
-  const sc=CL.map((c,i)=>{if(!exOk(c))return null;let s=Math.log10((c.likes||1e4)+1);if(c.bb)s+=3;if(c.cat==='parent'||(c.also||[]).includes('parent'))s+=2;if(exLocal(c))s+=1.6;const r=Math.sin(i*12.9898+7.1)*43758.5453;s+=(r-Math.floor(r))*.9;return [i,s]}).filter(Boolean);
+  const sc=CL.map((c,i)=>{if(!exOk(c))return null;let s=Math.log10((c.likes||1e4)+1);if(c.bb)s+=3;if(c.cat==='parent'||(c.also||[]).includes('parent'))s+=2;if(exLocal(c))s+=1.6;if(c.nw>=2)s+=3.5;const r=Math.sin(i*12.9898+7.1)*43758.5453;s+=(r-Math.floor(r))*.9;return [i,s]}).filter(Boolean);
   EX.order=sc.sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
  function exChipMatch(i,ch){const c=CL[i];if(!ch)return true;const d=EXCHIPS.find(x=>x[0]===ch);if(!d)return true;if(d[2]&&d[2](c))return true;if(!d[2]&&!d[3]&&(c.cat===ch||(c.also||[]).includes(ch)))return true;if(ch==='food'&&(c.cat==='food'||(c.also||[]).includes('food')))return true;
   if(d[3]){const ks=d[3].split(' ').filter(Boolean);const ix=EX.idx[i];if(ch==='xmas')return ks.some(k=>ix.includes(k));return ks.some(k=>ix.includes(k))}return false}
