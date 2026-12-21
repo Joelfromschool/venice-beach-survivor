@@ -310,7 +310,7 @@ export function expForLevel(lv) {
 // 4 Panoramic Hunting Grounds
 export const HUNT_GROUNDS = [
   {
-    id: "plains", bg: "art/bg/bg_plains.webp", unlockQuest: null,
+    id: "plains", bg: "art/bg/plains.webp", unlockQuest: null,
     en: "Verdant Crossing", ja: "緑風の十字路",
     descEn: "Sunlit emerald hills teeming with starter beasts and wandering heroes.",
     descJa: "陽光あふれる緑の丘。初心者に最適なハント場。",
@@ -321,7 +321,7 @@ export const HUNT_GROUNDS = [
     }
   },
   {
-    id: "ruins", bg: "art/bg/bg_ruins.webp", unlockQuest: "q1_3",
+    id: "ruins", bg: "art/bg/sanctum.webp", unlockQuest: "q1_3",
     en: "Moonlit Sanctum", ja: "月光の聖域",
     descEn: "Gothic twilight ruins haunted by eclipse knights, sorceresses, and liches.",
     descJa: "月蝕の騎士や魔導師、死霊王が潜む蒼き古遺跡。",
@@ -332,7 +332,7 @@ export const HUNT_GROUNDS = [
     }
   },
   {
-    id: "frost", bg: "art/bg/bg_frost.webp", unlockQuest: "q2_2",
+    id: "frost", bg: "art/bg/frostpeak.webp", unlockQuest: "q2_2",
     en: "Frostpeak Ridge", ja: "氷峰オーロラ渓谷",
     descEn: "Aurora-lit glacial canyon prowled by Rimefang Fenrir and storm legends.",
     descJa: "オーロラが煌めく氷河の渓谷。氷と雷の精鋭が集う。",
@@ -343,7 +343,7 @@ export const HUNT_GROUNDS = [
     }
   },
   {
-    id: "caldera", bg: "art/bg/bg_caldera.webp", unlockQuest: "q2_4",
+    id: "caldera", bg: "art/bg/caldera.webp", unlockQuest: "q2_4",
     en: "Ember Caldera", ja: "紅蓮のカルデラ",
     descEn: "Volcanic sanctuary of elder dragons, Skybreaker Bronny, and 5★ Sovereigns.",
     descJa: "紅蓮竜や最強の★5ガーディアンが集う灼熱の聖地。",
@@ -357,20 +357,20 @@ export const HUNT_GROUNDS = [
 
 // 12 Chronicle Quests (3 Chapters × 4 Stages)
 export const QUESTS = [
-  { id: "q1_1", ch: 1, en: "1-1: Meadow Watch",      ja: "1-1：草原の見張り",     bg: "art/bg/bg_plains.webp",  rec: 520,  gp: 400,  tix: 1, goldTix: 0, stone: "hp",  foes: [["slime_ember", 2], ["pebble_golem", 3], ["goblin_scout", 3]] },
-  { id: "q1_2", ch: 1, en: "1-2: Mossy Archway",     ja: "1-2：苔むす石門",       bg: "art/bg/bg_plains.webp",  rec: 680,  gp: 550,  tix: 1, goldTix: 0, stone: "atk", foes: [["thorn_dryad", 5], ["ember_kitsune", 6], ["dawn_pegasus", 6]] },
-  { id: "q1_3", ch: 1, en: "1-3: Marsh of Lanterns", ja: "1-3：灯火の湿原",       bg: "art/bg/bg_plains.webp",  rec: 860,  gp: 750,  tix: 2, goldTix: 0, stone: "wis", foes: [["coral_naiad", 8], ["kermit_oracle", 10], ["mogu_crystal", 11]] },
-  { id: "q1_4", ch: 1, en: "1-4: Emerald Bastion",   ja: "1-4：翠玉の砦",         bg: "art/bg/bg_plains.webp",  rec: 1080, gp: 1100, tix: 2, goldTix: 1, stone: "def", foes: [["iron_paladin", 12], ["stone_colossus", 13], ["bean_emerald", 14]] },
+  { id: "q1_1", ch: 1, en: "1-1: Meadow Watch",      ja: "1-1：草原の見張り",     bg: "art/bg/plains.webp",  rec: 520,  gp: 400,  tix: 1, goldTix: 0, stone: "hp",  foes: [["slime_ember", 2], ["pebble_golem", 3], ["goblin_scout", 3]] },
+  { id: "q1_2", ch: 1, en: "1-2: Mossy Archway",     ja: "1-2：苔むす石門",       bg: "art/bg/plains.webp",  rec: 680,  gp: 550,  tix: 1, goldTix: 0, stone: "atk", foes: [["thorn_dryad", 5], ["ember_kitsune", 6], ["dawn_pegasus", 6]] },
+  { id: "q1_3", ch: 1, en: "1-3: Marsh of Lanterns", ja: "1-3：灯火の湿原",       bg: "art/bg/plains.webp",  rec: 860,  gp: 750,  tix: 2, goldTix: 0, stone: "wis", foes: [["coral_naiad", 8], ["kermit_oracle", 10], ["mogu_crystal", 11]] },
+  { id: "q1_4", ch: 1, en: "1-4: Emerald Bastion",   ja: "1-4：翠玉の砦",         bg: "art/bg/plains.webp",  rec: 1080, gp: 1100, tix: 2, goldTix: 1, stone: "def", foes: [["iron_paladin", 12], ["stone_colossus", 13], ["bean_emerald", 14]] },
 
-  { id: "q2_1", ch: 2, en: "2-1: Obsidian Steps",    ja: "2-1：黒曜の階段",       bg: "art/bg/bg_ruins.webp",   rec: 1260, gp: 1300, tix: 1, goldTix: 0, stone: "agi", foes: [["shadow_panther", 14], ["bone_drake", 15], ["venom_hydra", 16]] },
-  { id: "q2_2", ch: 2, en: "2-2: Alchemist's Spire", ja: "2-2：錬金術師の尖塔",   bg: "art/bg/bg_ruins.webp",   rec: 1460, gp: 1550, tix: 2, goldTix: 0, stone: "mp",  foes: [["pooping_alchemist", 16], ["dkermit_shadow", 17], ["pooping_archduke", 18]] },
-  { id: "q2_3", ch: 2, en: "2-3: Aurora Howl",       ja: "2-3：オーロラの遠吠え", bg: "art/bg/bg_frost.webp",   rec: 1680, gp: 1850, tix: 2, goldTix: 0, stone: "wis", foes: [["fenrir_frost", 19], ["kaise_frostweaver", 20], ["thunder_kirin", 21]] },
-  { id: "q2_4", ch: 2, en: "2-4: Eclipse Throne",    ja: "2-4：月蝕の玉座",       bg: "art/bg/bg_ruins.webp",   rec: 1920, gp: 2400, tix: 2, goldTix: 1, stone: "atk", foes: [["pinco_eclipse", 22], ["lich_archon", 23], ["asmon_ashblade", 25]] },
+  { id: "q2_1", ch: 2, en: "2-1: Obsidian Steps",    ja: "2-1：黒曜の階段",       bg: "art/bg/sanctum.webp",   rec: 1260, gp: 1300, tix: 1, goldTix: 0, stone: "agi", foes: [["shadow_panther", 14], ["bone_drake", 15], ["venom_hydra", 16]] },
+  { id: "q2_2", ch: 2, en: "2-2: Alchemist's Spire", ja: "2-2：錬金術師の尖塔",   bg: "art/bg/sanctum.webp",   rec: 1460, gp: 1550, tix: 2, goldTix: 0, stone: "mp",  foes: [["pooping_alchemist", 16], ["dkermit_shadow", 17], ["pooping_archduke", 18]] },
+  { id: "q2_3", ch: 2, en: "2-3: Aurora Howl",       ja: "2-3：オーロラの遠吠え", bg: "art/bg/frostpeak.webp",   rec: 1680, gp: 1850, tix: 2, goldTix: 0, stone: "wis", foes: [["fenrir_frost", 19], ["kaise_frostweaver", 20], ["thunder_kirin", 21]] },
+  { id: "q2_4", ch: 2, en: "2-4: Eclipse Throne",    ja: "2-4：月蝕の玉座",       bg: "art/bg/sanctum.webp",   rec: 1920, gp: 2400, tix: 2, goldTix: 1, stone: "atk", foes: [["pinco_eclipse", 22], ["lich_archon", 23], ["asmon_ashblade", 25]] },
 
-  { id: "q3_1", ch: 3, en: "3-1: Clockwork Vault",   ja: "3-1：歯車の宝物庫",     bg: "art/bg/bg_caldera.webp", rec: 2150, gp: 2600, tix: 2, goldTix: 0, stone: "def", foes: [["chronos_golem", 26], ["pooh_merchant", 27], ["mogu_earthshaker", 28]] },
-  { id: "q3_2", ch: 3, en: "3-2: Skybreaker Trial",  ja: "3-2：天駆の試練",       bg: "art/bg/bg_caldera.webp", rec: 2420, gp: 3000, tix: 2, goldTix: 1, stone: "agi", foes: [["asmon_crownless", 30], ["phoenix_solaris", 31], ["bronny_skybreaker", 33]] },
-  { id: "q3_3", ch: 3, en: "3-3: Twin Sovereigns",   ja: "3-3：双王の審判",       bg: "art/bg/bg_coliseum.webp", rec: 2700, gp: 3600, tix: 3, goldTix: 1, stone: "hp", foes: [["kaise_moonveil", 34], ["pooh_sovereign", 35], ["pinco_paladin", 36], ["valkyrie_seraph", 38]] },
-  { id: "q3_4", ch: 3, en: "3-4: Wyrm of the Cross", ja: "3-4：封印の紅蓮竜王",   bg: "art/bg/bg_caldera.webp", rec: 3050, gp: 5000, tix: 3, goldTix: 2, stone: "atk", foes: [["leviathan_abyss", 38], ["bean_emerald", 40], ["asmon_ashblade", 42], ["ignis_wyrm", 45]] },
+  { id: "q3_1", ch: 3, en: "3-1: Clockwork Vault",   ja: "3-1：歯車の宝物庫",     bg: "art/bg/caldera.webp", rec: 2150, gp: 2600, tix: 2, goldTix: 0, stone: "def", foes: [["chronos_golem", 26], ["pooh_merchant", 27], ["mogu_earthshaker", 28]] },
+  { id: "q3_2", ch: 3, en: "3-2: Skybreaker Trial",  ja: "3-2：天駆の試練",       bg: "art/bg/caldera.webp", rec: 2420, gp: 3000, tix: 2, goldTix: 1, stone: "agi", foes: [["asmon_crownless", 30], ["phoenix_solaris", 31], ["bronny_skybreaker", 33]] },
+  { id: "q3_3", ch: 3, en: "3-3: Twin Sovereigns",   ja: "3-3：双王の審判",       bg: "art/bg/coliseum.webp", rec: 2700, gp: 3600, tix: 3, goldTix: 1, stone: "hp", foes: [["kaise_moonveil", 34], ["pooh_sovereign", 35], ["pinco_paladin", 36], ["valkyrie_seraph", 38]] },
+  { id: "q3_4", ch: 3, en: "3-4: Wyrm of the Cross", ja: "3-4：封印の紅蓮竜王",   bg: "art/bg/caldera.webp", rec: 3050, gp: 5000, tix: 3, goldTix: 2, stone: "atk", foes: [["leviathan_abyss", 38], ["bean_emerald", 40], ["asmon_ashblade", 42], ["ignis_wyrm", 45]] },
 ];
 
 // 6 Coliseum Arena Tiers
@@ -381,4 +381,86 @@ export const COLISEUM_TIERS = [
   { id: 3, en: "Crimson Champion",  ja: "紅蓮の闘士",       minPts: 650,  lv: 33, count: 7, gp: 2200, tix: 2, goldTix: 1, pool: ["mogu_earthshaker", "pooping_archduke", "chronos_golem", "phoenix_solaris", "thunder_kirin", "lich_archon", "pinco_paladin"] },
   { id: 4, en: "Eclipse Overlord",  ja: "月蝕の覇者",       minPts: 1050, lv: 42, count: 8, gp: 3200, tix: 2, goldTix: 1, pool: ["pinco_paladin", "pooh_sovereign", "bean_emerald", "asmon_ashblade", "kaise_moonveil", "bronny_skybreaker", "valkyrie_seraph", "leviathan_abyss"] },
   { id: 5, en: "Aegis Sovereign",   ja: "イージス覇王",     minPts: 1600, lv: 52, count: 10, gp: 4800, tix: 3, goldTix: 2, pool: ["pinco_paladin", "pooh_sovereign", "bean_emerald", "asmon_ashblade", "kaise_moonveil", "bronny_skybreaker", "ignis_wyrm", "valkyrie_seraph", "leviathan_abyss", "mogu_earthshaker"] },
+];
+
+// 4 Scenic Guardian Cross Step-by-Step Quest Exploration Zones
+export const QUEST_ZONES = [
+  {
+    id: "zone_honeyvale", unlockZone: null, bg: "art/bg/plains.webp",
+    en: "Honeyvale Outskirts", ja: "ハニーヴェイル辺境",
+    subEn: "Emerald meadows & ancient watchtowers", jaSub: "緑の草原と古の見張り塔",
+    energyCost: 3, stepMin: 18, stepMax: 24, rec: 650,
+    wildPool: [["slime_ember", 3], ["pebble_golem", 4], ["goblin_scout", 4], ["ember_kitsune", 6], ["thorn_dryad", 6], ["dawn_pegasus", 7]],
+    bossNameEn: "Emerald Bastion Guard", bossNameJa: "翠玉の砦の守護者",
+    bossFoes: [["iron_paladin", 10], ["kermit_oracle", 11], ["bean_emerald", 13]],
+    bossReward: { gp: 1200, tix: 2, goldTix: 1, card: "kermit_oracle", stone: "hp" },
+    dialogues: [
+      { speaker: "pinco_paladin", nameEn: "Paladin Pinco", nameJa: "聖騎士ピンコ",
+        en: "The ancient Guardians are waking across Honeyvale! Keep your rifle steady and your deck ready.",
+        ja: "ハニーヴェイル各地で古のガーディアンが目覚めているぞ！銃とデッキの準備を怠るな。" },
+      { speaker: "pooh_sovereign", nameEn: "Golden Sovereign Pooh", nameJa: "黄金王プー",
+        en: "Ho ho! Follow the sunlit path—there are shiny Magic Stones hidden behind those old ruins!",
+        ja: "ホッホ！陽だまりの小道を進もう。古い遺跡の裏に魔石が隠れているよ！" },
+      { speaker: "bean_emerald", nameEn: "Emerald Knight Mr Bean", nameJa: "翠玉騎士ミスター・ビーン",
+        en: "No arms, no problem! My floating rune shield will test any tamer who reaches 100%!",
+        ja: "腕がなくても平気さ！100%まで辿り着いたら、僕の浮遊ルーン盾と勝負だ！" }
+    ]
+  },
+  {
+    id: "zone_sanctum", unlockZone: "zone_honeyvale", bg: "art/bg/sanctum.webp",
+    en: "Whispering Ruins", ja: "囁きの月光遺跡",
+    subEn: "Moonlit marble arches & shadow covens", jaSub: "月光の大理石と影の聖域",
+    energyCost: 4, stepMin: 17, stepMax: 23, rec: 1350,
+    wildPool: [["shadow_panther", 13], ["plague_moth", 14], ["clockwork_owl", 14], ["bone_drake", 16], ["venom_hydra", 17]],
+    bossNameEn: "Eclipse Throne Coven", bossNameJa: "月蝕の玉座の主",
+    bossFoes: [["dkermit_shadow", 18], ["pooping_archduke", 19], ["pinco_eclipse", 21]],
+    bossReward: { gp: 2100, tix: 2, goldTix: 1, card: "dkermit_shadow", stone: "wis" },
+    dialogues: [
+      { speaker: "kaise_moonveil", nameEn: "Moonveil Sorceress Kaise", nameJa: "月幕の魔導師カイセ",
+        en: "The moonlight reflects old memories here. Watch the pools—shadow Guardians lurk beneath.",
+        ja: "月光が古の記憶を映しているわ。水面の下に潜む闇のガーディアンに気をつけて。" },
+      { speaker: "dkermit_shadow", nameEn: "Shadow Hood Dark Kermit", nameJa: "影頭巾ダークカーミット",
+        en: "Heh... go ahead, tap Advance one more time. I dare you.",
+        ja: "フフ…さあ、もう一歩進んでみろよ。面白いものを見せてやる。" },
+      { speaker: "pooping_archduke", nameEn: "Archduke Pooping", nameJa: "大公ミスター・プーピング",
+        en: "Splendid form, Tamer! Let us see if your cards withstand my finest emerald elixir.",
+        ja: "見事な歩みだ！我が至高の翠の秘薬に君のデッキが耐えられるかな？" }
+    ]
+  },
+  {
+    id: "zone_frostpeak", unlockZone: "zone_sanctum", bg: "art/bg/frostpeak.webp",
+    en: "Frostpeak Pass", ja: "氷峰の峠",
+    subEn: "Frozen sapphire lake & aurora blizzards", jaSub: "凍れる蒼湖とオーロラの吹雪",
+    energyCost: 4, stepMin: 16, stepMax: 22, rec: 1950,
+    wildPool: [["wisp_frost", 20], ["coral_naiad", 21], ["mogu_crystal", 22], ["spark_griffin", 23], ["garuda_gale", 24]],
+    bossNameEn: "Aurora Peak Wardens", bossNameJa: "氷峰の守護神獣",
+    bossFoes: [["kaise_frostweaver", 25], ["fenrir_frost", 27], ["thunder_kirin", 29]],
+    bossReward: { gp: 3000, tix: 3, goldTix: 1, card: "fenrir_frost", stone: "agi" },
+    dialogues: [
+      { speaker: "mogu_crystal", nameEn: "Crystal Burrower Mogu", nameJa: "氷晶潜りモグ",
+        en: "Brrr! Good thing I never leave my cozy dirt mound! Watch out for Rimefang Fenrir ahead.",
+        ja: "ぶるる！土山から出なくて大正解だモグ！この先に氷牙フェンリルがいるよ。" },
+      { speaker: "asmon_crownless", nameEn: "Crownless King Asmon", nameJa: "無冠の王アスモン",
+        en: "Real talk: fuse your 3★ cards and pump Agility stones before fighting the storm beasts up here.",
+        ja: "いいか、上の嵐の魔獣に挑む前に★3カードを強化して素早さ魔石を積んでおけ。" }
+    ]
+  },
+  {
+    id: "zone_caldera", unlockZone: "zone_frostpeak", bg: "art/bg/caldera.webp",
+    en: "Obsidian Spire", ja: "黒曜の紅蓮尖塔",
+    subEn: "Molten fissures & the Wyrm Sovereign", jaSub: "溶岩の裂け目と紅蓮竜王",
+    energyCost: 5, stepMin: 15, stepMax: 21, rec: 2700,
+    wildPool: [["pooping_alchemist", 28], ["iron_paladin", 29], ["stone_colossus", 30], ["chronos_golem", 32], ["phoenix_solaris", 34]],
+    bossNameEn: "Sovereigns of the Cross", bossNameJa: "紅蓮の覇王たち",
+    bossFoes: [["bronny_skybreaker", 36], ["asmon_ashblade", 38], ["ignis_wyrm", 42]],
+    bossReward: { gp: 5000, tix: 3, goldTix: 2, card: "phoenix_solaris", stone: "atk" },
+    dialogues: [
+      { speaker: "bronny_skybreaker", nameEn: "Skybreaker Bronny", nameJa: "天駆のブロニー",
+        en: "You made it all the way to the Caldera! Show me the strength of the Guardians you hunted!",
+        ja: "カルデラまで辿り着いたか！お前がハントして育てたガーディアンの力、見せてみろ！" },
+      { speaker: "asmon_ashblade", nameEn: "Ashblade Warlord Asmon", nameJa: "灰剣覇王アスモン",
+        en: "At the summit waits the Ignis Wyrm Sovereign. Bring your strongest 10-card deck!",
+        ja: "頂上には紅蓮竜王イグニスが待つ。最強の10枚デッキで挑め！" }
+    ]
+  }
 ];

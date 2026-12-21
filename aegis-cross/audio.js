@@ -1,4 +1,4 @@
-// Aegis Cross — Original Web Audio API Soundtrack & SFX
+// Aegis Cross v2.0.0 — Original Web Audio API Soundtrack & SFX
 class AegisAudio {
   constructor() {
     this.ctx = null;
@@ -16,7 +16,7 @@ class AegisAudio {
       if (!AC) return null;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.42;
+      this.master.gain.value = 0.40;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") {
@@ -28,7 +28,7 @@ class AegisAudio {
   setPrefs(musicOn, sfxOn) {
     this.musicOn = musicOn;
     this.sfxOn = sfxOn;
-    if (!this.musicOn) this.stopMusic();
+    if (!this.musicOn) this.stopMusic(false);
     else if (this.currentTheme) this.playMusic(this.currentTheme, true);
   }
 
@@ -42,7 +42,7 @@ class AegisAudio {
     osc.frequency.setValueAtTime(freq, now);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gain, now + Math.min(0.02, dur * 0.2));
+    g.gain.linearRampToValueAtTime(gain, now + Math.min(0.018, dur * 0.2));
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     osc.connect(g);
     g.connect(this.master);
@@ -54,7 +54,7 @@ class AegisAudio {
     const ctx = this.ensure();
     if (!ctx || !this.master) return;
     const now = ctx.currentTime + delay;
-    const len = Math.floor(ctx.sampleRate * dur);
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
@@ -79,9 +79,7 @@ class AegisAudio {
     if (!this.musicOn) return;
     this.step = 0;
 
-    // Original compositions tailored specifically for Aegis Cross
     if (theme === "hub") {
-      // Noble D-Dorian fantasy harp & warm pad (tempo ~104 bpm, 8th notes)
       const arp = [293.66, 349.23, 440, 523.25, 587.33, 523.25, 440, 349.23,
                    261.63, 329.63, 392, 493.88, 523.25, 493.88, 392, 329.63,
                    233.08, 293.66, 349.23, 440, 466.16, 440, 349.23, 293.66,
@@ -92,42 +90,40 @@ class AegisAudio {
       this.timer = setInterval(() => {
         if (!this.musicOn) return;
         const i = this.step % arp.length;
-        this.tone(arp[i], 0.34, "triangle", 0.065);
-        if (i % 8 === 0) this.tone(bass[(i / 8) % bass.length], 1.4, "sine", 0.09);
+        this.tone(arp[i], 0.34, "triangle", 0.06);
+        if (i % 8 === 0) this.tone(bass[(i / 8) % bass.length], 1.4, "sine", 0.085);
         if (i % 2 === 0) {
           const m = mel[(i / 2) % mel.length];
-          if (m) this.tone(m, 0.52, "sine", 0.055);
+          if (m) this.tone(m, 0.52, "sine", 0.05);
         }
         this.step++;
       }, 280);
     } else if (theme === "hunt") {
-      // Tense, stealthy driving sniper-hunt ostinato in E-Phrygian
       const bass = [164.81, 164.81, 174.61, 164.81, 196.0, 164.81, 146.83, 164.81];
       const lead = [659.25, 0, 698.46, 0, 783.99, 698.46, 659.25, 587.33,
                     659.25, 0, 987.77, 0, 880.0, 783.99, 698.46, 659.25];
       this.timer = setInterval(() => {
         if (!this.musicOn) return;
         const i = this.step % 16;
-        this.tone(bass[i % bass.length] * 0.5, 0.17, "sawtooth", 0.048);
-        if (i % 2 === 1) this.noise(0.04, 0.03, 3800);
+        this.tone(bass[i % bass.length] * 0.5, 0.17, "sawtooth", 0.044);
+        if (i % 2 === 1) this.noise(0.04, 0.025, 3800);
         const l = lead[i];
-        if (l) this.tone(l, 0.18, "triangle", 0.055);
+        if (l) this.tone(l, 0.18, "triangle", 0.05);
         this.step++;
       }, 175);
     } else if (theme === "battle") {
-      // Epic Coliseum fanfare & driving heroic clash in C-minor
       const bass = [130.81, 130.81, 155.56, 130.81, 103.83, 103.83, 116.54, 123.47];
       const lead = [523.25, 587.33, 622.25, 783.99, 698.46, 622.25, 587.33, 523.25,
-                    622.25, 698.46, 783.99, 932.33, 830.61, 783.99, 698.46, 783.99];
+                    622.25, 698.46, 783.99, 932.33, 830.61, 783.99, 698.46, 622.25];
       this.timer = setInterval(() => {
         if (!this.musicOn) return;
         const i = this.step % 16;
-        this.tone(bass[i % bass.length], 0.18, "sawtooth", 0.055);
-        if (i % 4 === 0) this.tone(90, 0.12, "sine", 0.12, 0, 40);
-        if (i % 2 === 0) this.noise(0.045, 0.04, 2400);
-        this.tone(lead[i], 0.21, "square", 0.036);
+        this.tone(bass[Math.floor(i / 2) % bass.length], 0.22, "sawtooth", 0.05);
+        if (i % 4 === 0) this.tone(72, 0.11, "sine", 0.12, 0, 36);
+        if (i % 4 === 2) this.noise(0.06, 0.04, 1600);
+        this.tone(lead[i], 0.18, "square", 0.036);
         this.step++;
-      }, 165);
+      }, 160);
     }
   }
 
@@ -138,35 +134,73 @@ class AegisAudio {
 
   sfx(name) {
     if (!this.sfxOn) return;
-    if (name === "tap") {
-      this.tone(620, 0.06, "triangle", 0.09, 0, 740);
-    } else if (name === "shot") {
-      // Crisp sniper rifle crack + metallic bolt
-      this.noise(0.18, 0.28, 350);
-      this.tone(180, 0.14, "sawtooth", 0.18, 0, 48);
-      this.tone(980, 0.06, "triangle", 0.08, 0.08, 1260);
-    } else if (name === "miss") {
-      this.tone(240, 0.14, "sine", 0.09, 0, 140);
-    } else if (name === "capture") {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => this.tone(f, 0.18, "triangle", 0.13, idx * 0.06));
-    } else if (name === "legendary") {
-      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, idx) => {
-        this.tone(f, 0.34, "triangle", 0.14, idx * 0.075);
-        this.tone(f * 0.5, 0.34, "sine", 0.08, idx * 0.075);
-      });
-    } else if (name === "slash") {
-      this.noise(0.1, 0.18, 1400);
-      this.tone(440, 0.1, "sawtooth", 0.12, 0, 160);
-    } else if (name === "spell") {
-      [440, 587.33, 880, 1174.66].forEach((f, idx) => this.tone(f, 0.16, "sine", 0.11, idx * 0.04));
-    } else if (name === "heal") {
-      [523.25, 659.25, 783.99].forEach((f, idx) => this.tone(f, 0.24, "sine", 0.11, idx * 0.07));
-    } else if (name === "fuse") {
-      [330, 440, 554.37, 659.25, 880].forEach((f, idx) => this.tone(f, 0.25, "triangle", 0.13, idx * 0.07));
-    } else if (name === "win") {
-      [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5].forEach((f, idx) => this.tone(f, 0.28, "triangle", 0.13, idx * 0.09));
-    } else if (name === "lose") {
-      [392, 349.23, 311.13, 261.63].forEach((f, idx) => this.tone(f, 0.32, "sawtooth", 0.08, idx * 0.12));
+    switch (name) {
+      case "tap":
+        this.tone(540, 0.06, "triangle", 0.10, 0, 720);
+        break;
+      case "lockon":
+        this.tone(980, 0.05, "sine", 0.08, 0, 1320);
+        break;
+      case "shot":
+        this.noise(0.16, 0.26, 420);
+        this.tone(190, 0.14, "sawtooth", 0.18, 0, 48);
+        this.tone(620, 0.06, "triangle", 0.08, 0.17, 460); // bolt click
+        break;
+      case "capture":
+        this.tone(523.25, 0.11, "triangle", 0.14, 0);
+        this.tone(659.25, 0.12, "triangle", 0.14, 0.06);
+        this.tone(1046.5, 0.22, "sine", 0.16, 0.12);
+        break;
+      case "captureGold":
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+          this.tone(f, 0.24, "triangle", 0.15, i * 0.055));
+        break;
+      case "flip":
+        this.noise(0.06, 0.09, 2400);
+        this.tone(680, 0.14, "triangle", 0.12, 0.02, 1080);
+        break;
+      case "hit":
+        this.noise(0.10, 0.20, 900);
+        this.tone(160, 0.12, "square", 0.15, 0, 58);
+        break;
+      case "cutin":
+        this.noise(0.18, 0.14, 1500);
+        this.tone(320, 0.16, "sawtooth", 0.11, 0, 880);
+        this.tone(640, 0.18, "triangle", 0.12, 0.06, 980);
+        break;
+      case "skill":
+        this.tone(420, 0.14, "sawtooth", 0.11, 0, 880);
+        this.tone(660, 0.22, "triangle", 0.12, 0.07, 1120);
+        this.noise(0.16, 0.14, 1200, 0.08);
+        break;
+      case "heal":
+        [523.25, 659.25, 783.99].forEach((f, i) =>
+          this.tone(f, 0.22, "sine", 0.12, i * 0.06));
+        break;
+      case "ko":
+        this.noise(0.24, 0.22, 600);
+        this.tone(240, 0.28, "sawtooth", 0.14, 0, 52);
+        break;
+      case "step":
+        this.noise(0.05, 0.09, 320);
+        this.tone(140, 0.06, "triangle", 0.09, 0, 95);
+        break;
+      case "chest":
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) =>
+          this.tone(f, 0.20, "triangle", 0.14, i * 0.06));
+        break;
+      case "fuse":
+        [330, 440, 554.37, 659.25, 880].forEach((f, i) =>
+          this.tone(f, 0.26, "triangle", 0.14, i * 0.07));
+        break;
+      case "win":
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          this.tone(f, 0.30, "triangle", 0.15, i * 0.09));
+        break;
+      case "lose":
+        [392, 349.23, 311.13, 261.63].forEach((f, i) =>
+          this.tone(f, 0.28, "sawtooth", 0.09, i * 0.11));
+        break;
     }
   }
 }

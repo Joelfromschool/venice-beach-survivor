@@ -1,82 +1,147 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#09080f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>AEGIS CROSS — LANZAGAMES</title>
-<link rel="icon" href="../picker/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1.0.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:," />
+  <meta name="theme-color" content="#0d111a" />
+  <title>Aegis Cross — LANZAGAMES</title>
+  <link rel="stylesheet" href="style.css?v=2.0.0" />
 </head>
 <body>
-<div id="app" class="app">
-  <div id="updateBanner" class="update-banner hidden" role="status">
-    <span id="updateBannerText"></span>
-    <button id="updateReloadBtn" class="btn-gold sm" type="button">Update</button>
-  </div>
+  <div id="update-banner" class="update-banner hidden"></div>
 
   <!-- TITLE SCREEN -->
-  <section id="screen-title" class="screen screen-title active" aria-label="Title">
+  <section id="screen-title" class="screen title-screen active">
     <div class="title-bg"></div>
     <div class="title-vignette"></div>
-    <header class="title-top">
-      <a class="home-pill" href="../" aria-label="LANZAGAMES">‹ <span data-i18n="homePicker">LANZAGAMES</span></a>
-      <button id="titleLangBtn" class="lang-pill" type="button">EN / 日本語</button>
-    </header>
-    <div class="title-center">
-      <div class="title-emblem">
-        <div class="emblem-ring"></div>
-        <div class="title-cards-fan">
-          <img src="art/cards/asmon_ashblade.webp?v=1.0.0" alt="" class="fan-c fan-l">
-          <img src="art/cards/pinco_paladin.webp?v=1.0.0" alt="" class="fan-c fan-m">
-          <img src="art/cards/pooh_sovereign.webp?v=1.0.0" alt="" class="fan-c fan-r">
-        </div>
+    <a class="home-pill title-home" href="../" id="title-home-btn">← LANZAGAMES</a>
+    <div class="title-inner">
+      <div class="title-cards-fan">
+        <div class="fan-card fan-l"><img src="art/cards/asmon_ashblade.webp?v=2.0.0" alt="Asmon" /></div>
+        <div class="fan-card fan-c"><img src="art/cards/pinco_paladin.webp?v=2.0.0" alt="Pinco" /></div>
+        <div class="fan-card fan-r"><img src="art/cards/phoenix_solaris.webp?v=2.0.0" alt="Phoenix" /></div>
       </div>
-      <div class="studio-mark">LANZAGA<span>MES</span></div>
-      <h1 class="game-title">AEGIS CROSS</h1>
-      <p class="game-sub" data-i18n="subtitle">Chronicle of the Sealed Guardians</p>
-      <button id="btnEnterGame" class="btn-hero" type="button" data-i18n="tapStart">TAP TO ENTER</button>
+      <div class="title-emblem">
+        <div class="title-crest">✦</div>
+        <h1 class="title-logo" data-i18n="title">AEGIS CROSS</h1>
+        <p class="title-sub" data-i18n="subtitle">HUNT · COLLECT · DUEL</p>
+      </div>
+      <button id="btn-start" class="btn-rpg btn-gold btn-start-pulse" data-i18n="tapStart">TAP TO START</button>
     </div>
-    <footer class="title-foot">
-      <span>v1.0.0</span>
-    </footer>
   </section>
 
-  <!-- MAIN SHELL (Hub, Hunt, Cards, Enhance, Deck, Quests, Coliseum, Battle, Options) -->
-  <div id="mainShell" class="main-shell hidden">
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
     <header class="top-bar">
       <div class="top-left">
-        <button id="btnBack" class="icon-btn hidden" type="button" aria-label="Back">‹</button>
-        <a id="btnHome" class="home-mini" href="../" aria-label="LANZAGAMES">⌂</a>
-        <div id="screenHeading" class="screen-heading">AEGIS CROSS</div>
+        <a class="icon-btn home-link" href="../" title="LANZAGAMES">🏠</a>
+        <div class="tamer-pill">
+          <span class="tamer-lv" id="hdr-lv">Lv.1</span>
+          <span class="res-chip gp" id="hdr-gp">500 GP</span>
+        </div>
       </div>
-      <div class="top-res">
-        <span class="res-chip gp" id="hudGp">0 GP</span>
-        <span class="res-chip tix" id="hudTix">🎟 0</span>
-        <span class="res-chip gtix" id="hudGoldTix">✦ 0</span>
+      <div class="top-right">
+        <span class="res-chip en" id="hdr-en">⚡20/20</span>
+        <span class="res-chip tix" id="hdr-tix">🎫3</span>
+        <span class="res-chip gtix" id="hdr-gtix">🎟️1</span>
+        <button id="btn-options" class="icon-btn" aria-label="Options">⚙️</button>
       </div>
     </header>
 
-    <main id="screenContent" class="screen-content"></main>
+    <main id="main-view" class="main-view"></main>
 
-    <nav id="bottomNav" class="bottom-nav" aria-label="Main Navigation">
-      <button class="nav-btn" data-nav="hub" type="button"><span class="nav-ic">🏰</span><span class="nav-lb" data-i18n="hub">Hub</span></button>
-      <button class="nav-btn" data-nav="hunt" type="button"><span class="nav-ic">🎯</span><span class="nav-lb" data-i18n="hunt">Hunt</span></button>
-      <button class="nav-btn" data-nav="cards" type="button"><span class="nav-ic">🃏</span><span class="nav-lb" data-i18n="cards">Cards</span></button>
-      <button class="nav-btn" data-nav="enhance" type="button"><span class="nav-ic">⚒</span><span class="nav-lb" data-i18n="enhance">Enhance</span></button>
-      <button class="nav-btn" data-nav="coliseum" type="button"><span class="nav-ic">⚔</span><span class="nav-lb" data-i18n="coliseum">Coliseum</span></button>
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-btn active" data-tab="hub"><span class="ni">🏰</span><span class="nl" data-i18n="navHub">Hub</span></button>
+      <button class="nav-btn" data-tab="hunt"><span class="ni">🎯</span><span class="nl" data-i18n="navHunt">Hunt</span></button>
+      <button class="nav-btn" data-tab="quest"><span class="ni">🗺️</span><span class="nl" data-i18n="navQuest">Quest</span></button>
+      <button class="nav-btn" data-tab="arena"><span class="ni">⚔️</span><span class="nl" data-i18n="navArena">Arena</span></button>
+      <button class="nav-btn" data-tab="cards"><span class="ni">🃏</span><span class="nl" data-i18n="navCards">Cards</span></button>
     </nav>
   </div>
 
-  <!-- MODAL OVERLAY (Card Detail / Hunt Results / Prompts) -->
-  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div id="modalSheet" class="modal-sheet"></div>
-  </div>
+  <!-- FULL-SCREEN SNIPER HUNTING STAGE -->
+  <section id="hunt-stage" class="fullscreen-stage hidden">
+    <canvas id="hunt-canvas"></canvas>
+    <div class="hunt-top-hud">
+      <div class="hunt-ground-tag" id="hunt-ground-name">Verdant Crossing</div>
+      <div class="hunt-timer-box" id="hunt-timer">60.0</div>
+      <div class="hunt-caught-box" id="hunt-caught">0</div>
+      <button id="hunt-exit-btn" class="hunt-exit-btn">✕</button>
+    </div>
+    <div id="hunt-bonus-banner" class="hunt-bonus-banner hidden">BONUS TIME!</div>
+    <div class="hunt-bottom-hud">
+      <button id="hunt-zoom-btn" class="hunt-ctrl-btn zoom-btn">🔍 <span data-i18n="zoom">ZOOM</span></button>
+      <div id="hunt-haul-strip" class="hunt-haul-strip"></div>
+      <button id="hunt-fire-btn" class="hunt-fire-btn"><span data-i18n="fire">FIRE</span></button>
+    </div>
+  </section>
 
-  <!-- TOAST -->
-  <div id="toast" class="toast hidden" role="status"></div>
-</div>
-<script type="module" src="app.js?v=1.0.0"></script>
+  <!-- FULL-SCREEN GUARDIAN CROSS BATTLE ARENA -->
+  <section id="battle-stage" class="fullscreen-stage battle-stage hidden">
+    <div id="battle-bg" class="battle-bg"></div>
+    <div class="battle-bg-shade"></div>
+
+    <div class="battle-top-bar">
+      <div class="b-tamer b-tamer-p"><span class="b-badge">YOU</span><span id="b-pname">Tamer</span></div>
+      <div class="b-ctrls">
+        <button id="b-speed-btn" class="b-ctrl-btn">1×</button>
+        <button id="b-skip-btn" class="b-skip-btn">⏭ <span data-i18n="skip">SKIP</span></button>
+      </div>
+      <div class="b-tamer b-tamer-e"><span id="b-ename">Rival</span><span class="b-badge e">VS</span></div>
+    </div>
+
+    <div class="battle-arena-row">
+      <!-- Left 10-card vertical deck tray (Player) -->
+      <div id="b-tray-p" class="b-deck-tray left"></div>
+
+      <!-- Center: Two Huge 2:3 Vertical Guardian Cross Cards -->
+      <div class="b-duel-center">
+        <div class="b-side b-side-p" id="b-slot-p">
+          <div class="b-buffs" id="b-buffs-p"></div>
+          <div class="b-card-wrap" id="b-card-p"></div>
+          <div class="b-bars">
+            <div class="b-bar-row"><span class="b-bar-lbl hp">HP</span><div class="b-bar-track"><div class="b-bar-fill hp" id="b-hp-p"></div></div><span class="b-bar-num" id="b-hp-txt-p">0</span></div>
+            <div class="b-bar-row"><span class="b-bar-lbl mp">MP</span><div class="b-bar-track"><div class="b-bar-fill mp" id="b-mp-p"></div></div><span class="b-bar-num" id="b-mp-txt-p">0</span></div>
+          </div>
+        </div>
+
+        <div class="b-side b-side-e" id="b-slot-e">
+          <div class="b-buffs" id="b-buffs-e"></div>
+          <div class="b-card-wrap" id="b-card-e"></div>
+          <div class="b-bars">
+            <div class="b-bar-row"><span class="b-bar-lbl hp">HP</span><div class="b-bar-track"><div class="b-bar-fill hp" id="b-hp-e"></div></div><span class="b-bar-num" id="b-hp-txt-e">0</span></div>
+            <div class="b-bar-row"><span class="b-bar-lbl mp">MP</span><div class="b-bar-track"><div class="b-bar-fill mp" id="b-mp-e"></div></div><span class="b-bar-num" id="b-mp-txt-e">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 10-card vertical deck tray (Enemy) -->
+      <div id="b-tray-e" class="b-deck-tray right"></div>
+
+      <!-- Full-stage Canvas VFX + Skill Cut-In + Floating Damage -->
+      <canvas id="battle-vfx" class="battle-vfx-canvas"></canvas>
+      <div id="b-cutin" class="b-cutin hidden">
+        <img id="b-cutin-img" src="" alt="" />
+        <div class="b-cutin-text">
+          <div id="b-cutin-actor" class="b-cutin-actor"></div>
+          <div id="b-cutin-skill" class="b-cutin-skill"></div>
+        </div>
+      </div>
+      <div id="b-floats" class="b-floats"></div>
+    </div>
+
+    <div class="battle-log-box">
+      <div class="battle-log-hdr">▾ <span data-i18n="battleLog">BATTLE LOG</span></div>
+      <div id="battle-log-lines" class="battle-log-lines"></div>
+    </div>
+  </section>
+
+  <!-- MODAL OVERLAY (Card Inspector, Reveal Ceremony, Options, Chests, Battle Result) -->
+  <div id="modal-root" class="modal-root hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js?v=2.0.0"></script>
 </body>
 </html>
