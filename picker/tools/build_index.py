@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='aegis-cross', new=True, cat='adv', pos='50% 45%',
+  en=('Aegis Cross','Fantasy card hunt RPG','Hunt glowing silhouettes with a touch sniper scope across four fantasy biomes, collect 45 painted Guardians featuring Paladin Pinco, Golden Sovereign Pooh, Emerald Knight Mr Bean, Ashblade Asmon, Kaise, Bronny, Pooping, Kermit and Mogu Mogu, fuse cards to unlock skills, boost stats with Magic Stones, and battle in Quests and the Grand Coliseum.'),
+  ja=('イージス・クロス','ファンタジー狩猟カードRPG','4つの幻想フィールドでスナイパースコープを操り60秒ハント！聖騎士ピンコ、黄金王プー、翠玉騎士ミスター・ビーン、灰刃アズモン、カイセ、ブロニー、プーピング、カーミット、モグモグなど全45体のガーディアンを集め、合成と魔石で育成し、クエストと大コロシアムを制覇しよう。')),
  dict(id='mommybean', new=True, cat='puz', pos='50% 50%',
   en=('Mr Bean Fitness: Mommy Edition','Pregnancy & postpartum fitness','Coach Mr Bean plans safe 5-15 minute workouts for trying to conceive, every week of pregnancy and recovery after birth, and adapts them to how you felt last time. Guided player, breathing and labour prep, contraction timer, week-by-week baby guide, postpartum core and pelvic floor programme, workout builder, weekly schedule, meal plans with recipes and a grocery list, plus a baby bath-time game. Not medical advice.'),
   ja=('ミスター・ビーン・フィットネス：ママ編','妊活・妊娠中・産後のエクササイズ','コーチのミスター・ビーンが、妊活・妊娠の週数ごと・産後の回復に合わせて安全な5〜15分のセッションを作り、前回の感想に合わせて調整します。ガイド付きプレーヤー、呼吸とお産の準備、陣痛タイマー、週ごとの赤ちゃんガイド、産後の体幹・骨盤底プログラム、オリジナルメニュー作成、週間スケジュール、献立・レシピ・買い物リスト、沐浴ゲームつき。医療アドバイスではありません。')),
