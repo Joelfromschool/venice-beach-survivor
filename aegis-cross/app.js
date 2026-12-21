@@ -1,7 +1,7 @@
 // Aegis Cross v2.0.0 — Main Controller (Authentic Guardian Cross Overhaul)
 import {
   ELEMENTS, GUARDIAN_TYPES, RARITY_INFO, SKILLS, GUARDIANS, GUARDIAN_MAP,
-  HUNT_GROUNDS, QUEST_ZONES, COLISEUM_TIERS,
+  HUNT_GROUNDS, QUEST_ZONES, COLISEUM_TIERS, EVENT_CUPS,
   calcCardStats, unlockedSkills, expForLevel, rollGuardianType
 } from "./data.js";
 import { I18N } from "./i18n.js";
@@ -10,8 +10,8 @@ import { HuntingSession } from "./hunt.js";
 import { simulateBattle, BattleVFX } from "./battle.js";
 
 const SAVE_KEY = "aegis_cross_save_v1";
-const BUILD_VER = "v2.0.0";
-const ART_Q = "?v=2.0.0";
+const BUILD_VER = "v3.0.0";
+const ART_Q = "?v=3.0.0";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -56,6 +56,8 @@ function defaultState() {
     clearedZones: [],
     zoneProg: {},
     seenIds: starter.map(c => c.gid),
+    cupState: {},
+    questLog: [],
     cheatUsed: false,
   };
 }
@@ -74,6 +76,8 @@ function loadState() {
       zoneProg: s.zoneProg || {},
       clearedZones: Array.isArray(s.clearedZones) ? s.clearedZones : [],
       seenIds: Array.isArray(s.seenIds) ? s.seenIds : (s.roster || []).map(c => c.gid),
+      cupState: s.cupState && typeof s.cupState === "object" ? s.cupState : {},
+      questLog: Array.isArray(s.questLog) ? s.questLog.slice(0, 6) : [],
     };
     if (typeof merged.energy !== "number" || Number.isNaN(merged.energy)) merged.energy = 20;
     if (typeof merged.maxEnergy !== "number") merged.maxEnergy = 20;
@@ -90,6 +94,26 @@ function loadState() {
 }
 
 let state = loadState();
+
+function getCupProgress(cupId) {
+  state.cupState = state.cupState || {};
+  if (!state.cupState[cupId]) {
+    state.cupState[cupId] = { ep: 0, streak: 0, claimed: [], clears: 0 };
+  }
+  return state.cupState[cupId];
+}
+function streakMult(st) {
+  if (st >= 3) return 2.0;
+  if (st === 2) return 1.5;
+  if (st === 1) return 1.2;
+  return 1.0;
+}
+function pushQuestLog(icon, text) {
+  state.questLog = state.questLog || [];
+  state.questLog.unshift({ icon, text });
+  if (state.questLog.length > 5) state.questLog.length = 5;
+}
+
 function saveState() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
 }
@@ -98,6 +122,11 @@ let currentTab = "hub";
 let activeZoneId = null;
 let zoneEvent = null;
 let cardFilter = "all";
+let cardRarityFlt = "all";
+let cardElemFlt = "all";
+let cardTypeFlt = "all";
+let arenaMode = "cups";
+let activeCupId = "cup_lanza";
 let cardSort = "rarity";
 let cardSubMode = "collection"; // collection | deck | enhance
 let fuseBaseUid = null;
@@ -175,25 +204,37 @@ function updateHeader() {
 // === REUSABLE AUTHENTIC GUARDIAN CROSS VERTICAL 2:3 TCG CARD ===
 function renderTCGCard(card, opts = {}) {
   const def = GUARDIAN_MAP[card.gid];
+  if (!def) return "";
   const el = ELEMENTS[def.elem] || ELEMENTS.fire;
-  const stars = "★".repeat(def.r);
-  const inDeckIdx = state.deck.indexOf(card.uid);
-  const cls = `gc-card r${def.r}${opts.lg ? " lg" : ""}`;
+  const stars = RARITY_INFO[def.r].stars;
+  const inDeckIdx = card.uid ? state.deck.indexOf(card.uid) : -1;
+  const gType = GUARDIAN_TYPES[card.type] || GUARDIAN_TYPES.average;
+  const ed = def.edition || "";
+  const locked = !!opts.lockedDex;
+  const cls = `gc-card r${def.r}${opts.lg ? " lg" : ""}${ed ? ` ed-${ed} has-ed` : ""}${locked ? " locked-dex" : ""}`;
+  const edBadge = ed === "limited"
+    ? `<span class="gc-ed-badge limited">LIMITED</span>`
+    : (ed === "event" ? `<span class="gc-ed-badge event">EVENT</span>` : "");
+  const shortType = state.lang === "ja" ? gType.ja.slice(0, 4) : (gType.en === "Intelligent" ? "INT" : gType.en === "Average" ? "AVG" : gType.en);
   return `
-    <div class="${cls}" ${opts.uidAttr ? `data-uid="${card.uid}"` : ""}>
+    <div class="${cls}" ${opts.uidAttr && card.uid ? `data-uid="${card.uid}"` : ""} ${opts.gidAttr ? `data-gid="${def.id}"` : ""}>
       <div class="gc-card-inner">
         <div class="gc-card-top">
           <span class="gc-stars">${stars}</span>
-          <span class="gc-atr">${elName(def.elem)}<span class="gc-elem-orb" style="background:${el.color}"></span></span>
+          <span class="gc-atr"><span class="gc-atr-txt">${elName(def.elem)}</span><span class="gc-elem-orb" style="background:${el.color}"></span></span>
         </div>
         <div class="gc-art-box">
-          <img src="art/cards/${def.id}.webp${ART_Q}" alt="${gName(def)}" loading="lazy" />
+          <img src="art/cards/${def.id}.webp${ART_Q}" alt="${locked ? "???" : gName(def)}" loading="lazy" />
+          ${edBadge}
           ${opts.showDeckBadge && inDeckIdx >= 0 ? `<span class="gc-deck-badge">#${inDeckIdx + 1}</span>` : ""}
           ${opts.selectedMark ? `<div class="gc-sel-badge">${opts.selectedMark}</div>` : ""}
-          <span class="gc-lv-tag">Lv ${card.lv}</span>
+          ${locked ? `<div class="dex-lock-mark">?</div>` : `
+            <span class="gc-type-tag" style="color:${gType.color || "#c7d3e3"}">${shortType}</span>
+            ${opts.hideLv ? "" : `<span class="gc-lv-tag">Lv ${card.lv || 1}</span>`}
+          `}
         </div>
         <div class="gc-card-foot">
-          <div class="gc-name">${gName(def)}</div>
+          <div class="gc-name">${locked ? "???" : gName(def)}</div>
         </div>
       </div>
     </div>`;
@@ -410,19 +451,25 @@ function launchHunt(ground, isGold) {
   fireBtn.onclick = () => activeHunt && activeHunt.fire();
   $("#hunt-exit-btn").onclick = () => activeHunt && activeHunt.finish();
 
+  window.__AEGIS_ACTIVE_HUNT__ = activeHunt;
   activeHunt.start();
 }
 
 function showHuntRevealCeremony(captured, ground, isGold) {
-  const newFlags = captured.map(c => !state.seenIds.includes(c.gid));
-  for (const c of captured) {
+  const cards = captured.map(raw => {
+    const c = raw.uid ? raw : makeCard(raw.gid, 1, raw.type);
+    c._tier = raw.tier || "normal";
+    return c;
+  });
+  const newFlags = cards.map(c => !state.seenIds.includes(c.gid));
+  for (const c of cards) {
     state.roster.push(c);
     if (!state.seenIds.includes(c.gid)) state.seenIds.push(c.gid);
   }
   saveState();
   updateHeader();
 
-  if (!captured.length) {
+  if (!cards.length) {
     openModal(`
       <div class="modal-head"><h3 class="modal-title">${t("huntEndTitle")}</h3></div>
       <p style="font-size:13px;color:var(--text-dim);text-align:center;">${t("noCatch")}</p>
@@ -442,12 +489,12 @@ function showHuntRevealCeremony(captured, ground, isGold) {
     </div>
     <p style="font-size:12px;color:var(--text-dim);margin:0 0 8px;">${t("huntEndSub")}</p>
     <div class="reveal-grid">
-      ${captured.map((c, i) => `
+      ${cards.map((c, i) => `
         <div class="reveal-slot" data-rev-idx="${i}">
           <div class="reveal-inner">
-            <div class="reveal-face reveal-back ${c.tier === "golden" ? "golden" : ""}">
+            <div class="reveal-face reveal-back ${c._tier === "mighty" || c._tier === "golden" ? "golden" : ""}">
               <span class="sigil">✦</span>
-              <span style="font-size:9px;font-weight:900;color:var(--gold);">${c.tier === "golden" ? "MIGHTY" : c.tier === "great" ? "RARE" : "TAP"}</span>
+              <span style="font-size:9px;font-weight:900;color:var(--gold);">${c._tier === "mighty" || c._tier === "golden" ? "ALMIGHTY" : c._tier === "great" ? "GREAT" : "TAP"}</span>
             </div>
             <div class="reveal-face reveal-front">
               ${newFlags[i] ? `<span class="new-ribbon">${t("newBadge")}</span>` : ""}
@@ -584,8 +631,17 @@ function renderQuestScreen(main) {
       <button class="btn-rpg btn-blue" style="width:100%;margin-top:8px;" id="btn-refill-en">⚡ ${t("refillEnergy")}</button>
     ` : ""}
 
+    <div class="rpg-panel" style="margin-top:10px;">
+      <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:0.6px;margin-bottom:6px;">📜 ${t("questLogTitle")}</div>
+      <div class="quest-feed">
+        ${(state.questLog && state.questLog.length)
+          ? state.questLog.slice(0, 4).map(it => `<div class="quest-feed-item"><span>${it.icon}</span><span>${it.text}</span></div>`).join("")
+          : `<div class="quest-feed-item"><span>🧭</span><span>${t("questStepReady")}</span></div>`}
+      </div>
+    </div>
+
     <div class="rpg-panel" style="margin-top:10px;display:flex;align-items:center;gap:10px;">
-      <div style="width:66px;flex-shrink:0;">${renderTCGCard(makeCard(zone.bossReward.card, zone.bossFoes[zone.bossFoes.length - 1][1], "ace"))}</div>
+      <div style="width:74px;flex-shrink:0;">${renderTCGCard(makeCard(zone.bossReward.card, zone.bossFoes[zone.bossFoes.length - 1][1], "ace"))}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:10.5px;font-weight:900;color:#ff8a96;letter-spacing:0.6px;">AREA BOSS (100%)</div>
         <div style="font-family:Georgia,serif;font-size:15px;font-weight:900;color:#fff;margin:2px 0;">${state.lang === "ja" ? zone.bossNameJa : zone.bossNameEn}</div>
@@ -690,13 +746,33 @@ function renderQuestScreen(main) {
   }
 }
 
-// === COLISEUM ===
+// === COLISEUM & STANDALONE OFFLINE EVENT CUPS ===
 function renderArenaScreen(main) {
   main.innerHTML = `
     <div class="sec-head">
       <h2 class="sec-title">⚔️ ${t("arenaTitle")}</h2>
       <span style="font-size:12px;color:var(--gold);font-weight:800;">🏆 ${state.colPts} · 🔥 ${state.streak}</span>
     </div>
+    <div class="arena-mode-tabs">
+      <button class="btn-rpg btn-sm ${arenaMode === "cups" ? "btn-gold" : ""}" id="tab-arena-cups">🏅 ${t("arenaEventCups")}</button>
+      <button class="btn-rpg btn-sm ${arenaMode === "standard" ? "btn-blue" : ""}" id="tab-arena-std">⚔️ ${t("arenaStandard")}</button>
+    </div>
+    <div id="arena-body"></div>
+  `;
+
+  $("#tab-arena-cups", main).onclick = () => { audio.sfx("tap"); arenaMode = "cups"; renderView(); };
+  $("#tab-arena-std", main).onclick = () => { audio.sfx("tap"); arenaMode = "standard"; renderView(); };
+
+  const body = $("#arena-body", main);
+  if (arenaMode === "standard") {
+    renderStandardColiseum(body);
+  } else {
+    renderEventCups(body);
+  }
+}
+
+function renderStandardColiseum(body) {
+  body.innerHTML = `
     <div class="zone-list">
       ${COLISEUM_TIERS.map(tier => {
         const unlocked = state.colPts >= tier.minPts || state.cheatUsed;
@@ -715,7 +791,7 @@ function renderArenaScreen(main) {
     </div>
   `;
 
-  $$("[data-arena]", main).forEach(btn => {
+  $$("[data-arena]", body).forEach(btn => {
     btn.onclick = () => {
       const tier = COLISEUM_TIERS.find(x => x.id === Number(btn.dataset.arena));
       const enemyDeck = [];
@@ -732,6 +808,183 @@ function renderArenaScreen(main) {
         onLose: () => { state.streak = 0; saveState(); },
       });
     };
+  });
+}
+
+function renderEventCups(body) {
+  const cup = EVENT_CUPS.find(c => c.id === activeCupId) || EVENT_CUPS[0];
+  const prog = getCupProgress(cup.id);
+  const maxEp = cup.milestones[cup.milestones.length - 1].ep;
+  const pct = Math.min(100, Math.round((prog.ep / maxEp) * 100));
+  const mult = streakMult(prog.streak);
+  const allClaimed = cup.milestones.every((_, i) => prog.claimed.includes(i));
+
+  body.innerHTML = `
+    <div style="font-size:11.5px;color:#cfdcf2;margin-bottom:8px;line-height:1.3;">✨ ${t("eventCupSub")}</div>
+    <div class="cup-pills">
+      ${EVENT_CUPS.map(c => `
+        <button class="cup-pill ${c.id === cup.id ? "active" : ""}" data-cup="${c.id}">
+          ${state.lang === "ja" ? c.ja : c.en}
+        </button>
+      `).join("")}
+    </div>
+
+    <div class="cup-hero" style="background-image:url('${cup.bg}${ART_Q}');border-color:${cup.accent};">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div>
+          <div style="font-family:Georgia,serif;font-size:17px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000;">${state.lang === "ja" ? cup.ja : cup.en}</div>
+          <div style="font-size:11.5px;color:#dce6f8;margin-top:2px;">${state.lang === "ja" ? cup.descJa : cup.descEn}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:13px;font-weight:900;color:#ffe066;">${prog.ep} ${t("eventPoints")}</div>
+          <div style="font-size:10.5px;font-weight:800;color:#6ef09c;">🔥 ${prog.streak} (${mult.toFixed(1)}×)</div>
+        </div>
+      </div>
+      <div class="dex-progress-track" style="margin-top:8px;"><div class="dex-progress-fill" style="width:${pct}%;"></div></div>
+      <div class="cup-featured-strip">
+        ${cup.featured.map(gid => renderTCGCard(makeCard(gid, 1, "ace"), { gidAttr: true, hideLv: true })).join("")}
+      </div>
+    </div>
+
+    <div class="cup-rival-grid">
+      ${cup.rivals.map(rv => {
+        const isEx = rv.id === "ex";
+        return `
+          <div class="cup-rival-card ${isEx ? "ex" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13px;color:${isEx ? "#ff8aa8" : "#ffe082"};">${state.lang === "ja" ? rv.ja : rv.en}</strong>
+              <span style="font-size:10.5px;font-weight:900;color:#6ef09c;">+${Math.round(rv.ep * mult)} EP</span>
+            </div>
+            <div style="font-size:10.5px;color:var(--text-dim);">${t("recPower")} ${rv.rec} · +${rv.gp} GP</div>
+            ${isEx ? `<div style="font-size:9.5px;color:#ffd866;font-weight:800;">★ 45% Bonus ACE Limited Drop</div>` : ""}
+            <button class="btn-rpg btn-sm ${isEx ? "btn-red" : "btn-gold"}" style="margin-top:4px;width:100%;" data-cup-rival="${rv.id}">${t("challenge")}</button>
+          </div>`;
+      }).join("")}
+    </div>
+
+    <div class="rpg-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <strong style="font-size:12.5px;color:var(--gold);">🎁 ${t("milestonesTitle")} (${prog.claimed.length}/${cup.milestones.length})</strong>
+        ${allClaimed ? `<button class="btn-rpg btn-sm btn-blue" id="btn-reset-cup">${t("resetTrack")}</button>` : ""}
+      </div>
+      <div class="milestone-list">
+        ${cup.milestones.map((m, idx) => {
+          const done = prog.claimed.includes(idx);
+          const ready = !done && prog.ep >= m.ep;
+          return `
+            <div class="milestone-row ${done ? "done" : ready ? "ready" : ""}">
+              <div style="min-width:0;">
+                <div style="font-size:10px;font-weight:900;color:${ready ? "#ffe066" : "var(--text-dim)"};">${m.ep} ${t("eventPoints")}</div>
+                <div style="font-size:12px;font-weight:800;color:#fff;">${state.lang === "ja" ? m.labelJa : m.labelEn}</div>
+              </div>
+              ${done
+                ? `<span style="font-size:10.5px;font-weight:900;color:#6ef09c;">✓ ${t("claimedTag")}</span>`
+                : ready
+                  ? `<button class="btn-rpg btn-sm btn-gold" data-claim-ms="${idx}">${t("claimBtn")}</button>`
+                  : `<span style="font-size:10.5px;color:var(--text-dim);">${m.ep - prog.ep} EP</span>`}
+            </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  $$("[data-cup]", body).forEach(b => {
+    b.onclick = () => { audio.sfx("tap"); activeCupId = b.dataset.cup; renderView(); };
+  });
+
+  $$("[data-gid]", body).forEach(el => {
+    el.onclick = () => openDexPreviewModal(el.dataset.gid);
+  });
+
+  $$("[data-claim-ms]", body).forEach(b => {
+    b.onclick = () => {
+      const idx = Number(b.dataset.claimMs);
+      const m = cup.milestones[idx];
+      if (!m || prog.claimed.includes(idx) || prog.ep < m.ep) return;
+      prog.claimed.push(idx);
+      const r = m.reward;
+      const got = [];
+      if (r.gp) { state.gp += r.gp; got.push(`+${r.gp} GP`); }
+      if (r.goldTix) { state.goldTix += r.goldTix; got.push(`+${r.goldTix} 🎟️`); }
+      if (r.stone) { state.stones[r.stone] = (state.stones[r.stone] || 0) + (r.stoneQty || 1); got.push(`+${r.stoneQty || 1} ${r.stone.toUpperCase()} Stone`); }
+      for (const cid of [r.card, r.card2].filter(Boolean)) {
+        const nc = makeCard(cid, 1, r.forceType || rollGuardianType(true));
+        state.roster.push(nc);
+        if (!state.seenIds.includes(nc.gid)) state.seenIds.push(nc.gid);
+        got.push(`★ ${gName(GUARDIAN_MAP[cid])} (${typeName(nc.type)})`);
+      }
+      saveState();
+      audio.sfx("captureGold");
+      showToast(got.join(" · "));
+      renderView();
+    };
+  });
+
+  const resetBtn = $("#btn-reset-cup", body);
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      prog.ep = 0;
+      prog.claimed = [];
+      prog.clears = (prog.clears || 0) + 1;
+      saveState();
+      audio.sfx("tap");
+      showToast(t("resetTrackOk"));
+      renderView();
+    };
+  }
+
+  $$("[data-cup-rival]", body).forEach(b => {
+    b.onclick = () => {
+      const rv = cup.rivals.find(x => x.id === b.dataset.cupRival);
+      if (!rv) return;
+      const enemyDeck = rv.foes.map(([gid, lv], i) => makeCard(gid, lv, i === rv.foes.length - 1 ? "ace" : null));
+      const earnedEp = Math.round(rv.ep * streakMult(prog.streak));
+      const bonusDrop = (rv.aceDrop && Math.random() < (rv.dropRate || 0.45)) ? rv.aceDrop : null;
+      startBattle({
+        bg: cup.bg,
+        rivalName: `${state.lang === "ja" ? cup.ja : cup.en} · ${state.lang === "ja" ? rv.ja : rv.en}`,
+        enemyDeck,
+        rewards: { gp: rv.gp, colPts: Math.round(earnedEp * 0.25), bossCard: bonusDrop },
+        onWin: () => {
+          prog.ep += earnedEp;
+          prog.streak += 1;
+          state.streak += 1;
+          saveState();
+          showToast(`+${earnedEp} EP! (${streakMult(prog.streak).toFixed(1)}× Streak)`);
+        },
+        onLose: () => {
+          prog.streak = 0;
+          state.streak = 0;
+          saveState();
+        },
+      });
+    };
+  });
+}
+
+function openDexPreviewModal(gid) {
+  const def = GUARDIAN_MAP[gid];
+  if (!def) return;
+  const owned = state.seenIds.includes(gid);
+  const cupObj = def.cup ? EVENT_CUPS.find(c => c.id === def.cup) : null;
+  const obtain = def.edition
+    ? `🏅 ${t("obtainEventCup")}${cupObj ? `: ${state.lang === "ja" ? cupObj.ja : cupObj.en}` : ""}`
+    : `🎯 ${t("obtainHunt")}`;
+  openModal(`
+    <div class="modal-head">
+      <h3 class="modal-title">${owned ? gName(def) : t("undiscovered")}</h3>
+      <button class="btn-rpg btn-sm" id="dex-close">✕</button>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <div style="width:128px;flex-shrink:0;">${renderTCGCard(makeCard(gid, 1, "ace"), { lg: false, hideLv: true, lockedDex: !owned })}</div>
+      <div style="flex:1;min-width:0;font-size:12px;line-height:1.45;">
+        <div style="font-weight:900;color:var(--gold);margin-bottom:4px;">${RARITY_INFO[def.r].stars} · ${elName(def.elem)}</div>
+        <div style="color:#b8d7ff;font-weight:800;margin-bottom:6px;">${obtain}</div>
+        <div style="color:var(--text-dim);">${owned ? (state.lang === "ja" ? def.loreJa : def.loreEn) : "Capture or win this Guardian to reveal its full art & lore!"}</div>
+      </div>
+    </div>
+  `, root => {
+    $("#dex-close", root).onclick = () => closeModal();
   });
 }
 
@@ -975,11 +1228,22 @@ async function startBattle({ bg, rivalName, enemyDeck, rewards, onWin, onLose })
   });
 }
 
-// === CARDS / DECK / ENHANCE ===
+// === CARDS / ENCYCLOPEDIA (108) / DECK / ENHANCE ===
 function renderCardsScreen(main) {
+  const uniqueOwned = new Set(state.seenIds.filter(id => GUARDIAN_MAP[id])).size;
+  const totalCards = GUARDIANS.length;
+  const pct = Math.round((uniqueOwned / totalCards) * 100);
   main.innerHTML = `
+    <div class="dex-progress-bar">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;">
+        <span style="color:var(--gold);">📖 ${t("collectedCount")}: ${uniqueOwned} / ${totalCards}</span>
+        <span style="color:#6ef09c;">${pct}%</span>
+      </div>
+      <div class="dex-progress-track"><div class="dex-progress-fill" style="width:${pct}%"></div></div>
+    </div>
     <div class="filter-row">
-      <button class="chip-btn ${cardSubMode === "collection" ? "active" : ""}" data-sub="collection">🃏 ${t("collectionTitle")}</button>
+      <button class="chip-btn ${cardSubMode === "collection" ? "active" : ""}" data-sub="collection">🃏 ${t("collectionTitle")} (${state.roster.length})</button>
+      <button class="chip-btn ${cardSubMode === "dex" ? "active" : ""}" data-sub="dex">📖 ${t("tabDex")}</button>
       <button class="chip-btn ${cardSubMode === "deck" ? "active" : ""}" data-sub="deck">🛡️ ${t("deckTitle")} (${state.deck.length}/10)</button>
       <button class="chip-btn ${cardSubMode === "enhance" ? "active" : ""}" data-sub="enhance">✨ ${t("quickEnhance")}</button>
     </div>
@@ -997,6 +1261,7 @@ function renderCardsScreen(main) {
 
   const body = $("#cards-sub-body", main);
   if (cardSubMode === "collection") renderCollection(body);
+  else if (cardSubMode === "dex") renderEncyclopedia(body);
   else if (cardSubMode === "deck") renderDeckBuilder(body);
   else renderEnhance(body);
 }
@@ -1004,6 +1269,11 @@ function renderCardsScreen(main) {
 function getSortedRoster() {
   let list = [...state.roster];
   if (cardFilter === "cast") list = list.filter(c => GUARDIAN_MAP[c.gid].cast);
+  else if (cardFilter === "event") list = list.filter(c => GUARDIAN_MAP[c.gid].edition === "event");
+  else if (cardFilter === "limited") list = list.filter(c => GUARDIAN_MAP[c.gid].edition === "limited");
+  if (cardRarityFlt !== "all") list = list.filter(c => String(GUARDIAN_MAP[c.gid].r) === cardRarityFlt);
+  if (cardElemFlt !== "all") list = list.filter(c => GUARDIAN_MAP[c.gid].elem === cardElemFlt);
+  if (cardTypeFlt !== "all") list = list.filter(c => c.type === cardTypeFlt);
   list.sort((a, b) => {
     if (cardSort === "power") return calcCardStats(b).power - calcCardStats(a).power;
     if (cardSort === "level") return b.lv - a.lv;
@@ -1013,23 +1283,88 @@ function getSortedRoster() {
   return list;
 }
 
+function renderFilterSelects(includeType = true) {
+  return `
+    <div class="filter-select-row">
+      <select class="filter-sel" id="flt-rarity">
+        <option value="all">${t("filterRarity")}: ${t("filterAll")}</option>
+        <option value="5" ${cardRarityFlt === "5" ? "selected" : ""}>★★★★★ (5★)</option>
+        <option value="4" ${cardRarityFlt === "4" ? "selected" : ""}>★★★★ (4★)</option>
+        <option value="3" ${cardRarityFlt === "3" ? "selected" : ""}>★★★ (3★)</option>
+        <option value="2" ${cardRarityFlt === "2" ? "selected" : ""}>★★ (2★)</option>
+        <option value="1" ${cardRarityFlt === "1" ? "selected" : ""}>★ (1★)</option>
+      </select>
+      <select class="filter-sel" id="flt-elem">
+        <option value="all">${t("filterElem")}: ${t("filterAll")}</option>
+        ${Object.values(ELEMENTS).map(e => `<option value="${e.id}" ${cardElemFlt === e.id ? "selected" : ""}>${state.lang === "ja" ? e.ja : e.en}</option>`).join("")}
+      </select>
+      ${includeType ? `
+      <select class="filter-sel" id="flt-type">
+        <option value="all">${t("filterType")}: ${t("filterAll")}</option>
+        ${Object.values(GUARDIAN_TYPES).map(gt => `<option value="${gt.id}" ${cardTypeFlt === gt.id ? "selected" : ""}>${state.lang === "ja" ? gt.ja : gt.en}</option>`).join("")}
+      </select>` : `
+      <select class="filter-sel" id="flt-sort-dex" disabled>
+        <option>Total: ${GUARDIANS.length}</option>
+      </select>`}
+    </div>`;
+}
+
+function bindFilterSelects(body) {
+  const fr = $("#flt-rarity", body);
+  if (fr) fr.onchange = () => { cardRarityFlt = fr.value; renderView(); };
+  const fe = $("#flt-elem", body);
+  if (fe) fe.onchange = () => { cardElemFlt = fe.value; renderView(); };
+  const ft = $("#flt-type", body);
+  if (ft) ft.onchange = () => { cardTypeFlt = ft.value; renderView(); };
+}
+
 function renderCollection(body) {
   const list = getSortedRoster();
   body.innerHTML = `
     <div class="filter-row">
-      <button class="chip-btn ${cardFilter === "all" ? "active" : ""}" data-flt="all">${t("filterAll")} (${state.roster.length})</button>
+      <button class="chip-btn ${cardFilter === "all" ? "active" : ""}" data-flt="all">${t("filterAll")}</button>
       <button class="chip-btn ${cardFilter === "cast" ? "active" : ""}" data-flt="cast">${t("filterCast")}</button>
+      <button class="chip-btn ${cardFilter === "event" ? "active" : ""}" data-flt="event">${t("filterEvent")}</button>
+      <button class="chip-btn ${cardFilter === "limited" ? "active" : ""}" data-flt="limited">${t("filterLimited")}</button>
       <button class="chip-btn ${cardSort === "rarity" ? "active" : ""}" data-srt="rarity">${t("sortRarity")}</button>
       <button class="chip-btn ${cardSort === "power" ? "active" : ""}" data-srt="power">${t("sortPower")}</button>
-      <button class="chip-btn ${cardSort === "level" ? "active" : ""}" data-srt="level">${t("sortLevel")}</button>
     </div>
+    ${renderFilterSelects(true)}
     <div class="cards-grid">
       ${list.map(c => renderTCGCard(c, { uidAttr: true, showDeckBadge: true })).join("")}
     </div>
   `;
   $$("[data-flt]", body).forEach(b => b.onclick = () => { cardFilter = b.dataset.flt; renderView(); });
   $$("[data-srt]", body).forEach(b => b.onclick = () => { cardSort = b.dataset.srt; renderView(); });
+  bindFilterSelects(body);
   $$("[data-uid]", body).forEach(el => el.onclick = () => openCardInspector(el.dataset.uid));
+}
+
+function renderEncyclopedia(body) {
+  let list = [...GUARDIANS];
+  if (cardFilter === "cast") list = list.filter(g => g.cast);
+  else if (cardFilter === "event") list = list.filter(g => g.edition === "event");
+  else if (cardFilter === "limited") list = list.filter(g => g.edition === "limited");
+  if (cardRarityFlt !== "all") list = list.filter(g => String(g.r) === cardRarityFlt);
+  if (cardElemFlt !== "all") list = list.filter(g => g.elem === cardElemFlt);
+  list.sort((a, b) => b.r - a.r);
+
+  const ownedSet = new Set(state.seenIds);
+  body.innerHTML = `
+    <div class="filter-row">
+      <button class="chip-btn ${cardFilter === "all" ? "active" : ""}" data-flt="all">${t("filterAll")} (${GUARDIANS.length})</button>
+      <button class="chip-btn ${cardFilter === "cast" ? "active" : ""}" data-flt="cast">${t("filterCast")}</button>
+      <button class="chip-btn ${cardFilter === "event" ? "active" : ""}" data-flt="event">${t("filterEvent")}</button>
+      <button class="chip-btn ${cardFilter === "limited" ? "active" : ""}" data-flt="limited">${t("filterLimited")}</button>
+    </div>
+    ${renderFilterSelects(false)}
+    <div class="cards-grid">
+      ${list.map(g => renderTCGCard(makeCard(g.id, 1, "ace"), { gidAttr: true, hideLv: true, lockedDex: !ownedSet.has(g.id) })).join("")}
+    </div>
+  `;
+  $$("[data-flt]", body).forEach(b => b.onclick = () => { cardFilter = b.dataset.flt; renderView(); });
+  bindFilterSelects(body);
+  $$("[data-gid]", body).forEach(el => el.onclick = () => openDexPreviewModal(el.dataset.gid));
 }
 
 function renderDeckBuilder(body) {
@@ -1324,6 +1659,7 @@ function openOptionsModal() {
         state.goldTix = Math.max(state.goldTix, 50);
         state.energy = state.maxEnergy;
         for (const k of ["hp","mp","atk","def","agi","wis"]) state.stones[k] = Math.max(state.stones[k] || 0, 50);
+        for (const c of EVENT_CUPS) { const p = getCupProgress(c.id); p.ep = Math.max(p.ep, 450); }
         saveState();
         audio.sfx("captureGold");
         showToast(t("cheatOk"));

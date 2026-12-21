@@ -718,3 +718,288 @@ html, body {
   .cards-grid { grid-template-columns: repeat(5, 1fr); }
   .insp-card-wrap { width: 136px; }
 }
+
+/* === v3.0.0 POLISH: NON-OVERLAPPING BADGES, 2-LINE NAMES, EDITION FOIL, EVENT CUPS, DEX 108, QUEST LOG === */
+.gc-name {
+  font-size: 9px;
+  font-weight: 800;
+  color: #f6f8fc;
+  line-height: 1.15;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  min-height: 20px;
+}
+.gc-card.lg .gc-name {
+  font-size: 12.5px;
+  min-height: 28px;
+}
+
+/* Type tag pill cleanly on bottom-left of card art (opposite Lv tag on bottom-right!) */
+.gc-type-tag {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  background: rgba(8, 12, 22, 0.86);
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.gc-card.lg .gc-type-tag {
+  font-size: 10px;
+  padding: 2px 5px;
+}
+
+/* Edition badges (EVENT / LIMITED) cleanly at top-left of art box (below top header bar — zero overlap with Element or Lv!) */
+.gc-ed-badge {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 1.5px 4px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  z-index: 3;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+.gc-ed-badge.event {
+  background: linear-gradient(135deg, #6d36d9, #b95aff);
+  color: #fff3b0;
+  border: 1px solid #ffd966;
+}
+.gc-ed-badge.limited {
+  background: linear-gradient(135deg, #c9184a, #ff758f, #ffd166);
+  color: #16060b;
+  border: 1px solid #fff0b3;
+}
+.gc-card.ed-limited {
+  box-shadow: 0 0 16px rgba(255, 118, 168, 0.58), 0 0 6px rgba(255, 224, 102, 0.5), 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+.gc-card.ed-event {
+  box-shadow: 0 0 12px rgba(178, 92, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+/* Shift deck badge down slightly when an edition badge is present */
+.gc-card.has-ed .gc-deck-badge {
+  top: 19px;
+}
+
+/* Fix Hunt Reveal NEW! ribbon so it sits cleanly ABOVE the card top (never overlapping the element gem!) */
+.reveal-slot {
+  padding-top: 10px;
+}
+.new-ribbon {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ff5470, #c81d3a);
+  color: #fff8d6;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid #ffe08a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Keep toasts cleanly tucked at bottom above nav (never blocking sniper scope center!) */
+#toast-host {
+  top: auto;
+  bottom: 72px;
+}
+
+/* Undiscovered Encyclopedia Silhouette Card */
+.gc-card.locked-dex .gc-art-box img {
+  filter: brightness(0.06) contrast(1.5) drop-shadow(0 0 6px rgba(120, 175, 255, 0.45));
+  opacity: 0.92;
+}
+.gc-card.locked-dex .gc-name {
+  color: #8295b5;
+}
+.dex-lock-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: rgba(170, 205, 255, 0.78);
+  text-shadow: 0 2px 8px #000;
+  pointer-events: none;
+}
+
+/* Compact filter selects in Collection / Dex */
+.filter-select-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.filter-sel {
+  width: 100%;
+  background: #131b2b;
+  color: #eaf0fa;
+  border: 1px solid #485b7c;
+  border-radius: 6px;
+  padding: 5px 6px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.dex-progress-bar {
+  background: #0d1320;
+  border: 1px solid #3c4f70;
+  border-radius: 7px;
+  padding: 6px 9px;
+  margin-bottom: 8px;
+}
+.dex-progress-track {
+  height: 7px;
+  background: #1a2438;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.dex-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4cc9ff, #ffd966);
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+/* Standalone Offline Arena Event Cups */
+.arena-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.cup-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.cup-pill {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 99px;
+  border: 1.5px solid #475b7c;
+  background: #141c2c;
+  color: #cdd8ec;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cup-pill.active {
+  background: linear-gradient(135deg, #3c285e, #241b3d);
+  border-color: #ffd966;
+  color: #ffe899;
+  box-shadow: 0 0 10px rgba(255, 217, 102, 0.25);
+}
+.cup-hero {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-gold);
+  background-size: cover;
+  background-position: center;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.cup-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 24, 0.55), rgba(10, 12, 24, 0.92));
+}
+.cup-hero > * {
+  position: relative;
+  z-index: 1;
+}
+.cup-featured-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.cup-rival-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.cup-rival-card {
+  background: linear-gradient(180deg, #1b2438, #121827);
+  border: 1.5px solid #495d7e;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cup-rival-card.ex {
+  border-color: #ff6b8b;
+  background: linear-gradient(180deg, #33192c, #180f1d);
+}
+.milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.milestone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(10, 15, 26, 0.72);
+  border: 1px solid #354663;
+}
+.milestone-row.ready {
+  border-color: #ffd966;
+  background: linear-gradient(90deg, rgba(78, 56, 18, 0.5), rgba(22, 28, 44, 0.85));
+}
+.milestone-row.done {
+  opacity: 0.65;
+  border-color: #3a6b52;
+}
+
+/* Enriched Quest Exploration Feed */
+.quest-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+.quest-feed-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(9, 14, 24, 0.68);
+  border: 1px solid #2e3e5a;
+  font-size: 11.5px;
+  color: #dce6f7;
+}
+
+.cup-featured-strip .gc-atr-txt { display: none; }
+.cup-featured-strip .gc-stars { font-size: 7.5px; letter-spacing: -1px; }

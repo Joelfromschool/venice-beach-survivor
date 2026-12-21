@@ -1,10 +1,30 @@
-// Aegis Cross v2.0.0 — Authentic Guardian Cross Full-Screen Sniper Hunting Engine
+// Aegis Cross v3.0.0 — Authentic Guardian Cross Full-Screen Sniper Hunting Engine
+// Illustrated Dark-Fantasy Shadow Beast Silhouettes + Swirling Mist + Tier Auras
 import { GUARDIAN_MAP, rollGuardianType } from "./data.js";
 import { audio } from "./audio.js";
 
-const WORLD_W = 1680;
-const WORLD_H = 980;
-const ARCHETYPES = ["quadruped", "winged", "knight", "spirit"];
+const WORLD_W = 1480;
+const WORLD_H = 860;
+
+const SIL_IDS = [
+  "sil_dragon", "sil_fenrir", "sil_demon",
+  "sil_valkyrie", "sil_leviathan", "sil_golem",
+  "sil_reaper", "sil_phoenix", "sil_cerberus",
+];
+
+const TIER_BEASTS = {
+  normal: ["sil_fenrir", "sil_golem", "sil_leviathan", "sil_reaper", "sil_cerberus"],
+  great:  ["sil_valkyrie", "sil_demon", "sil_reaper", "sil_cerberus", "sil_leviathan", "sil_dragon"],
+  mighty: ["sil_dragon", "sil_phoenix", "sil_demon", "sil_valkyrie", "sil_cerberus"],
+};
+
+// Shared preloaded silhouette image cache
+const SIL_IMGS = {};
+for (const id of SIL_IDS) {
+  const img = new Image();
+  img.src = `art/silhouettes/${id}.webp?v=3.0.0`;
+  SIL_IMGS[id] = img;
+}
 
 export class HuntingSession {
   constructor({ canvas, ground, isGold, onCatch, onFinish, onHudUpdate }) {
@@ -33,6 +53,7 @@ export class HuntingSession {
     this.reloadTimer = 0;
     this.reloadDur = 0.34;
     this.hitStop = 0;
+    this.screenShake = 0;
 
     this.streak = 0;
     this.bonusTime = false;
@@ -49,11 +70,9 @@ export class HuntingSession {
     this.bgImg = new Image();
     this.bgReady = false;
     this.bgImg.onload = () => { this.bgReady = true; };
-    this.bgImg.src = ground.bg + "?v=2.0.0";
+    this.bgImg.src = ground.bg + "?v=3.0.0";
 
     this.dragging = false;
-    this.dragStartX = 0;
-    this.dragStartY = 0;
     this.lastPointerX = 0;
     this.lastPointerY = 0;
 
@@ -62,14 +81,14 @@ export class HuntingSession {
   }
 
   _initAmbients() {
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 32; i++) {
       this.ambients.push({
         x: Math.random() * WORLD_W,
         y: Math.random() * WORLD_H,
-        vx: (Math.random() - 0.3) * 18,
-        vy: (Math.random() - 0.5) * 10,
-        r: 1.5 + Math.random() * 2.5,
-        a: 0.25 + Math.random() * 0.45,
+        vx: (Math.random() - 0.3) * 16,
+        vy: (Math.random() - 0.5) * 9,
+        r: 1.4 + Math.random() * 2.4,
+        a: 0.22 + Math.random() * 0.42,
       });
     }
   }
@@ -81,8 +100,6 @@ export class HuntingSession {
       e.preventDefault();
       const pt = e.touches ? e.touches[0] : e;
       this.dragging = true;
-      this.dragStartX = pt.clientX;
-      this.dragStartY = pt.clientY;
       this.lastPointerX = pt.clientX;
       this.lastPointerY = pt.clientY;
       this.velX = 0;
@@ -96,16 +113,14 @@ export class HuntingSession {
       const dy = pt.clientY - this.lastPointerY;
       this.lastPointerX = pt.clientX;
       this.lastPointerY = pt.clientY;
-      const sens = this.zoomed ? 1.15 : 1.75;
+      const sens = this.zoomed ? 1.05 : 1.55;
       this.camX -= dx * sens;
       this.camY -= dy * sens;
-      this.velX = -dx * sens * 14;
-      this.velY = -dy * sens * 14;
+      this.velX = -dx * sens * 13;
+      this.velY = -dy * sens * 13;
       this._clampCam();
     };
-    this._onUp = () => {
-      this.dragging = false;
-    };
+    this._onUp = () => { this.dragging = false; };
     c.addEventListener("pointerdown", this._onDown, { passive: false });
     window.addEventListener("pointermove", this._onMove, { passive: false });
     window.addEventListener("pointerup", this._onUp);
@@ -113,221 +128,147 @@ export class HuntingSession {
   }
 
   _clampCam() {
-    const marginX = 210;
-    const marginY = 170;
-    this.camX = Math.max(marginX, Math.min(WORLD_W - marginX, this.camX));
-    this.camY = Math.max(marginY, Math.min(WORLD_H - marginY, this.camY));
+    const mx = 190, my = 155;
+    this.camX = Math.max(mx, Math.min(WORLD_W - mx, this.camX));
+    this.camY = Math.max(my, Math.min(WORLD_H - my, this.camY));
   }
 
   start() {
     this.running = true;
-    this.resize();
-    // Spawn initial wave of 6 silhouettes across the hunting plain
-    for (let i = 0; i < 6; i++) this._spawnTarget(true);
+    this.timeLeft = 60.0;
+    this.targets = [];
+    this.particles = [];
+    this.floats = [];
+    this.captured = [];
+    this.streak = 0;
+    this.bonusTime = false;
+    this.camX = WORLD_W * 0.5;
+    this.camY = WORLD_H * 0.5;
+
+    // Seed 7 ominous dark-fantasy shadow beasts right away (with 2 near center so player spots them instantly!)
+    for (let i = 0; i < 7; i++) {
+      this._spawnTarget(i < 2, i === 0);
+    }
+
     this.lastT = performance.now();
-    audio.playMusic("hunt");
+    this._hudPush();
     const loop = (now) => {
       if (!this.running) return;
       const dt = Math.min(0.05, (now - this.lastT) / 1000);
       this.lastT = now;
-      this._update(dt, now / 1000);
-      this._draw(now / 1000);
+      this._update(dt, now * 0.001);
+      this._draw(now * 0.001);
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
   }
 
-  resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const rect = this.canvas.getBoundingClientRect();
-    const w = Math.max(300, Math.round(rect.width));
-    const h = Math.max(300, Math.round(rect.height));
-    if (this.canvas.width !== w * dpr || this.canvas.height !== h * dpr) {
-      this.canvas.width = w * dpr;
-      this.canvas.height = h * dpr;
-    }
-    this.viewW = w;
-    this.viewH = h;
-    this.dpr = dpr;
+  stop() {
+    this.running = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.canvas.removeEventListener("pointerdown", this._onDown);
+    window.removeEventListener("pointermove", this._onMove);
+    window.removeEventListener("pointerup", this._onUp);
+    window.removeEventListener("pointercancel", this._onUp);
+  }
+
+  destroy() { this.stop(); }
+  finish() { this.finishNow(); }
+  finishNow() {
+    if (!this.running) return;
+    this.stop();
+    if (this.onFinish) this.onFinish(this.captured);
   }
 
   toggleZoom() {
-    if (!this.running) return;
     this.zoomed = !this.zoomed;
     audio.sfx("tap");
-    this._emitHud();
+    this._hudPush();
   }
 
-  fire() {
-    if (!this.running || this.reloadTimer > 0) return null;
-    this.reloadTimer = this.reloadDur;
-    this.recoil = 1.0;
-    this.muzzleFlash = 1.0;
-    audio.sfx("shot");
-
-    // Check hit against silhouettes near reticle center
-    const sway = this._getSway(performance.now() / 1000);
-    const aimX = this.camX + sway.x;
-    const aimY = this.camY + sway.y;
-
-    let hit = null;
-    let bestD = Infinity;
-    for (const t of this.targets) {
-      const dx = t.x - aimX;
-      const dy = t.y - aimY;
-      const d = Math.hypot(dx, dy);
-      const hitR = t.radius * (this.zoomed ? 1.25 : 1.18);
-      if (d <= hitR && d < bestD) {
-        bestD = d;
-        hit = t;
-      }
+  _pickTier() {
+    const r = Math.random();
+    if (this.isGold || this.bonusTime) {
+      if (r < 0.34) return "mighty";
+      if (r < 0.78) return "great";
+      return "normal";
     }
-
-    if (hit) {
-      this.targets = this.targets.filter(t => t.id !== hit.id);
-      this.streak++;
-      this.hitStop = 0.055;
-      const card = this._rollCapturedCard(hit.tier);
-      this.captured.push(card);
-      audio.sfx(hit.tier === "golden" ? "captureGold" : "capture");
-
-      // Burst particles
-      const col = hit.tier === "golden" ? "#ffd859" : hit.tier === "great" ? "#67e8ff" : "#b8d4ff";
-      for (let i = 0; i < 24; i++) {
-        const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.2;
-        const spd = 70 + Math.random() * 190;
-        this.particles.push({
-          x: hit.x, y: hit.y,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-          life: 0.45 + Math.random() * 0.35, maxLife: 0.8,
-          r: 2.5 + Math.random() * 3.5, col
-        });
-      }
-      const def = GUARDIAN_MAP[card.gid];
-      const stars = "★".repeat(def.r);
-      this.floats.push({
-        x: hit.x, y: hit.y - 16,
-        text: hit.tier === "golden" ? `MIGHTY ${stars}` : hit.tier === "great" ? `RARE ${stars}` : `CAPTURED ${stars}`,
-        col, life: 1.15, maxLife: 1.15
-      });
-
-      if (this.onCatch) this.onCatch(card, hit.tier);
-      this._emitHud();
-      return card;
-    } else {
-      this.streak = 0;
-      // Dust puff at aim point
-      for (let i = 0; i < 8; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        this.particles.push({
-          x: aimX, y: aimY,
-          vx: Math.cos(ang) * 45, vy: Math.sin(ang) * 45,
-          life: 0.32, maxLife: 0.32, r: 2.2, col: "#d5cbb8"
-        });
-      }
-      this._emitHud();
-      return null;
-    }
+    if (r < 0.14) return "mighty";
+    if (r < 0.46) return "great";
+    return "normal";
   }
 
-  _rollCapturedCard(tier) {
+  _spawnTarget(nearCenter = false, forceGreat = false) {
+    const tier = forceGreat ? (this.isGold ? "mighty" : "great") : this._pickTier();
     const pool = this.ground.pool;
-    let bucket = pool.common;
-    const r = Math.random();
-    if (tier === "golden") {
-      bucket = pool.mighty;
-    } else if (tier === "great") {
-      bucket = (this.isGold && r < 0.48) || r < 0.28 ? pool.mighty : pool.rare;
-    } else {
-      bucket = this.isGold ? (r < 0.30 ? pool.mighty : pool.rare) : (r < 0.22 ? pool.rare : pool.common);
-    }
-    const gid = bucket[Math.floor(Math.random() * bucket.length)];
-    const type = rollGuardianType(tier === "golden" || this.isGold);
-    return {
-      uid: "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
-      gid,
-      type,
-      lv: 1,
-      exp: 0,
-      stones: { hp: 0, mp: 0, atk: 0, def: 0, agi: 0, wis: 0 },
-      tier,
-    };
-  }
+    const list = tier === "mighty" ? pool.mighty : (tier === "great" ? pool.rare : pool.common);
+    const gid = list[Math.floor(Math.random() * list.length)];
+    const beastList = TIER_BEASTS[tier];
+    const spriteId = beastList[Math.floor(Math.random() * beastList.length)];
+    const flying = spriteId === "sil_dragon" || spriteId === "sil_phoenix" || spriteId === "sil_valkyrie" || spriteId === "sil_reaper";
 
-  _spawnTarget(initial = false) {
-    // Roll tier
-    let tier = "normal";
-    const r = Math.random();
-    const goldChance = this.isGold ? 0.34 : (this.bonusTime ? 0.22 : 0.11);
-    const greatChance = this.isGold ? 0.78 : (this.bonusTime ? 0.56 : 0.36);
-    if (r < goldChance) tier = "golden";
-    else if (r < greatChance) tier = "great";
-
-    const arch = ARCHETYPES[Math.floor(Math.random() * ARCHETYPES.length)];
-    const depth = 0.78 + Math.random() * 0.42; // parallax depth scale
-    const speedBase = tier === "golden" ? 168 : tier === "great" ? 118 : 78;
-    const speed = speedBase * (0.85 + Math.random() * 0.35);
-
-    // Spawn near edges or scattered if initial
     let x, y;
-    if (initial) {
-      x = 240 + Math.random() * (WORLD_W - 480);
-      y = 200 + Math.random() * (WORLD_H - 400);
+    if (nearCenter) {
+      x = WORLD_W * 0.5 + (Math.random() - 0.5) * 260;
+      y = WORLD_H * 0.5 + (Math.random() - 0.5) * 180;
     } else {
-      const side = Math.floor(Math.random() * 4);
-      if (side === 0) { x = 140; y = 180 + Math.random() * (WORLD_H - 360); }
-      else if (side === 1) { x = WORLD_W - 140; y = 180 + Math.random() * (WORLD_H - 360); }
-      else if (side === 2) { x = 180 + Math.random() * (WORLD_W - 360); y = 140; }
-      else { x = 180 + Math.random() * (WORLD_W - 360); y = WORLD_H - 140; }
+      x = 220 + Math.random() * (WORLD_W - 440);
+      y = 190 + Math.random() * (WORLD_H - 380);
     }
-    const ang = Math.atan2(WORLD_H * 0.5 - y + (Math.random() - 0.5) * 420, WORLD_W * 0.5 - x + (Math.random() - 0.5) * 640);
+
+    const baseSpd = tier === "mighty" ? 132 : (tier === "great" ? 96 : 64);
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const angle = (Math.random() - 0.5) * 0.7;
 
     this.targets.push({
       id: this.nextId++,
-      x, y,
-      vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed,
-      speed,
+      gid,
       tier,
-      arch,
-      depth,
-      radius: (tier === "golden" ? 36 : 42) * depth,
+      spriteId,
+      flying,
+      x, y,
+      vx: Math.cos(angle) * baseSpd * dir,
+      vy: Math.sin(angle) * baseSpd * 0.55,
+      dir,
+      baseSize: tier === "mighty" ? 124 : (tier === "great" ? 110 : 96),
+      radius: tier === "mighty" ? 56 : (tier === "great" ? 50 : 45),
       phase: Math.random() * Math.PI * 2,
-      turnTimer: 1.5 + Math.random() * 2.5,
-      life: 14 + Math.random() * 8,
+      life: 0,
+      maxLife: tier === "mighty" ? 11.5 : 15.0,
+      hitFlash: 0,
+      dying: false,
+      dieT: 0,
+      smokeAcc: 0,
+      dashT: 1.5 + Math.random() * 2.5,
     });
-  }
-
-  _getSway(t) {
-    if (!this.zoomed) return { x: 0, y: 0 };
-    return {
-      x: Math.sin(t * 2.1) * 7 + Math.cos(t * 3.7) * 3,
-      y: Math.cos(t * 1.8) * 6 + Math.sin(t * 4.1) * 2.5,
-    };
   }
 
   _update(dt, t) {
     if (this.hitStop > 0) {
-      this.hitStop -= dt;
+      this.hitStop = Math.max(0, this.hitStop - dt);
       return;
     }
 
     this.timeLeft = Math.max(0, this.timeLeft - dt);
+    if (this.timeLeft <= 12 && !this.bonusTime) {
+      this.bonusTime = true;
+      audio.sfx("captureGold");
+      this._spawnTarget(true, true);
+    }
     if (this.timeLeft <= 0) {
-      this.finish();
+      this.finishNow();
       return;
     }
 
-    this.bonusTime = this.timeLeft <= 15 || this.streak >= 4;
-    if (this.reloadTimer > 0) this.reloadTimer = Math.max(0, this.reloadTimer - dt);
-    if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 5.5);
-    if (this.muzzleFlash > 0) this.muzzleFlash = Math.max(0, this.muzzleFlash - dt * 9);
-
-    // Smooth zoom interpolation
-    const targetZoom = this.zoomed ? 1.62 : 1.0;
+    // Smooth zoom & recoil recovery
+    const targetZoom = this.zoomed ? 1.82 : 1.0;
     this.zoomScale += (targetZoom - this.zoomScale) * Math.min(1, dt * 10);
+    this.recoil = Math.max(0, this.recoil - dt * 5.5);
+    this.muzzleFlash = Math.max(0, this.muzzleFlash - dt * 8.0);
+    this.reloadTimer = Math.max(0, this.reloadTimer - dt);
+    this.screenShake = Math.max(0, this.screenShake - dt * 18);
 
-    // Camera inertia when not dragging
+    // Camera inertia when released
     if (!this.dragging) {
       this.camX += this.velX * dt;
       this.camY += this.velY * dt;
@@ -336,475 +277,530 @@ export class HuntingSession {
       this._clampCam();
     }
 
-    // Maintain 6–8 active silhouettes
-    const desired = this.bonusTime ? 8 : 6;
-    if (this.targets.length < desired && Math.random() < dt * 2.6) {
-      this._spawnTarget(false);
-    }
+    // Gentle sniper scope breathing sway
+    const swayAmt = this.zoomed ? 5.5 : 2.2;
+    this.aimX = this.camX + Math.sin(t * 1.9) * swayAmt;
+    this.aimY = this.camY + Math.cos(t * 1.35) * swayAmt * 0.7 - this.recoil * 14;
 
-    // Move targets
+    // Update targets & spawn trailing shadow-mist particles
     for (const tg of this.targets) {
-      tg.phase += dt * (tg.tier === "golden" ? 13 : 9);
-      tg.turnTimer -= dt;
-      tg.life -= dt;
-      if (tg.turnTimer <= 0) {
-        tg.turnTimer = 1.6 + Math.random() * 2.4;
-        const curAng = Math.atan2(tg.vy, tg.vx);
-        const newAng = curAng + (Math.random() - 0.5) * 1.1;
-        tg.vx = Math.cos(newAng) * tg.speed;
-        tg.vy = Math.sin(newAng) * tg.speed;
+      if (tg.dying) {
+        tg.dieT += dt * 3.4;
+        continue;
       }
+      tg.life += dt;
+      tg.hitFlash = Math.max(0, tg.hitFlash - dt * 6);
+      tg.dashT -= dt;
+      if (tg.dashT <= 0) {
+        tg.dashT = 1.6 + Math.random() * 2.6;
+        const turn = (Math.random() - 0.5) * 1.4;
+        const spd = Math.hypot(tg.vx, tg.vy) * (0.9 + Math.random() * 0.35);
+        const clamped = Math.max(55, Math.min(tg.tier === "mighty" ? 165 : 120, spd));
+        const ang = Math.atan2(tg.vy, tg.vx) + turn;
+        tg.vx = Math.cos(ang) * clamped;
+        tg.vy = Math.sin(ang) * clamped * 0.65;
+      }
+
       tg.x += tg.vx * dt;
-      tg.y += tg.vy * dt;
+      tg.y += tg.vy * dt + Math.sin(t * (tg.flying ? 4.0 : 2.6) + tg.phase) * (tg.flying ? 26 : 10) * dt;
+      if (Math.abs(tg.vx) > 6) tg.dir = tg.vx > 0 ? 1 : -1;
 
-      // Soft bounce off outer borders
-      if (tg.x < 120) { tg.x = 120; tg.vx = Math.abs(tg.vx); }
-      if (tg.x > WORLD_W - 120) { tg.x = WORLD_W - 120; tg.vx = -Math.abs(tg.vx); }
-      if (tg.y < 120) { tg.y = 120; tg.vy = Math.abs(tg.vy); }
-      if (tg.y > WORLD_H - 120) { tg.y = WORLD_H - 120; tg.vy = -Math.abs(tg.vy); }
+      // Soft boundary bounce
+      if (tg.x < 170) { tg.x = 170; tg.vx = Math.abs(tg.vx); }
+      if (tg.x > WORLD_W - 170) { tg.x = WORLD_W - 170; tg.vx = -Math.abs(tg.vx); }
+      if (tg.y < 150) { tg.y = 150; tg.vy = Math.abs(tg.vy); }
+      if (tg.y > WORLD_H - 150) { tg.y = WORLD_H - 150; tg.vy = -Math.abs(tg.vy); }
 
-      // Trail dust / sparkle
-      if (Math.random() < dt * (tg.tier === "golden" ? 14 : 4)) {
+      // Emit dark swirling mist / tier embers behind beast
+      tg.smokeAcc += dt;
+      const emitRate = tg.tier === "mighty" ? 0.045 : (tg.tier === "great" ? 0.065 : 0.09);
+      if (tg.smokeAcc >= emitRate && this.particles.length < 220) {
+        tg.smokeAcc = 0;
+        const mistColor = tg.tier === "mighty"
+          ? (Math.random() < 0.55 ? "rgba(255,212,92,0.55)" : "rgba(38,24,66,0.55)")
+          : tg.tier === "great"
+            ? (Math.random() < 0.5 ? "rgba(235,72,96,0.48)" : "rgba(26,18,46,0.58)")
+            : "rgba(18,24,48,0.54)";
         this.particles.push({
-          x: tg.x - tg.vx * 0.06,
-          y: tg.y + 12 * tg.depth,
-          vx: (Math.random() - 0.5) * 16,
-          vy: -8 - Math.random() * 14,
-          life: 0.45, maxLife: 0.45,
-          r: tg.tier === "golden" ? 3.2 : 2.2,
-          col: tg.tier === "golden" ? "#ffe066" : tg.tier === "great" ? "#7ce7ff" : "rgba(210,198,176,0.65)"
+          x: tg.x - tg.dir * 18 + (Math.random() - 0.5) * 34,
+          y: tg.y + (Math.random() - 0.5) * 32,
+          vx: -tg.vx * 0.16 + (Math.random() - 0.5) * 20,
+          vy: -16 - Math.random() * 20,
+          r: 8 + Math.random() * 14,
+          life: 0.55 + Math.random() * 0.4,
+          maxLife: 0.95,
+          color: mistColor,
+          smoke: true,
         });
       }
     }
-    this.targets = this.targets.filter(tg => tg.life > 0);
+
+    // Cull expired or finished-dying targets & maintain lively population
+    this.targets = this.targets.filter(tg => (!tg.dying && tg.life < tg.maxLife) || (tg.dying && tg.dieT < 1.0));
+    const minCount = this.bonusTime ? 8 : 6;
+    while (this.targets.filter(tg => !tg.dying).length < minCount) {
+      this._spawnTarget(false);
+    }
 
     // Check reticle lock-on
-    const sway = this._getSway(t);
-    const aimX = this.camX + sway.x;
-    const aimY = this.camY + sway.y;
-    let locked = null;
+    let best = null, bestD = Infinity;
     for (const tg of this.targets) {
-      if (Math.hypot(tg.x - aimX, tg.y - aimY) <= tg.radius * 1.18) {
-        locked = tg;
-        break;
+      if (tg.dying) continue;
+      const d = Math.hypot(tg.x - this.aimX, tg.y - this.aimY);
+      if (d <= tg.radius * 1.18 && d < bestD) {
+        best = tg; bestD = d;
       }
     }
-    this.lockedTarget = locked;
-    if (locked && locked.id !== this.lastLockedId) {
-      this.lastLockedId = locked.id;
+    this.lockedTarget = best;
+    if (best && best.id !== this.lastLockedId) {
+      this.lastLockedId = best.id;
       audio.sfx("lockon");
-    } else if (!locked) {
+    } else if (!best) {
       this.lastLockedId = null;
     }
 
-    // Update particles & floating text
+    // Update particles & floating labels
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.smoke) p.r += dt * 16;
       p.life -= dt;
     }
     this.particles = this.particles.filter(p => p.life > 0);
 
-    for (const f of this.floats) {
-      f.y -= 36 * dt;
-      f.life -= dt;
+    for (const fl of this.floats) {
+      fl.y -= dt * 44;
+      fl.life -= dt;
     }
-    this.floats = this.floats.filter(f => f.life > 0);
+    this.floats = this.floats.filter(fl => fl.life > 0);
 
-    // Ambients
     for (const a of this.ambients) {
       a.x = (a.x + a.vx * dt + WORLD_W) % WORLD_W;
       a.y = (a.y + a.vy * dt + WORLD_H) % WORLD_H;
     }
 
-    this._emitHud();
+    this._hudPush();
   }
 
-  _emitHud() {
-    if (this.onHudUpdate) {
-      this.onHudUpdate({
-        timeLeft: this.timeLeft,
-        caught: this.captured.length,
-        bonusTime: this.bonusTime,
-        zoomed: this.zoomed,
-        reloading: this.reloadTimer > 0,
-        reloadPct: this.reloadTimer > 0 ? 1 - this.reloadTimer / this.reloadDur : 1,
-        locked: !!this.lockedTarget,
-        lockedTier: this.lockedTarget ? this.lockedTarget.tier : null,
+  fire() {
+    if (!this.running || this.reloadTimer > 0) return;
+    this.reloadTimer = this.reloadDur;
+    this.recoil = 1.0;
+    this.muzzleFlash = 1.0;
+    this.screenShake = 6.5;
+    audio.sfx("shot");
+
+    // Find closest hit target under reticle
+    let hit = null, hitD = Infinity;
+    for (const tg of this.targets) {
+      if (tg.dying) continue;
+      const d = Math.hypot(tg.x - this.aimX, tg.y - this.aimY);
+      if (d <= tg.radius * 1.24 && d < hitD) {
+        hit = tg; hitD = d;
+      }
+    }
+
+    if (hit) {
+      hit.dying = true;
+      hit.dieT = 0;
+      hit.hitFlash = 1.0;
+      this.hitStop = 0.045;
+      this.streak += 1;
+
+      const def = GUARDIAN_MAP[hit.gid];
+      const typeId = rollGuardianType(hit.tier === "mighty" || this.isGold);
+      const catchObj = { gid: hit.gid, type: typeId, tier: hit.tier, r: def ? def.r : 1 };
+      this.captured.push(catchObj);
+
+      audio.sfx(hit.tier === "mighty" || (def && def.r >= 4) ? "captureGold" : "capture");
+
+      // Dramatic shadow-shatter explosion!
+      const burstCol = hit.tier === "mighty" ? "#ffd866" : (hit.tier === "great" ? "#ff5c7c" : "#80bfff");
+      for (let i = 0; i < 28; i++) {
+        const ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.25;
+        const spd = 75 + Math.random() * 210;
+        this.particles.push({
+          x: hit.x, y: hit.y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: i % 3 === 0 ? 11 : 4.2,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8,
+          color: i % 3 === 0 ? "rgba(18,16,32,0.78)" : burstCol,
+          smoke: i % 3 === 0,
+        });
+      }
+
+      const label = hit.tier === "mighty" ? "★ ALMIGHTY CAPTURE! ★"
+        : (hit.tier === "great" ? "GREAT CAPTURE!" : "CAPTURED!");
+      this.floats.push({
+        x: hit.x, y: hit.y - 26,
+        text: label,
+        color: burstCol,
+        life: 1.05, maxLife: 1.05,
+      });
+
+      if (this.onCatch) this.onCatch(catchObj, this.captured.length);
+    } else {
+      this.streak = 0;
+      for (let i = 0; i < 10; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 90;
+        this.particles.push({
+          x: this.aimX, y: this.aimY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2.6,
+          life: 0.32, maxLife: 0.32,
+          color: "rgba(255,240,210,0.7)",
+          smoke: false,
+        });
+      }
+      this.floats.push({
+        x: this.aimX, y: this.aimY - 14,
+        text: "MISS",
+        color: "#cfd8e6",
+        life: 0.55, maxLife: 0.55,
       });
     }
+    this._hudPush();
+  }
+
+  _hudPush() {
+    if (!this.onHudUpdate) return;
+    this.onHudUpdate({
+      timeLeft: this.timeLeft,
+      count: this.captured.length,
+      caught: this.captured.length,
+      captured: this.captured.length,
+      zoomed: this.zoomed,
+      locked: !!this.lockedTarget,
+      lockedTier: this.lockedTarget ? this.lockedTarget.tier : null,
+      bonusTime: this.bonusTime,
+      streak: this.streak,
+    });
   }
 
   _draw(t) {
+    const canvas = this.canvas;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
     const ctx = this.ctx;
-    const dpr = this.dpr || 1;
-    const w = this.viewW;
-    const h = this.viewH;
     ctx.save();
     ctx.scale(dpr, dpr);
-    ctx.clearRect(0, 0, w, h);
 
-    const sway = this._getSway(t);
-    const recoilY = this.recoil * 16;
-    const scale = this.zoomScale * Math.max(w / 760, h / 680, 0.92);
+    // Base fill
+    ctx.fillStyle = "#080b14";
+    ctx.fillRect(0, 0, w, h);
 
-    // World space transform
+    // World transform (centered on aim + crisp scale)
+    const shakeX = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake : 0;
+    const shakeY = this.screenShake > 0 ? (Math.random() - 0.5) * this.screenShake : 0;
+    const baseFit = Math.max(w / 980, h / 820);
+    const scale = baseFit * this.zoomScale;
+
     ctx.save();
-    ctx.translate(w * 0.5, h * 0.5 + recoilY);
+    ctx.translate(w * 0.5 + shakeX, h * 0.5 + shakeY);
     ctx.scale(scale, scale);
-    ctx.translate(-(this.camX + sway.x), -(this.camY + sway.y));
+    ctx.translate(-this.camX, -this.camY);
 
-    // Draw 2D illustrated aerial terrain map
+    // 1. Crisp 2D Painted Aerial Hunting Backdrop
     if (this.bgReady) {
       ctx.drawImage(this.bgImg, 0, 0, WORLD_W, WORLD_H);
+      // Slight atmospheric mood veil so dark silhouettes pop vividly
+      ctx.fillStyle = this.bonusTime ? "rgba(42, 22, 10, 0.14)" : "rgba(10, 14, 28, 0.12)";
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     } else {
-      ctx.fillStyle = "#263325";
+      const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+      g.addColorStop(0, "#1c334a"); g.addColorStop(1, "#0f1c2b");
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
     }
 
-    // Subtle atmospheric particles (embers / snow / mist)
-    const ambCol = this.ground.id === "caldera" ? "#ff944d" : this.ground.id === "frost" ? "#eef7ff" : "#fff7d6";
-    ctx.fillStyle = ambCol;
+    // 2. Ambient drifting motes
     for (const a of this.ambients) {
-      ctx.globalAlpha = a.a;
+      ctx.fillStyle = this.bonusTime ? `rgba(255,220,120,${a.a})` : `rgba(220,238,255,${a.a})`;
       ctx.beginPath();
       ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
 
-    // Draw animated dark silhouettes sorted by Y
-    const sorted = [...this.targets].sort((a, b) => a.y - b.y);
-    for (const tg of sorted) {
-      this._drawSilhouette(ctx, tg, t);
-    }
-
-    // Draw hit/dust particles
+    // 3. Swirling Shadow Mist & Smoke Trails (behind beasts)
     for (const p of this.particles) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.col;
+      if (!p.smoke) continue;
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.fillStyle = p.color;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
 
-    // Draw floating capture banners
-    for (const f of this.floats) {
-      ctx.globalAlpha = Math.min(1, f.life / 0.35);
+    // 4. Illustrated Dark-Fantasy Shadow Beast Silhouettes
+    for (const tg of this.targets) {
+      this._drawBeast(ctx, tg, t);
+    }
+
+    // 5. Crisp Sparks & Impact Particles
+    for (const p of this.particles) {
+      if (p.smoke) continue;
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 6. Floating Capture Text
+    ctx.textAlign = "center";
+    for (const fl of this.floats) {
+      const alpha = Math.max(0, fl.life / fl.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.font = "900 18px system-ui, sans-serif";
-      ctx.textAlign = "center";
       ctx.lineWidth = 4;
       ctx.strokeStyle = "rgba(8,10,18,0.9)";
-      ctx.strokeText(f.text, f.x, f.y);
-      ctx.fillStyle = f.col;
-      ctx.fillText(f.text, f.x, f.y);
+      ctx.strokeText(fl.text, fl.x, fl.y);
+      ctx.fillStyle = fl.color;
+      ctx.fillText(fl.text, fl.x, fl.y);
+      ctx.restore();
     }
-    ctx.globalAlpha = 1;
 
-    ctx.restore(); // end world space
+    ctx.restore(); // end world transform
 
-    // Draw Authentic Guardian Cross Mechanical Sniper Scope Overlay
-    this._drawScopeOverlay(ctx, w, h, t, sway, scale);
+    // 7. Authentic Guardian Cross Circular Sniper Scope Mask & Reticle
+    this._drawScopeOverlay(ctx, w, h, t);
 
-    // Muzzle flash
+    // 8. Muzzle flash
     if (this.muzzleFlash > 0) {
-      ctx.fillStyle = `rgba(255, 245, 210, ${this.muzzleFlash * 0.28})`;
+      ctx.fillStyle = `rgba(255, 244, 210, ${this.muzzleFlash * 0.28})`;
       ctx.fillRect(0, 0, w, h);
     }
 
     ctx.restore();
   }
 
-  _drawSilhouette(ctx, tg, t) {
+  _drawBeast(ctx, tg, t) {
+    const img = SIL_IMGS[tg.spriteId];
+    const fadeIn = Math.min(1, tg.life / 0.35);
+    const fadeOut = tg.dying ? Math.max(0, 1 - tg.dieT) : Math.min(1, (tg.maxLife - tg.life) / 0.6);
+    const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+    if (alpha <= 0.01) return;
+
+    const breathe = 1 + Math.sin(t * 4.2 + tg.phase) * 0.045;
+    const bobY = Math.sin(t * (tg.flying ? 4.4 : 3.2) + tg.phase) * (tg.flying ? 7 : 3.5);
+    const dieExpand = tg.dying ? (1 + tg.dieT * 0.48) : 1;
+    const sz = tg.baseSize * breathe * dieExpand;
+
     ctx.save();
-    ctx.translate(tg.x, tg.y);
-    const dir = tg.vx >= 0 ? 1 : -1;
-    const sc = tg.depth * 1.05;
-    ctx.scale(dir * sc, sc);
+    ctx.translate(tg.x, tg.y + bobY);
+    ctx.globalAlpha = alpha;
 
-    // Ground contact shadow
-    ctx.fillStyle = "rgba(0,0,0,0.34)";
-    ctx.beginPath();
-    ctx.ellipse(0, tg.arch === "winged" ? 28 : 20, 26, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Ground shadow & Tier Arcane Sigil
+    const shadowY = tg.flying ? sz * 0.56 : sz * 0.42;
+    ctx.save();
+    ctx.translate(0, shadowY);
+    ctx.scale(1, 0.36);
 
-    // Silhouette aura & fill (faithful to Guardian Cross dark indigo beast + glowing rim)
-    const isGold = tg.tier === "golden";
-    const isGreat = tg.tier === "great";
-    ctx.shadowBlur = isGold ? 18 : isGreat ? 13 : 6;
-    ctx.shadowColor = isGold ? "#ffd54a" : isGreat ? "#5ce1ff" : "#3a4cff";
-    ctx.fillStyle = isGold ? "#3b2606" : "#0b0e22";
-    ctx.strokeStyle = isGold ? "#ffe37a" : isGreat ? "#6de6ff" : "#3948a8";
-    ctx.lineWidth = isGold ? 2.6 : 1.8;
+    if (tg.tier === "mighty") {
+      // Radiant Golden Almighty Ring + Rotating Runes
+      const pulse = 0.88 + Math.sin(t * 7 + tg.phase) * 0.14;
+      const g = ctx.createRadialGradient(0, 0, 8, 0, 0, sz * 0.62 * pulse);
+      g.addColorStop(0, "rgba(255, 232, 128, 0.72)");
+      g.addColorStop(0.55, "rgba(255, 174, 48, 0.34)");
+      g.addColorStop(1, "rgba(255, 174, 48, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.62 * pulse, 0, Math.PI * 2); ctx.fill();
 
-    const p = tg.phase;
-    if (tg.arch === "quadruped") {
-      // Galloping 4-legged beast (wolf / panther / kirin)
-      const stride = Math.sin(p) * 10;
-      const bob = Math.abs(Math.cos(p)) * -4;
-      ctx.translate(0, bob);
-      ctx.beginPath();
-      // Torso + spiked mane
-      ctx.moveTo(-22, 0);
-      ctx.quadraticCurveTo(-14, -18, 4, -14);
-      ctx.lineTo(14, -22); // ears
-      ctx.lineTo(24, -10); // snout
-      ctx.lineTo(18, -2);
-      ctx.lineTo(14, 6);
-      // Front legs
-      ctx.lineTo(18 + stride, 20);
-      ctx.lineTo(11 + stride, 20);
-      ctx.lineTo(7, 7);
-      // Belly + back legs
-      ctx.lineTo(-10, 7);
-      ctx.lineTo(-14 - stride, 20);
-      ctx.lineTo(-21 - stride, 20);
-      ctx.lineTo(-19, 4);
-      // Sweeping tail
-      ctx.quadraticCurveTo(-36, -6 + Math.sin(p * 1.3) * 7, -28, -18);
-      ctx.quadraticCurveTo(-24, -8, -22, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 230, 120, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.46, 0, Math.PI * 2); ctx.stroke();
+    } else if (tg.tier === "great") {
+      // Blazing Crimson-Silver Arcane Ground Sigil
+      const pulse = 0.9 + Math.sin(t * 5.5 + tg.phase) * 0.12;
+      const g = ctx.createRadialGradient(0, 0, 6, 0, 0, sz * 0.56 * pulse);
+      g.addColorStop(0, "rgba(230, 56, 88, 0.58)");
+      g.addColorStop(0.6, "rgba(130, 38, 168, 0.28)");
+      g.addColorStop(1, "rgba(130, 38, 168, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.56 * pulse, 0, Math.PI * 2); ctx.fill();
 
-      // Glowing RED eyes (classic Guardian Cross!)
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = "#ff2222";
-      ctx.fillStyle = isGold ? "#fff4a8" : "#ff2c2c";
-      ctx.beginPath();
-      ctx.ellipse(16, -11, 3.2, 2.0, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (tg.arch === "winged") {
-      // Flapping dragon / phoenix / garuda
-      const flap = Math.sin(p * 1.1) * 18;
-      ctx.translate(0, -10 + Math.cos(p) * 5);
-      ctx.beginPath();
-      // Wings
-      ctx.moveTo(-4, -4);
-      ctx.quadraticCurveTo(-26, -26 - flap, -34, -4 - flap * 0.6);
-      ctx.quadraticCurveTo(-18, 4, -6, 6);
-      // Body & head
-      ctx.lineTo(14, 2);
-      ctx.lineTo(26, -10);
-      ctx.lineTo(16, -14);
-      ctx.lineTo(6, -6);
-      // Second wing
-      ctx.quadraticCurveTo(10, -28 + flap * 0.5, -10, -22 - flap * 0.7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = "#ff2222";
-      ctx.fillStyle = isGold ? "#fff4a8" : "#ff2c2c";
-      ctx.beginPath();
-      ctx.arc(19, -10, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (tg.arch === "knight") {
-      // Menacing horned armored Guardian silhouette with flowing jagged cloak & greatsword
-      const stride = Math.sin(p) * 9;
-      const swayC = Math.cos(p) * 6;
-      ctx.beginPath();
-      // Horned helm & crest
-      ctx.moveTo(-4, -28);
-      ctx.quadraticCurveTo(-16, -38, -20, -28);
-      ctx.quadraticCurveTo(-12, -26, -9, -18);
-      // Spiked shoulder pauldrons & flowing cloak
-      ctx.lineTo(-24, -10);
-      ctx.quadraticCurveTo(-28 + swayC, 8, -22 + swayC, 22);
-      ctx.lineTo(-10 - stride * 0.6, 16);
-      ctx.lineTo(-12 - stride, 26);
-      ctx.lineTo(-4 - stride, 26);
-      ctx.lineTo(0, 10);
-      ctx.lineTo(5 + stride, 26);
-      ctx.lineTo(13 + stride, 26);
-      ctx.lineTo(11, 10);
-      // Raised greatsword silhouette
-      ctx.lineTo(26, -4);
-      ctx.lineTo(32, -24);
-      ctx.lineTo(24, -16);
-      ctx.lineTo(18, -10);
-      // Right horn
-      ctx.lineTo(9, -18);
-      ctx.quadraticCurveTo(12, -26, 20, -28);
-      ctx.quadraticCurveTo(16, -38, 4, -28);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.shadowBlur = 9;
-      ctx.shadowColor = "#ff2222";
-      ctx.fillStyle = isGold ? "#fff4a8" : "#ff2c2c";
-      ctx.beginPath();
-      ctx.ellipse(-4, -21, 3.0, 1.8, 0.15, 0, Math.PI * 2);
-      ctx.ellipse(4, -21, 3.0, 1.8, -0.15, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 120, 148, 0.78)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.42, 0, Math.PI * 2); ctx.stroke();
     } else {
-      // Spectral wraith / mystic spirit with jagged floating tendrils
-      const bob = Math.sin(p * 0.85) * 6;
-      const wave = Math.cos(p * 1.1) * 7;
-      ctx.translate(0, bob - 6);
-      ctx.beginPath();
-      ctx.moveTo(0, -30);
-      ctx.quadraticCurveTo(14, -22, 19, -8);
-      ctx.quadraticCurveTo(26, 6, 14 + wave, 22);
-      ctx.lineTo(5, 14);
-      ctx.lineTo(0 - wave * 0.5, 28);
-      ctx.lineTo(-6, 14);
-      ctx.lineTo(-16 + wave, 22);
-      ctx.quadraticCurveTo(-26, 6, -19, -8);
-      ctx.quadraticCurveTo(-14, -22, 0, -30);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.shadowBlur = 9;
-      ctx.shadowColor = "#ff2222";
-      ctx.fillStyle = isGold ? "#fff4a8" : "#ff2c2c";
-      ctx.beginPath();
-      ctx.ellipse(-5, -12, 2.8, 1.8, 0.2, 0, Math.PI * 2);
-      ctx.ellipse(5, -12, 2.8, 1.8, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    ctx.restore();
-  }
-
-  _drawScopeOverlay(ctx, w, h, t, sway, scale) {
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const radius = Math.min(w, h) * (this.zoomed ? 0.41 : 0.44);
-
-    // Outer dark scope mask vignette
-    ctx.save();
-    ctx.fillStyle = this.zoomed ? "rgba(6, 9, 16, 0.72)" : "rgba(6, 9, 16, 0.42)";
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2, true);
-    ctx.fill("evenodd");
-
-    // Outer metallic ring & graduated mechanical ticks (just like Guardian Cross!)
-    ctx.strokeStyle = "rgba(220, 236, 250, 0.72)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Inner rangefinder ring
-    const innerR = radius * 0.56;
-    ctx.strokeStyle = "rgba(215, 232, 248, 0.52)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Graduated compass ticks along outer ring
-    const ticks = 72;
-    ctx.strokeStyle = "rgba(220, 236, 250, 0.55)";
-    for (let i = 0; i < ticks; i++) {
-      const ang = (Math.PI * 2 * i) / ticks;
-      const major = i % 9 === 0;
-      const r0 = radius - (major ? 14 : 7);
-      ctx.lineWidth = major ? 2 : 1;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
-      ctx.lineTo(cx + Math.cos(ang) * (radius - 1), cy + Math.sin(ang) * (radius - 1));
-      ctx.stroke();
-    }
-
-    // Fine crosshair hairlines
-    ctx.strokeStyle = "rgba(225, 240, 255, 0.48)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx - radius, cy); ctx.lineTo(cx - 16, cy);
-    ctx.moveTo(cx + 16, cy); ctx.lineTo(cx + radius, cy);
-    ctx.moveTo(cx, cy - radius); ctx.lineTo(cx, cy - 16);
-    ctx.moveTo(cx, cy + 16); ctx.lineTo(cx, cy + radius);
-    ctx.stroke();
-
-    // Reload progress arc around center if chambering next round
-    if (this.reloadTimer > 0) {
-      const pct = 1 - this.reloadTimer / this.reloadDur;
-      ctx.strokeStyle = "#f7c95c";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
-      ctx.stroke();
-    }
-
-    // Classic Guardian Cross Glowing Cyan 4-Wedge Center Lock-On Reticle!
-    const locked = !!this.lockedTarget;
-    const pulse = locked ? 1 + Math.sin(t * 18) * 0.14 : 1;
-    const gap = locked ? 5 : 10;
-    const sz = locked ? 14 * pulse : 10;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.shadowBlur = locked ? 14 : 5;
-    ctx.shadowColor = locked ? (this.lockedTarget.tier === "golden" ? "#ffd859" : "#38d9ff") : "#38d9ff";
-    ctx.fillStyle = locked ? (this.lockedTarget.tier === "golden" ? "#ffe37a" : "#44e0ff") : "rgba(110, 224, 255, 0.42)";
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = locked ? 1.5 : 0.8;
-    const dirs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    for (const [sx, sy] of dirs) {
-      ctx.beginPath();
-      ctx.moveTo(sx * gap, sy * gap);
-      ctx.lineTo(sx * (gap + sz), sy * gap);
-      ctx.lineTo(sx * gap, sy * (gap + sz));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      // Eerie midnight-blue shadow pool
+      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, sz * 0.46);
+      g.addColorStop(0, "rgba(8, 10, 24, 0.72)");
+      g.addColorStop(0.7, "rgba(16, 26, 56, 0.34)");
+      g.addColorStop(1, "rgba(16, 26, 56, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.46, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
-    // Red Directional Warning Triangles on outer scope ring for off-screen/distant silhouettes!
-    const aimX = this.camX + sway.x;
-    const aimY = this.camY + sway.y;
-    for (const tg of this.targets) {
-      const dx = (tg.x - aimX) * scale;
-      const dy = (tg.y - aimY) * scale;
-      const dist = Math.hypot(dx, dy);
-      if (dist > radius * 0.82) {
-        const ang = Math.atan2(dy, dx);
-        ctx.save();
-        ctx.translate(cx + Math.cos(ang) * (radius - 16), cy + Math.sin(ang) * (radius - 16));
-        ctx.rotate(ang);
-        ctx.fillStyle = tg.tier === "golden" ? "#ffd84d" : "#ff2e2e";
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = tg.tier === "golden" ? "#ffd84d" : "#ff2e2e";
+    // Backlit Tier Aura Halo behind the shadow beast
+    if (tg.tier === "mighty") {
+      const aura = ctx.createRadialGradient(0, 0, sz * 0.1, 0, 0, sz * 0.68);
+      aura.addColorStop(0, "rgba(255, 224, 112, 0.52)");
+      aura.addColorStop(0.55, "rgba(255, 152, 48, 0.22)");
+      aura.addColorStop(1, "rgba(255, 152, 48, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.68, 0, Math.PI * 2); ctx.fill();
+    } else if (tg.tier === "great") {
+      const aura = ctx.createRadialGradient(0, 0, sz * 0.1, 0, 0, sz * 0.62);
+      aura.addColorStop(0, "rgba(255, 78, 108, 0.42)");
+      aura.addColorStop(0.6, "rgba(110, 42, 160, 0.18)");
+      aura.addColorStop(1, "rgba(110, 42, 160, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.62, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Draw the crisp illustrated Shadow Beast sprite (flipped to face movement direction!)
+    ctx.save();
+    ctx.scale(tg.dir, 1);
+    ctx.rotate(Math.sin(t * 3.0 + tg.phase) * 0.045);
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const dw = aspect >= 1 ? sz : sz * aspect;
+      const dh = aspect >= 1 ? sz / aspect : sz;
+
+      // Tier glow drop shadow on silhouette
+      if (tg.tier === "mighty") {
+        ctx.shadowColor = "rgba(255, 214, 90, 0.95)";
+        ctx.shadowBlur = 18;
+      } else if (tg.tier === "great") {
+        ctx.shadowColor = "rgba(245, 72, 108, 0.85)";
+        ctx.shadowBlur = 14;
+      } else {
+        ctx.shadowColor = "rgba(28, 48, 110, 0.72)";
+        ctx.shadowBlur = 9;
+      }
+
+      ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+
+      // Hit-flash white overlay when shot
+      if (tg.dying || tg.hitFlash > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+      }
+    }
+    ctx.restore();
+
+    // Crackling Golden Lightning Arcs on Almighty/Mighty Shadow Beasts!
+    if (tg.tier === "mighty" && !tg.dying) {
+      ctx.strokeStyle = "rgba(255, 240, 155, 0.92)";
+      ctx.lineWidth = 2.0;
+      for (let b = 0; b < 2; b++) {
+        const a0 = t * 4.5 + b * Math.PI + tg.phase;
+        const r0 = sz * 0.34;
         ctx.beginPath();
-        ctx.moveTo(11, 0);
-        ctx.lineTo(-6, -7);
-        ctx.lineTo(-6, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        ctx.moveTo(Math.cos(a0) * r0, Math.sin(a0) * r0);
+        ctx.lineTo(Math.cos(a0 + 0.5) * r0 * 1.25, Math.sin(a0 + 0.5) * r0 * 1.25);
+        ctx.lineTo(Math.cos(a0 + 1.1) * r0 * 0.95, Math.sin(a0 + 1.1) * r0 * 0.95);
+        ctx.stroke();
+      }
+    }
+
+    // Lock-on Target Bracket if locked
+    if (this.lockedTarget && this.lockedTarget.id === tg.id && !tg.dying) {
+      const rr = tg.radius * (1.02 + Math.sin(t * 14) * 0.06);
+      ctx.strokeStyle = tg.tier === "mighty" ? "#ffd85e" : "#ff4d6d";
+      ctx.lineWidth = 2.6;
+      for (let k = 0; k < 4; k++) {
+        const ang = k * Math.PI * 0.5 + Math.PI * 0.25;
+        ctx.beginPath();
+        ctx.arc(0, 0, rr, ang - 0.28, ang + 0.28);
+        ctx.stroke();
       }
     }
 
     ctx.restore();
   }
 
-  finish() {
-    if (!this.running) return;
-    this.running = false;
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this._unbind();
-    if (this.onFinish) this.onFinish(this.captured);
-  }
+  _drawScopeOverlay(ctx, w, h, t) {
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const scopeR = Math.min(w, h) * (this.zoomed ? 0.44 : 0.46);
 
-  destroy() {
-    this.running = false;
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this._unbind();
-  }
+    // Dark vignette outside the sniper lens
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.arc(cx, cy, scopeR, 0, Math.PI * 2, true);
+    ctx.fillStyle = this.zoomed ? "rgba(4, 6, 12, 0.88)" : "rgba(4, 6, 12, 0.62)";
+    ctx.fill("evenodd");
 
-  _unbind() {
-    if (this._onDown) {
-      this.canvas.removeEventListener("pointerdown", this._onDown);
-      window.removeEventListener("pointermove", this._onMove);
-      window.removeEventListener("pointerup", this._onUp);
-      window.removeEventListener("pointercancel", this._onUp);
+    // Ornate metallic scope bezel
+    ctx.strokeStyle = this.lockedTarget
+      ? (this.lockedTarget.tier === "mighty" ? "#ffd85e" : "#ff4d6d")
+      : "rgba(195, 218, 245, 0.52)";
+    ctx.lineWidth = this.lockedTarget ? 3.2 : 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scopeR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner rangefinder ticks & mil-dot crosshairs
+    ctx.strokeStyle = "rgba(215, 235, 255, 0.36)";
+    ctx.lineWidth = 1.2;
+    const gap = 22;
+    ctx.beginPath();
+    ctx.moveTo(cx - scopeR + 10, cy); ctx.lineTo(cx - gap, cy);
+    ctx.moveTo(cx + gap, cy);         ctx.lineTo(cx + scopeR - 10, cy);
+    ctx.moveTo(cx, cy - scopeR + 10); ctx.lineTo(cx, cy - gap);
+    ctx.moveTo(cx, cy + gap);         ctx.lineTo(cx, cy + scopeR - 10);
+    ctx.stroke();
+
+    for (let step = 1; step <= 3; step++) {
+      const d = gap + step * 24;
+      if (d < scopeR - 14) {
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - 5); ctx.lineTo(cx - d, cy + 5);
+        ctx.moveTo(cx + d, cy - 5); ctx.lineTo(cx + d, cy + 5);
+        ctx.moveTo(cx - 5, cy - d); ctx.lineTo(cx + 5, cy - d);
+        ctx.moveTo(cx - 5, cy + d); ctx.lineTo(cx + 5, cy + d);
+        ctx.stroke();
+      }
     }
+
+    // Center reticle dot & lock ring
+    const lockCol = this.lockedTarget
+      ? (this.lockedTarget.tier === "mighty" ? "#ffd85e" : "#ff4d6d")
+      : "#7ee8ff";
+    ctx.strokeStyle = lockCol;
+    ctx.lineWidth = this.lockedTarget ? 2.4 : 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, this.lockedTarget ? 18 + Math.sin(t * 16) * 2 : 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = lockCol;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Reload progress arc right around reticle
+    if (this.reloadTimer > 0) {
+      const pct = 1 - this.reloadTimer / this.reloadDur;
+      ctx.strokeStyle = "#ffd966";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, -Math.PI * 0.5, -Math.PI * 0.5 + pct * Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
   }
 }
