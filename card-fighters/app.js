@@ -2,11 +2,11 @@
 import {
   BUILD_VER, CARDS, CARD_MAP, VENUES, SHOP_PACKS, FEATURED_PROMOS,
   STARTER_LANZA, STARTER_NEON, buildRivalDeck, cardName, cardAbName, cardAbDesc
-} from "./data.js?v=v1.0.0";
-import { t, getLang, setLang } from "./i18n.js?v=v1.0.0";
-import { audio } from "./audio.js?v=v1.0.0";
-import { BattleEngine, renderCardHTML } from "./battle.js?v=v1.0.0";
-import { AnimeIntro } from "./intro.js?v=v1.0.0";
+} from "./data.js?v=v1.0.1";
+import { t, getLang, setLang } from "./i18n.js?v=v1.0.1";
+import { audio } from "./audio.js?v=v1.0.1";
+import { BattleEngine, renderCardHTML } from "./battle.js?v=v1.0.1";
+import { AnimeIntro } from "./intro.js?v=v1.0.1";
 
 const SAVE_KEY = "cfc_save_v1";
 

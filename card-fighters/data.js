@@ -1,5 +1,5 @@
 // LANZA Card Fighters — Complete 108-Card Database, 6 Venues, 24 Rivals, Shop & Starters
-export const BUILD_VER = "v1.0.0";
+export const BUILD_VER = "v1.0.1";
 
 // Compact card tuple builder:
 // [id, name, nameJa, faction, rarity, bp, sp, sym, backups, abType, abName, abNameJa, abDesc, abDescJa, abCode]

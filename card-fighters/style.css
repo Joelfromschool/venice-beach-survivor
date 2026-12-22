@@ -308,7 +308,7 @@ html, body {
 .btl-wrap {
   width: 100%; height: 100%; position: relative;
   display: flex; flex-direction: column; justify-content: space-between;
-  background: url("art/bg/arena_table.webp?v=v1.0.0") center/cover no-repeat, #060916;
+  background: url("art/bg/arena_table.webp?v=v1.0.1") center/cover no-repeat, #060916;
   padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   overflow: hidden;
 }
@@ -436,7 +436,7 @@ html, body {
 /* === CARD DROPS / PACK OPENING === */
 .scr-drops {
   width: 100%; height: 100%; padding: 14px; overflow-y: auto;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
   background: radial-gradient(circle at 50% 10%, #1e2d6e, #060a18 75%);
 }
 .drops-header { text-align: center; }
@@ -450,6 +450,8 @@ html, body {
 }
 .drops-quote { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
 .drops-hint { font-size: 11px; color: #93c5fd; font-weight: 800; margin-top: 8px; letter-spacing: 0.6px; }
+.scr-drops .drops-header, .scr-drops .drops-grid, .scr-drops .drops-actions { flex: 0 0 auto; }
+.scr-drops .drops-actions { margin-top: 6px; }
 .drops-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 114px));
   justify-content: center; gap: 10px;

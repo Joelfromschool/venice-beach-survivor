@@ -1,7 +1,7 @@
 // LANZA Card Fighters — High-Energy 5-Scene Anime OP Intro (Canvas + CSS)
-import { CARD_MAP } from "./data.js?v=v1.0.0";
-import { t, getLang } from "./i18n.js?v=v1.0.0";
-import { audio } from "./audio.js?v=v1.0.0";
+import { CARD_MAP } from "./data.js?v=v1.0.1";
+import { t, getLang } from "./i18n.js?v=v1.0.1";
+import { audio } from "./audio.js?v=v1.0.1";
 
 const LANZA_CAST = [
   { id: "l_pinco_champion", name: "PINCO", jp: "ピンコ", color: "#38bdf8" },
