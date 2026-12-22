@@ -206,6 +206,9 @@ html, body {
   margin-bottom: 8px;
 }
 .title-logo {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  -webkit-text-fill-color: #fde047 !important;
   margin: 0; font-size: clamp(24px, 7vw, 34px); font-weight: 900; line-height: 1.08;
   background: linear-gradient(180deg, #ffffff 10%, #fde047 95%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -308,7 +311,7 @@ html, body {
 .btl-wrap {
   width: 100%; height: 100%; position: relative;
   display: flex; flex-direction: column; justify-content: space-between;
-  background: url("art/bg/arena_table.webp?v=v1.0.1") center/cover no-repeat, #060916;
+  background: #166534;
   padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
   overflow: hidden;
 }
@@ -651,3 +654,544 @@ html, body {
   .ring-slot { max-height: 86px; max-width: 62px; }
   .hand-slot { flex: 0 0 58px; width: 58px; min-width: 58px; max-width: 58px; }
 }
+
+
+/* =====================================================================
+   LANZA CARD FIGHTERS v2.0.0 — 16-BIT NEO GEO / GBA PIXEL-ARCADE THEME
+   ===================================================================== */
+:root {
+  --bg: #172554;
+  --panel: #ffffff;
+  --panel2: #eff6ff;
+  --ink: #1a1c2c;
+  --line: #1a1c2c;
+  --lanza: #2563eb;
+  --lanza-hi: #38bdf8;
+  --neon: #dc2626;
+  --neon-hi: #f87171;
+  --act: #16a34a;
+  --act-hi: #4ade80;
+  --gold: #eab308;
+  --gold-hi: #fde047;
+  --txt: #1a1c2c;
+  --muted: #475569;
+  --px-font: 'Silkscreen', 'Press Start 2P', monospace;
+  --ui-font: 'Chakra Petch', system-ui, -apple-system, 'Hiragino Sans', sans-serif;
+}
+
+html, body {
+  background: #172554;
+  color: #1a1c2c;
+  font-family: var(--ui-font);
+}
+
+img, canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Crisp Pixel Arcade Buttons */
+.arc-btn {
+  font-family: var(--px-font);
+  border-radius: 6px;
+  border: 2px solid #1a1c2c !important;
+  box-shadow: 0 3px 0 #1a1c2c;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.arc-btn.sm { padding: 7px 10px; font-size: 11px; }
+.arc-btn.primary { background: #2563eb; color: #ffffff; }
+.arc-btn.danger { background: #dc2626; color: #ffffff; }
+.arc-btn.gold { background: #facc15; color: #1a1c2c; }
+.arc-btn.green { background: #16a34a; color: #ffffff; }
+.arc-btn.ghost { background: #f1f5f9; color: #1a1c2c; }
+
+.arc-pill-link, .arc-pill-btn {
+  font-family: var(--px-font);
+  background: #ffffff;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #1a1c2c;
+  font-size: 10px;
+  padding: 5px 9px;
+}
+.arc-pill-btn.active { background: #facc15; color: #1a1c2c; }
+
+/* Bright Handheld Shell & Top/Bottom Bars */
+.scr-shell {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 8px, transparent 8px 16px),
+    linear-gradient(180deg, #1e40af 0%, #1d4ed8 45%, #172554 100%);
+  color: #1a1c2c;
+}
+.top-bar {
+  background: #facc15;
+  border-bottom: 3px solid #1a1c2c;
+  color: #1a1c2c;
+  padding: 6px 10px;
+}
+.top-title {
+  font-family: var(--px-font);
+  font-size: 13px;
+  color: #1a1c2c;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+}
+.home-link {
+  background: #ffffff;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #1a1c2c;
+}
+.stat-pill {
+  background: #ffffff;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+  font-family: var(--px-font);
+  font-size: 11px;
+  padding: 3px 7px;
+}
+.nav-bar {
+  background: #1a1c2c;
+  border-top: 3px solid #facc15;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+}
+.nav-btn {
+  font-family: var(--px-font);
+  font-size: 9px;
+  color: #cbd5e1;
+  border-radius: 6px;
+}
+.nav-btn.active {
+  background: #2563eb;
+  color: #fde047;
+  border: 1.5px solid #fde047;
+}
+
+/* Title & Starter Screens — Bright Classic Neo Geo Arcade */
+.scr-title {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 4px, transparent 4px 8px),
+    linear-gradient(160deg, #1d4ed8 0%, #2563eb 48%, #dc2626 52%, #b91c1c 100%);
+  color: #ffffff;
+}
+.title-badge {
+  font-family: var(--px-font);
+  background: #facc15;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  box-shadow: 0 3px 0 #1a1c2c;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 11px;
+}
+.title-logo {
+  font-family: var(--px-font);
+  font-size: 26px;
+  line-height: 1.15;
+  color: #fde047;
+  text-shadow: 3px 3px 0 #1a1c2c, -2px -2px 0 #1a1c2c, 2px -2px 0 #1a1c2c, -2px 2px 0 #1a1c2c;
+}
+.title-sub {
+  font-family: var(--px-font);
+  color: #ffffff;
+  background: rgba(26,28,44,0.85);
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 10px;
+}
+.title-cards-fan img {
+  border: 3px solid #1a1c2c;
+  border-radius: 6px;
+  box-shadow: 0 5px 0 #1a1c2c;
+  background: #ffffff;
+}
+
+.scr-starter {
+  background: linear-gradient(180deg, #1d4ed8, #172554);
+  color: #ffffff;
+}
+.starter-h { font-family: var(--px-font); color: #fde047; text-shadow: 2px 2px 0 #1a1c2c; }
+.starter-p { color: #e2e8f0; }
+.starter-card {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 3px solid #1a1c2c;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #1a1c2c;
+}
+.starter-card h3 { font-family: var(--px-font); font-size: 13px; }
+.starter-card p { color: #334155; }
+.starter-card .sc-arts img { border: 2px solid #1a1c2c; border-radius: 4px; }
+
+/* === WALKABLE PIXEL-ART OVERWORLD & VENUE INTERIORS === */
+.map-stage, .venue-room-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  gap: 6px;
+  overflow: hidden;
+}
+.venue-room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.venue-coin-status {
+  font-family: var(--px-font);
+  font-size: 10px;
+  background: #1a1c2c;
+  color: #fde047;
+  border: 2px solid #facc15;
+  border-radius: 6px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.px-canvas-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e3a8a;
+  border: 3px solid #1a1c2c;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #fde047, 0 4px 0 #1a1c2c;
+  overflow: hidden;
+}
+.px-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  cursor: pointer;
+}
+.px-hud-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-family: var(--px-font);
+  font-size: 8.5px;
+  background: rgba(26, 28, 44, 0.88);
+  color: #fde047;
+  border: 1.5px solid #ffffff;
+  border-radius: 4px;
+  padding: 3px 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.px-dpad-toggle {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 6;
+  font-family: var(--px-font);
+  font-size: 9px;
+  background: #ffffff;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 5px;
+  padding: 4px 7px;
+  box-shadow: 0 2px 0 #1a1c2c;
+  cursor: pointer;
+}
+.px-dpad-toggle.active { background: #facc15; }
+
+/* Handheld Touch D-Pad + A Button Overlay */
+.dpad-overlay {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 8;
+}
+.dpad-cross {
+  display: grid;
+  grid-template-columns: 34px 34px 34px;
+  grid-template-rows: 34px 34px 34px;
+  pointer-events: auto;
+}
+.dpad-btn {
+  background: rgba(26,28,44,0.88);
+  color: #ffffff;
+  border: 2px solid #fde047;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.dpad-btn:active { background: #2563eb; }
+.dpad-btn.up { grid-column: 2; grid-row: 1; }
+.dpad-btn.left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; background: rgba(26,28,44,0.7); }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down { grid-column: 2; grid-row: 3; }
+.dpad-a-btn {
+  pointer-events: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #ffffff;
+  border: 3px solid #1a1c2c;
+  box-shadow: 0 3px 0 #1a1c2c;
+  font-family: var(--px-font);
+  font-size: 18px;
+  cursor: pointer;
+}
+.dpad-a-btn:active { transform: translateY(2px); }
+
+/* Quick Strips below Overworld / Venue Canvas */
+.map-strip, .venue-quick-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.map-chip, .rival-chip {
+  flex-shrink: 0;
+  font-family: var(--px-font);
+  font-size: 9.5px;
+  background: #ffffff;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+  padding: 6px 9px;
+  box-shadow: 0 2px 0 #1a1c2c;
+  cursor: pointer;
+}
+.map-chip.locked { background: #64748b; color: #e2e8f0; opacity: 0.75; }
+.map-chip.cleared, .rival-chip.boss { background: #facc15; color: #1a1c2c; }
+.rival-chip.won { background: #dcfce7; color: #14532d; }
+
+/* Classic NGPC / GBA Double-Bordered RPG Dialogue Box */
+.rpg-dialog {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 15;
+}
+.rpg-dlg-inner {
+  display: flex;
+  gap: 10px;
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 3px solid #1a1c2c;
+  box-shadow: inset 0 0 0 2px #2563eb, 0 4px 0 #1a1c2c;
+  border-radius: 8px;
+  padding: 8px;
+  align-items: center;
+}
+.rpg-dlg-inner.is-boss {
+  box-shadow: inset 0 0 0 2px #eab308, 0 4px 0 #1a1c2c;
+}
+.rpg-dlg-port {
+  width: 62px;
+  height: 82px;
+  object-fit: cover;
+  border: 2px solid #1a1c2c;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: #e2e8f0;
+}
+.rpg-dlg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rpg-dlg-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.rpg-role {
+  font-family: var(--px-font);
+  font-size: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+.rpg-role.boss { background: #eab308; color: #1a1c2c; }
+.rpg-name { font-family: var(--px-font); font-size: 11px; color: #1a1c2c; }
+.rpg-wins { font-size: 10px; font-weight: 800; color: #16a34a; }
+.rpg-title { font-size: 10.5px; font-weight: 700; color: #475569; }
+.rpg-quote { font-size: 11.5px; font-weight: 700; color: #1a1c2c; line-height: 1.25; }
+.rpg-btns { display: flex; gap: 6px; margin-top: 3px; }
+
+/* === CRISP NGPC PIXEL-ART TCG CARD FRAMES === */
+.cfc-card {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 2.5px solid #1a1c2c;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 #1a1c2c;
+  overflow: hidden;
+}
+.cfc-card.rar-S { border-color: #eab308; box-shadow: 0 0 0 1.5px #1a1c2c, 0 3px 0 #1a1c2c; }
+.cfc-card.rar-A { border-color: #38bdf8; box-shadow: 0 0 0 1.5px #1a1c2c, 0 3px 0 #1a1c2c; }
+.cfc-top {
+  font-family: var(--px-font);
+  padding: 2px 4px;
+  border-bottom: 2px solid #1a1c2c;
+  color: #ffffff;
+}
+.fac-lanza .cfc-top { background: #2563eb; }
+.fac-neon .cfc-top { background: #dc2626; }
+.fac-action .cfc-top { background: #16a34a; }
+.cfc-rar {
+  background: #fde047;
+  color: #1a1c2c;
+  border: 1px solid #1a1c2c;
+  border-radius: 3px;
+  padding: 0 3px;
+  font-size: 8px;
+}
+.cfc-art {
+  background: #e2e8f0;
+  border-bottom: 2px solid #1a1c2c;
+}
+.cfc-art img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.cfc-bot {
+  background: #fffdf7;
+  color: #1a1c2c;
+  padding: 3px 4px;
+}
+.cfc-name {
+  color: #1a1c2c;
+  font-weight: 800;
+}
+.cfc-bp {
+  font-family: var(--px-font);
+  color: #1e3a8a;
+}
+.cfc-bp.bp-up { color: #16a34a; }
+.cfc-bp.bp-down { color: #dc2626; }
+.cfc-syms { color: #475569; font-weight: 800; }
+.cfc-act-pill {
+  font-family: var(--px-font);
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #16a34a;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+/* === HAND-CRAFTED PIXEL-ART BATTLE MAT (ZERO AI TABLE IMAGE!) === */
+.btl-wrap, .btl-root {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(0deg, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(circle at 50% 48%, #15803d 0%, #166534 55%, #14532d 100%) !important;
+  color: #ffffff;
+}
+.btl-hud {
+  background: #1a1c2c;
+  border-bottom: 2.5px solid #facc15;
+  color: #ffffff;
+}
+.btl-hud.player-hud {
+  border-bottom: 0;
+  border-top: 2.5px solid #38bdf8;
+}
+.btl-phase-bar {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+  box-shadow: 0 2px 0 #1a1c2c;
+  font-family: var(--px-font);
+  font-size: 10px;
+}
+.ring-slot {
+  background: rgba(15, 23, 42, 0.25);
+  border: 2px dashed rgba(254, 240, 138, 0.55);
+  border-radius: 8px;
+}
+.btl-hand-wrap {
+  background: #1a1c2c;
+  border-top: 2.5px solid #facc15;
+}
+.coin-box {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 3px solid #1a1c2c;
+  box-shadow: inset 0 0 0 2px #facc15, 0 5px 0 #1a1c2c;
+  border-radius: 8px;
+}
+.coin-title { font-family: var(--px-font); color: #1d4ed8; font-size: 15px; }
+.coin-sub { color: #334155; font-weight: 700; }
+
+/* === BRIGHT SCROLLABLE META SCREENS (ALBUM, DECK, SHOP, TRADER, OPTIONS) === */
+.page-scroll, .album-body, .deck-body, .shop-body, .trader-body, .opt-body {
+  color: #ffffff;
+}
+.pack-card, .trader-box, .opt-card {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 3px solid #1a1c2c;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #1a1c2c;
+}
+.pack-desc, .trader-sub, .opt-desc { color: #334155; }
+.tb-head { font-family: var(--px-font); color: #1d4ed8; font-size: 11px; }
+.filter-btn, .tab-pill {
+  font-family: var(--px-font);
+  font-size: 9.5px;
+  background: #ffffff;
+  color: #1a1c2c;
+  border: 2px solid #1a1c2c;
+  border-radius: 6px;
+}
+.filter-btn.active, .tab-pill.active {
+  background: #facc15;
+  color: #1a1c2c;
+}
+.modal-card {
+  background: #fffdf7;
+  color: #1a1c2c;
+  border: 3px solid #1a1c2c;
+  box-shadow: 0 6px 0 #1a1c2c;
+  border-radius: 10px;
+}
+.modal-card h3, .modal-ab-name { font-family: var(--px-font); color: #1d4ed8; }
+.modal-ab-desc { color: #334155; }
+
+/* Crisp Pixel-Art Anime Intro */
+.anime-intro-layer img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* v2.0.0 Visual QA Polish Pass */
+.chip-btn, .filter-chip, [data-af], [data-ar], [data-df] {
+  color: #1a1c2c !important;
+  font-family: var(--px-font);
+  font-size: 9px;
+  border: 2px solid #1a1c2c !important;
+  background: #ffffff !important;
+}
+.chip-btn.active, .filter-chip.active, [data-af].active, [data-ar].active, [data-df].active {
+  background: #facc15 !important;
+  color: #1a1c2c !important;
+}
+.card-mini .cfc-top {
+  font-size: 7.5px !important;
+  letter-spacing: -0.3px;
+  padding: 2px 3px;
+}
+.card-mini .cfc-sp { font-size: 7.5px !important; white-space: nowrap; }
+.top-title { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

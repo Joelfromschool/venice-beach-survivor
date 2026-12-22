@@ -2,11 +2,12 @@
 import {
   BUILD_VER, CARDS, CARD_MAP, VENUES, SHOP_PACKS, FEATURED_PROMOS,
   STARTER_LANZA, STARTER_NEON, buildRivalDeck, cardName, cardAbName, cardAbDesc
-} from "./data.js?v=v1.0.1";
-import { t, getLang, setLang } from "./i18n.js?v=v1.0.1";
-import { audio } from "./audio.js?v=v1.0.1";
-import { BattleEngine, renderCardHTML } from "./battle.js?v=v1.0.1";
-import { AnimeIntro } from "./intro.js?v=v1.0.1";
+} from "./data.js?v=v2.0.0";
+import { t, getLang, setLang } from "./i18n.js?v=v2.0.0";
+import { audio } from "./audio.js?v=v2.0.0";
+import { BattleEngine, renderCardHTML } from "./battle.js?v=v2.0.0";
+import { AnimeIntro } from "./intro.js?v=v2.0.0";
+import { OverworldMapCanvas, VenueRoomCanvas } from "./overworld.js?v=v2.0.0";
 
 const SAVE_KEY = "cfc_save_v1";
 
@@ -52,6 +53,8 @@ class App {
     this.screen = "title"; // title | starter | map | venue | battle | drops | shop | trader | deck | album | options
     this.currentVenueId = "honeyvale";
     this.activeBattle = null;
+    this.activeCanvas = null;
+    this.showDpad = false;
     this.pendingDrops = null;
     this.deckFilter = "ALL";
     this.albumFilter = "ALL";
@@ -87,7 +90,15 @@ class App {
     if (this.save) writeSave(this.save);
   }
 
+  destroyCanvas() {
+    if (this.activeCanvas) {
+      this.activeCanvas.destroy();
+      this.activeCanvas = null;
+    }
+  }
+
   go(screen, extra = {}) {
+    this.destroyCanvas();
     if (this.activeBattle) {
       this.activeBattle.destroy();
       this.activeBattle = null;
@@ -186,6 +197,7 @@ class App {
   }
 
   render() {
+    this.destroyCanvas();
     switch (this.screen) {
       case "title": return this.renderTitle();
       case "starter": return this.renderStarter();
@@ -296,11 +308,54 @@ class App {
     };
   }
 
-  // === WORLD MAP ===
+  // === WALKABLE PIXEL-ART OVERWORLD MAP ===
   isVenueUnlocked(idx) {
     if (idx === 0) return true;
     const prevId = VENUES[idx - 1].id;
     return this.save && this.save.badges.includes(prevId);
+  }
+
+  dpadHTML() {
+    return `
+      <div class="dpad-overlay ${this.showDpad ? "" : "hidden"}" id="dpad-overlay">
+        <div class="dpad-cross">
+          <button class="dpad-btn up" data-dir="up" aria-label="Up">▲</button>
+          <button class="dpad-btn left" data-dir="left" aria-label="Left">◀</button>
+          <div class="dpad-center"></div>
+          <button class="dpad-btn right" data-dir="right" aria-label="Right">▶</button>
+          <button class="dpad-btn down" data-dir="down" aria-label="Down">▼</button>
+        </div>
+        <button class="dpad-a-btn" id="dpad-a-btn">A</button>
+      </div>
+    `;
+  }
+
+  wireDpad(controller) {
+    const toggle = this.root.querySelector("#btn-toggle-dpad");
+    const overlay = this.root.querySelector("#dpad-overlay");
+    if (toggle && overlay) {
+      toggle.onclick = () => {
+        this.showDpad = !this.showDpad;
+        overlay.classList.toggle("hidden", !this.showDpad);
+        toggle.classList.toggle("active", this.showDpad);
+        audio.sfx("tap");
+      };
+    }
+    const dirMap = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    this.root.querySelectorAll(".dpad-btn").forEach(btn => {
+      const [dx, dy] = dirMap[btn.dataset.dir];
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        controller.moveStep(dx, dy);
+      });
+    });
+    const aBtn = this.root.querySelector("#dpad-a-btn");
+    if (aBtn) {
+      aBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        controller.interact();
+      });
+    }
   }
 
   renderMap() {
@@ -309,33 +364,33 @@ class App {
       <div class="scr-shell">
         ${this.topBarHTML(t("worldMap"))}
         <div class="map-stage">
-          <div class="map-canvas-wrap">
-            <img class="map-bg" src="art/bg/world_map.webp?v=${BUILD_VER}" alt="World Map" />
-            ${VENUES.map((v, idx) => {
-              const unlocked = this.isVenueUnlocked(idx);
-              const cleared = this.save.badges.includes(v.id);
-              const vName = lang === "ja" ? v.nameJa : v.name;
-              return `
-                <button class="map-pin ${unlocked ? "unlocked" : "locked"} ${cleared ? "cleared" : ""}"
-                        style="left:${v.pin.x}%; top:${v.pin.y}%;"
-                        data-vid="${v.id}" data-vidx="${idx}">
-                  <span class="pin-dot">${cleared ? "🏅" : unlocked ? (idx + 1) : "🔒"}</span>
-                  <span class="pin-label">${vName}</span>
-                </button>
-              `;
-            }).join("")}
+          <div class="px-canvas-frame">
+            <canvas id="overworld-canvas" class="px-canvas"></canvas>
+            <div class="px-hud-pill top-left">${lang === "ja" ? "タップで移動・入場" : "TAP VENUE TO WALK & ENTER"}</div>
+            <button id="btn-toggle-dpad" class="px-dpad-toggle ${this.showDpad ? "active" : ""}">🎮 D-PAD</button>
+            ${this.dpadHTML()}
           </div>
           <div class="map-strip">
             ${VENUES.map((v, idx) => {
               const unlocked = this.isVenueUnlocked(idx);
               const cleared = this.save.badges.includes(v.id);
-              return `<button class="map-chip ${unlocked ? "" : "locked"} ${cleared ? "cleared" : ""}" data-vid="${v.id}" data-vidx="${idx}">${cleared ? "🏅" : unlocked ? (idx+1)+"." : "🔒"} ${lang === "ja" ? v.nameJa : v.name}</button>`;
+              return `<button class="map-chip ${unlocked ? "" : "locked"} ${cleared ? "cleared" : ""}" data-vid="${v.id}" data-vidx="${idx}">${cleared ? "★" : unlocked ? (idx+1)+"." : "🔒"} ${lang === "ja" ? v.nameJa : v.name}</button>`;
             }).join("")}
           </div>
         </div>
         ${this.navBarHTML("map")}
       </div>
     `;
+
+    const canvas = this.root.querySelector("#overworld-canvas");
+    const ctrl = new OverworldMapCanvas(canvas, {
+      venues: VENUES,
+      isUnlocked: (idx) => this.isVenueUnlocked(idx),
+      isCleared: (vid) => this.save.badges.includes(vid),
+      onEnterVenue: (vid) => this.go("venue", { venueId: vid }),
+    });
+    this.activeCanvas = ctrl;
+    this.wireDpad(ctrl);
 
     this.root.querySelectorAll("[data-vid]").forEach(el => {
       el.addEventListener("click", () => {
@@ -344,14 +399,13 @@ class App {
           audio.sfx("block");
           return;
         }
-        audio.sfx("tap");
-        this.go("venue", { venueId: el.dataset.vid });
+        ctrl.walkToVenue(el.dataset.vid);
       });
     });
     this.wireNav();
   }
 
-  // === VENUE SCREEN (NPC RIVALS + VENUE MASTER) ===
+  // === WALKABLE PIXEL-ART VENUE INTERIOR + RPG DIALOGUE BOX ===
   renderVenue() {
     const lang = getLang();
     const venue = VENUES.find(v => v.id === this.currentVenueId) || VENUES[0];
@@ -361,39 +415,23 @@ class App {
     this.root.innerHTML = `
       <div class="scr-shell">
         ${this.topBarHTML(vName)}
-        <div class="venue-body">
-          <div class="venue-banner" style="background-image:url('${venue.bg}')">
-            <div class="venue-banner-grad">
-              <button id="venue-back" class="arc-pill-btn">← ${t("back")}</button>
-              <div class="venue-coin-status">${hasCoin ? "🏅 " + (lang === "ja" ? venue.coinNameJa : venue.coinName) : "⚪ " + (lang === "ja" ? venue.coinNameJa : venue.coinName)}</div>
-            </div>
+        <div class="venue-room-stage">
+          <div class="venue-room-bar">
+            <button id="venue-back" class="arc-pill-btn">← ${t("back")}</button>
+            <div class="venue-coin-status">${hasCoin ? "★ " : "○ "}${lang === "ja" ? venue.coinNameJa : venue.coinName}</div>
+            <button id="btn-toggle-dpad" class="arc-pill-btn ${this.showDpad ? "active" : ""}">🎮 D-PAD</button>
           </div>
-
-          <div class="rival-list">
+          <div class="px-canvas-frame room-frame">
+            <canvas id="venue-canvas" class="px-canvas"></canvas>
+            <div class="px-hud-pill top-left">${lang === "ja" ? "タップで移動・会話" : "TAP FLOOR, RIVAL, SHOP OR TRADER"}</div>
+            ${this.dpadHTML()}
+            <div id="rpg-dialog-box" class="rpg-dialog hidden"></div>
+          </div>
+          <div class="venue-quick-strip">
             ${venue.rivals.map(r => {
               const wins = this.save.defeated[r.id] || 0;
               const rName = lang === "ja" ? r.nameJa : r.name;
-              const rTitle = lang === "ja" ? r.titleJa : r.title;
-              const rLine = lang === "ja" ? r.lineJa : r.lineEn;
-              return `
-                <div class="rival-card ${r.isBoss ? "is-boss" : ""}">
-                  <img class="rival-port" src="${CARD_MAP[r.portrait]?.art}" alt="${rName}" />
-                  <div class="rival-info">
-                    <div class="rival-top">
-                      <span class="rival-role ${r.isBoss ? "boss" : ""}">${r.isBoss ? t("venueMaster") : t("rival")}</span>
-                      ${wins > 0 ? `<span class="rival-win-badge">✓ ${t("defeated")} ×${wins}</span>` : ""}
-                    </div>
-                    <div class="rival-name">${rName} <small>(${rTitle})</small></div>
-                    <div class="rival-quote">“${rLine}”</div>
-                    <div class="rival-meta">
-                      <span>🪙 +${r.rewardCoins}</span>
-                      <span>🃏 ${r.dropCount} drops</span>
-                      <span>★${"★".repeat(Math.min(5, r.diff))}</span>
-                    </div>
-                  </div>
-                  <button class="arc-btn ${r.isBoss ? "gold" : "primary"} duel-btn" data-rid="${r.id}">${t("battle")}</button>
-                </div>
-              `;
+              return `<button class="rival-chip ${r.isBoss ? "boss" : ""} ${wins > 0 ? "won" : ""}" data-talk="${r.id}">${r.isBoss ? "★" : wins > 0 ? "✓" : "!"} ${rName}</button>`;
             }).join("")}
           </div>
         </div>
@@ -401,19 +439,67 @@ class App {
       </div>
     `;
 
-    this.root.querySelector("#venue-back").onclick = () => { audio.sfx("tap"); this.go("map"); };
-    this.root.querySelectorAll(".duel-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const rival = venue.rivals.find(x => x.id === btn.dataset.rid);
-        if (!rival) return;
+    const dialogEl = this.root.querySelector("#rpg-dialog-box");
+    const openRivalDialog = (rival) => {
+      const wins = this.save.defeated[rival.id] || 0;
+      const rName = lang === "ja" ? rival.nameJa : rival.name;
+      const rTitle = lang === "ja" ? rival.titleJa : rival.title;
+      const rLine = lang === "ja" ? rival.lineJa : rival.lineEn;
+      dialogEl.classList.remove("hidden");
+      dialogEl.innerHTML = `
+        <div class="rpg-dlg-inner ${rival.isBoss ? "is-boss" : ""}">
+          <img class="rpg-dlg-port" src="${CARD_MAP[rival.portrait]?.art}" alt="${rName}" />
+          <div class="rpg-dlg-body">
+            <div class="rpg-dlg-head">
+              <span class="rpg-role ${rival.isBoss ? "boss" : ""}">${rival.isBoss ? t("venueMaster") : t("rival")}</span>
+              <span class="rpg-name">${rName}</span>
+              ${wins > 0 ? `<span class="rpg-wins">✓×${wins}</span>` : ""}
+            </div>
+            <div class="rpg-title">${rTitle} • 🪙+${rival.rewardCoins} • 🃏${rival.dropCount}</div>
+            <div class="rpg-quote">“${rLine}”</div>
+            <div class="rpg-btns">
+              <button class="arc-btn ${rival.isBoss ? "gold" : "primary"} sm" id="rpg-duel-btn">${t("battle")}</button>
+              <button class="arc-btn ghost sm" id="rpg-later-btn">${lang === "ja" ? "また今度" : "LATER"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      dialogEl.querySelector("#rpg-duel-btn").onclick = () => {
         audio.sfx("unite");
         this.startBattle(venue, rival);
-      });
+      };
+      dialogEl.querySelector("#rpg-later-btn").onclick = () => {
+        audio.sfx("tap");
+        dialogEl.classList.add("hidden");
+      };
+    };
+
+    const canvas = this.root.querySelector("#venue-canvas");
+    const room = new VenueRoomCanvas(canvas, {
+      venue,
+      save: this.save,
+      onTalkRival: (rival) => openRivalDialog(rival),
+      onOpenShop: () => this.go("shop"),
+      onOpenTrader: () => this.go("trader"),
+      onExit: () => this.go("map"),
+    });
+    this.activeCanvas = room;
+    this.wireDpad(room);
+
+    this.root.querySelector("#venue-back").onclick = () => { audio.sfx("tap"); this.go("map"); };
+    this.root.querySelectorAll("[data-talk]").forEach(btn => {
+      btn.onclick = () => {
+        const npc = room.npcs.find(n => n.rival.id === btn.dataset.talk);
+        if (!npc) return;
+        audio.sfx("tap");
+        room.walkToAdjacentAndAct(npc.tx, npc.ty, () => room.triggerNpc(npc));
+      };
     });
     this.wireNav();
   }
 
   startBattle(venue, rival) {
+    this.destroyCanvas();
     const pDeck = this.save.decks[this.save.activeDeckIdx];
     const validDeck = pDeck && pDeck.length === 50 ? pDeck.slice() : STARTER_LANZA.slice();
     const rDeck = buildRivalDeck(rival);

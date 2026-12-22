@@ -1,7 +1,7 @@
 // LANZA Card Fighters — Authentic NGPC Card Fighters' Clash Battle Engine + Canvas VFX + Tactical AI
-import { CARD_MAP, cardName, cardAbName, cardAbDesc } from "./data.js?v=v1.0.1";
-import { t, getLang } from "./i18n.js?v=v1.0.1";
-import { audio } from "./audio.js?v=v1.0.1";
+import { CARD_MAP, cardName, cardAbName, cardAbDesc } from "./data.js?v=v2.0.0";
+import { t, getLang } from "./i18n.js?v=v2.0.0";
+import { audio } from "./audio.js?v=v2.0.0";
 
 function shuffle(arr) {
   const a = arr.slice();
