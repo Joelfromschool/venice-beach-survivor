@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='card-fighters', new=True, cat='adv', pos='50% 45%',
+  en=('LANZA Card Fighters','Arcade card clash RPG','Modern 2D arcade-illustrated take on Neo Geo Pocket card dueling! Collect 108 LANZA vs NEON fighter and Action cards starring Pinco, Pooh, Mr Bean, Asmon, Kaise, Mogu Mogu, Dark Kermit, Mr Pooping and Bronny, conquer 6 arcade venues for Venue Coins, pull 5-SP United Attacks with anime cut-ins, open Booster Packs, trade dupes at the Card Trader, and watch the animated Anime OP Intro.'),
+  ja=('LANZA カードファイターズ','アーケードカード対戦RPG','名作携帯機カード対戦を現代の2Dアニメ画風で完全再現！ピンコ、プー、ミスター・ビーン、アズモン、カイセ、モグモグ、ダーク・カーミット、プーピング、ブロニーら全108種のLANZA vs NEONカードを集め、6つの会場でコインを獲得し、5SP合体攻撃カットインやショップ、カードトレーダー、アニメOPを楽しもう。')),
  dict(id='aegis-cross', new=True, cat='adv', pos='50% 45%',
   en=('Aegis Cross','Fantasy card hunt RPG','Hunt glowing silhouettes with a touch sniper scope across four fantasy biomes, collect 45 painted Guardians featuring Paladin Pinco, Golden Sovereign Pooh, Emerald Knight Mr Bean, Ashblade Asmon, Kaise, Bronny, Pooping, Kermit and Mogu Mogu, fuse cards to unlock skills, boost stats with Magic Stones, and battle in Quests and the Grand Coliseum.'),
   ja=('イージス・クロス','ファンタジー狩猟カードRPG','4つの幻想フィールドでスナイパースコープを操り60秒ハント！聖騎士ピンコ、黄金王プー、翠玉騎士ミスター・ビーン、灰刃アズモン、カイセ、ブロニー、プーピング、カーミット、モグモグなど全45体のガーディアンを集め、合成と魔石で育成し、クエストと大コロシアムを制覇しよう。')),
