@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='merry-christmas', new=True, cat='puz', pos='50% 50%',
+  en=('Merry Christmas!','Holiday presents to shake and unwrap','The whole gang sings and dances around the tree, then everyone brings you a present. Shake your phone to hear what is inside, then tap or swipe to unwrap it.'),
+  ja=('メリークリスマス！','ふって開けるクリスマスプレゼント','みんながツリーのまわりで歌っておどったあと、ひとりずつプレゼントを持ってきてくれます。スマホをふって中の音を聞いて、タップかスワイプで開けよう。')),
  dict(id='outer-space-jam', new=True, cat='act', pos='50% 45%',
   en=('Outer Space Jam','Chilled synthwave rail shooter','A relaxed Panzer Dragoon-style rail shooter under a neon synthwave sky. Hold to lock onto several enemies, release a volley of curved homing lasers, charge Nova, and cruise through stages or Endless Jam. Turn on AR Sky Camera to use the real night sky behind you as the background, with gyro aiming when you allow it.'),
   ja=('アウタースペースジャム','のんびりシンセウェイヴ・レールシューター','ネオンのシンセウェイヴの空を飛ぶ、ゆったりしたパンツァードラグーン風レールシューター。長押しで複数の敵をロックオンし、はなすと曲がるホーミングレーザーを一斉発射。ノヴァをためて、ステージやエンドレスジャムを飛ぼう。ARスカイカメラをオンにすると、本物の夜空が背景になり、許可すればジャイロで照準を動かせます。')),
