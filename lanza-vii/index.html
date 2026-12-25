@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000833">
+<title>LANZA VII: Reactor One</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%23030a1c%22/><path d=%22M16 4l9 12-9 12-9-12z%22 fill=%22%2336e0a0%22/></svg>">
+<link rel="stylesheet" href="style.css?v=v1.0.0">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="fade"></div>
+  <div id="flash"></div>
+
+  <!-- HUD -->
+  <a id="home-btn" class="hud-btn" href="../" aria-label="Home">⌂</a>
+  <button id="menu-btn" class="hud-btn ffbox hidden">MENU</button>
+  <div id="scene-label" class="hidden"></div>
+  <div id="timer" class="hidden"><span id="timer-label">ESCAPE!</span><span id="timer-val">03:00</span></div>
+  <div id="update-banner" class="hidden"></div>
+
+  <!-- field controls -->
+  <div id="dpad" class="hidden">
+    <button data-d="up">▲</button><button data-d="left">◀</button><button data-d="right">▶</button><button data-d="down">▼</button>
+  </div>
+  <button id="act-btn" class="hidden">●</button>
+  <div id="markers"></div>
+
+  <!-- dialogue -->
+  <div id="dialogue" class="ffbox hidden"><div id="dlg-name"></div><div id="dlg-text"></div><div id="dlg-choices"></div><div class="dlg-next">▼</div></div>
+
+  <!-- battle -->
+  <div id="battle-ui" class="hidden">
+    <div id="b-banner" class="hidden"></div>
+    <div id="b-bottom">
+      <div id="b-cmd" class="ffbox"><div class="cmd-list"></div></div>
+      <div id="b-party" class="ffbox"></div>
+    </div>
+    <div id="b-tools"><button id="b-mode" class="tool">WAIT</button><button id="b-speed" class="tool">1×</button></div>
+    <div id="b-sub" class="ffbox hidden"></div>
+  </div>
+  <div id="victory" class="ffbox hidden"></div>
+  <div id="dmg-layer"></div>
+
+  <!-- title -->
+  <div id="title" class="screen hidden">
+    <div class="title-logo"><div class="t1">LANZA VII</div><div class="t2">REACTOR ONE</div></div>
+    <div class="title-menu ffbox"></div>
+    <div class="title-ver">LANZAGAMES • v1.0.0</div>
+  </div>
+
+  <!-- intro -->
+  <div id="intro" class="hidden">
+    <div id="intro-cap"></div>
+    <div id="intro-letter-t" class="letter"></div><div id="intro-letter-b" class="letter"></div>
+    <button id="intro-skip" class="tool">SKIP ▶▶</button>
+  </div>
+
+  <!-- overlays -->
+  <div id="overlay" class="hidden"><div id="overlay-box" class="ffbox"></div></div>
+  <div id="cine-cap" class="hidden"></div>
+</div>
+<script type="module" src="js/game.js?v=v1.0.0"></script>
+</body>
+</html>
