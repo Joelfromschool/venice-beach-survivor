@@ -1,19 +1,19 @@
 // Blockhaven main game: renderer, chunk streaming, player, interaction, survival, quests, saving, cinema.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.5.0';
-import {buildAtlas,buildCracks} from './textures.js?v=1.5.0';
-import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels,FURN,FURN_BY_ITEM} from './blocks.js?v=1.5.0';
-import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.5.0';
-import {meshChunk,makeMaterials,modelBoxes} from './mesher.js?v=1.5.0';
-import {makeModel,animate,extrudeIcon} from './models.js?v=1.5.0';
-import {audioWake,sfx,setMood,musicVolume,audioSuspend,rainLevel} from './audio.js?v=1.5.0';
-import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.5.0';
-import * as E from './entities.js?v=1.5.0';
-import * as UI from './ui.js?v=1.5.0';
-import {T,tx,itemName} from './i18n.js?v=1.5.0';
-import * as Tut from './tutorial.js?v=1.5.0';
-import * as Fun from './fun.js?v=1.5.0';
-import {clamp,angleWrap,mulberry} from './util.js?v=1.5.0';
+import {G,VERSION} from './state.js?v=1.5.1';
+import {buildAtlas,buildCracks} from './textures.js?v=1.5.1';
+import {BLOCKS,B,ITEMS,I,def,isBlock,maxStack,foodOf,fuelOf,RECIPES,SMELT,setAtlas,iconCanvas,itemPixels,FURN,FURN_BY_ITEM} from './blocks.js?v=1.5.1';
+import {World,generateOverworld,generateRealm,generateCoast,SEA} from './world.js?v=1.5.1';
+import {meshChunk,makeMaterials,modelBoxes} from './mesher.js?v=1.5.1';
+import {makeModel,animate,extrudeIcon} from './models.js?v=1.5.1';
+import {audioWake,sfx,setMood,musicVolume,audioSuspend,rainLevel} from './audio.js?v=1.5.1';
+import {QUEST_INSERT,QUESTS,NPC,BOSSES,BOSS_LINES,ASMON_JOIN,ENDING,IDLE,TRADES,AWAY,PLACE} from './story.js?v=1.5.1';
+import * as E from './entities.js?v=1.5.1';
+import * as UI from './ui.js?v=1.5.1';
+import {T,tx,itemName} from './i18n.js?v=1.5.1';
+import * as Tut from './tutorial.js?v=1.5.1';
+import * as Fun from './fun.js?v=1.5.1';
+import {clamp,angleWrap,mulberry} from './util.js?v=1.5.1';
 const $=s=>document.querySelector(s);
 const QA=new URLSearchParams(location.search).has('qa');
 const forceTouch=new URLSearchParams(location.search).has('touch');
@@ -573,7 +573,7 @@ export function readSave(){for(const k of[SAVE_KEY,SAVE_KEY+'-backup']){try{cons
 let pendingSave=null;
 // v1.4: areas whose generator changed (the ship and the reef). Edits a player made there in an older version would mix
 // with the new build (half an old hull floating in the new one), so they are dropped for saves from before the change.
-const REGEN=[{kind:'coast',ver:'1.4.0',boxes:w=>{const p=w.pois,b=[];if(p.wreck&&p.wreck.box)b.push(p.wreck.box);if(p.reefArea){const a=p.reefArea;b.push([a.x0,0,a.z0,a.x1,w.H-1,a.z1])}return b}},{kind:'coast',ver:'1.5.0',boxes:w=>w.pois.court?[w.pois.court.box]:[]}];
+const REGEN=[{kind:'coast',ver:'1.4.0',boxes:w=>{const p=w.pois,b=[];if(p.wreck&&p.wreck.box)b.push(p.wreck.box);if(p.reefArea){const a=p.reefArea;b.push([a.x0,0,a.z0,a.x1,w.H-1,a.z1])}return b}},{kind:'coast',ver:'1.5.1',boxes:w=>w.pois.court?[w.pois.court.box]:[]}];
 function filterRegen(kind,w,list,ver){const rules=REGEN.filter(r=>r.kind===kind&&verN(ver||'0')<verN(r.ver));if(!rules.length)return list;const boxes=rules.flatMap(r=>r.boxes(w));if(!boxes.length)return list;
  const WD=w.W*w.D;let dropped=0;const out=list.filter(([i])=>{const y=Math.floor(i/WD),r=i-y*WD,z=Math.floor(r/w.W),x=r-z*w.W;const hit=boxes.some(b=>x>=b[0]&&x<=b[3]&&y>=b[1]&&y<=b[4]&&z>=b[2]&&z<=b[5]);if(hit)dropped++;return!hit});G.regenDropped=(G.regenDropped||0)+dropped;return out}
 function applySavedWorld(kind){const d=pendingSave;if(!d||!d.worlds[kind])return;const w=G.worlds[kind];w.applyEdits(filterRegen(kind,w,decodeEdits(d.worlds[kind].edits),d.ver));const gen=w.meta;w.meta=new Map(d.worlds[kind].meta.map(([k,v])=>[k,k.startsWith('chest:')&&v.slots?{slots:v.slots.map(unpackStack)}:v]));for(const[k,v]of gen)if(k.startsWith('chest:')&&!w.meta.has(k)&&w.data[+k.slice(6)]===B.chest)w.meta.set(k,v);for(let z=0;z<w.D;z++)for(let x=0;x<w.W;x++)w.updateHM(x,z)}

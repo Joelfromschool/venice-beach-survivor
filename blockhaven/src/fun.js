@@ -2,14 +2,14 @@
 // (hives that fill while bees visit nearby flowers), underwater light shafts, photo mode and achievements.
 // All art is drawn here or in models.js/textures.js; all sounds are synthesised in audio.js.
 import * as THREE from '../vendor/three.module.min.js';
-import {G} from './state.js?v=1.5.0';
-import {BLOCKS,B,FURN,I} from './blocks.js?v=1.5.0';
-import {SEA} from './world.js?v=1.5.0';
-import {T,tx} from './i18n.js?v=1.5.0';
-import {sfx,setMood} from './audio.js?v=1.5.0';
-import {animate} from './models.js?v=1.5.0';
-import * as UI from './ui.js?v=1.5.0';
-import * as E from './entities.js?v=1.5.0';
+import {G} from './state.js?v=1.5.1';
+import {BLOCKS,B,FURN,I} from './blocks.js?v=1.5.1';
+import {SEA} from './world.js?v=1.5.1';
+import {T,tx} from './i18n.js?v=1.5.1';
+import {sfx,setMood} from './audio.js?v=1.5.1';
+import {animate} from './models.js?v=1.5.1';
+import * as UI from './ui.js?v=1.5.1';
+import * as E from './entities.js?v=1.5.1';
 let C=null;const A=()=>G.api;const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export function init(ctx){C=ctx;buildShafts();buildBees();buildVolley();buildOverlay()}

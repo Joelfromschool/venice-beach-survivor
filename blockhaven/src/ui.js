@@ -1,12 +1,12 @@
 // Chunky pixel-style DOM UI for Blockhaven: HUD, hotbar, bag, crafting, kiln, chest, shop, dialog, menus.
 import * as THREE from '../vendor/three.module.min.js';
-import {G,VERSION} from './state.js?v=1.5.0';
-import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.5.0';
-import {T,tx,itemName} from './i18n.js?v=1.5.0';
-import * as Tut from './tutorial.js?v=1.5.0';
-import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.5.0';
-import {makeModel,animate} from './models.js?v=1.5.0';
-import {sfx,audioWake} from './audio.js?v=1.5.0';
+import {G,VERSION} from './state.js?v=1.5.1';
+import {BLOCKS,def,isBlock,RECIPES,SMELT,iconURL,ARMOR_SLOTS,B} from './blocks.js?v=1.5.1';
+import {T,tx,itemName} from './i18n.js?v=1.5.1';
+import * as Tut from './tutorial.js?v=1.5.1';
+import {NPC,QUESTS,TRADES,PLACE} from './story.js?v=1.5.1';
+import {makeModel,animate} from './models.js?v=1.5.1';
+import {sfx,audioWake} from './audio.js?v=1.5.1';
 const $=s=>document.querySelector(s);
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -141,7 +141,7 @@ export function inventory(tab='inv'){const P=A().P;if(!G.inGame)return;
   const right=h('div','invright');const grid=h('div','grid main');for(let i=9;i<36;i++)grid.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{onDouble:()=>A().equipFromSlot(i)}));right.appendChild(grid);
   const hb=h('div','grid hot');for(let i=0;i<9;i++)hb.appendChild(slotEl(()=>P.inv[i],v=>{P.inv[i]=v},'i'+i,{cls:'hb',onDouble:()=>{if(def(P.inv[i].id).armor!==undefined)A().equipFromSlot(i);else{P.sel=i;closePanel()}}}));right.appendChild(hb);
   const info=h('div','iteminfo');right.appendChild(info);right.appendChild(h('div','help',T('tapmove')));
-  const row=h('div','row');row.appendChild(btn('⇅ '+T('sortInv'),()=>{A().sortInv();selSlot=null;sfx('ui');dirty()}));row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.5.0').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
+  const row=h('div','row');row.appendChild(btn('⇅ '+T('sortInv'),()=>{A().sortInv();selSlot=null;sfx('ui');dirty()}));row.appendChild(btn('🗑 '+(G.opt.lang==='ja'?'すてる':'Drop'),()=>{if(selSlot&&selSlot.get()){const s=selSlot.get();selSlot.set(null);selSlot=null;const pp=A().P.pos;import('./entities.js?v=1.5.1').then(E=>{const it=E.dropItem(s.id,s.count,pp.x,pp.y+1.2,pp.z,null,s.dur);if(it)it.t=-1.5});dirty()}}));right.appendChild(row);
   body.appendChild(right);p.appendChild(body);p._info=info},
  ()=>{P_.querySelectorAll('.slot').forEach(e=>e._draw&&e._draw());const info=P_._info;if(info){const s=selSlot&&selSlot.get();info.innerHTML=s?itemInfo(s):''}})}
 function itemInfo(s){const d=def(s.id);let t=`<b>${esc(itemName(s.id))}</b>`;if(d.dmg&&d.tool==='sword')t+=` · ⚔${d.dmg}`;if(d.def)t+=` · 🛡${d.def}`;if(d.food)t+=` · 🍎+${d.food[0]}`;if(d.dur&&s.dur!==undefined)t+=` · ${s.dur}/${d.dur}`;return t}
@@ -221,7 +221,7 @@ export function ending(){document.exitPointerLock?.();openPanel('ending',p=>{con
   p.appendChild(btn(T('keepplaying'),()=>{closePanel(true);G.mode='play';A().save()},'go big'));p.appendChild(btn(T('quit'),()=>{closePanel(true);A().toTitle()}))})}
 // ---------- pause & options ----------
 export function pause(){if(!G.inGame||panelKind==='pause'||G.mode==='dialog'||G.mode==='dead'||G.mode==='cinema')return;openPanel('pause',p=>{p.innerHTML='';p.appendChild(h('div','ptitle center',T('paused')));const col=h('div','col');col.appendChild(btn(T('resume'),()=>closePanel(),'go big'));col.appendChild(btn(T('inventory'),()=>inventory('inv'),'big'));col.appendChild(btn(T('quests'),()=>inventory('quests'),'big'));{const r3=h('div','row prow3');r3.appendChild(btn('🏆 '+T('achT'),()=>achievements()));r3.appendChild(btn('🐾 '+T('petsT'),()=>pets()));r3.appendChild(btn('📷 '+T('phT'),()=>{closePanel(true);A().startPhoto()}));col.appendChild(r3)}col.appendChild(btn(T('howto'),()=>howToPlay(),'big'));col.appendChild(btn(T('options'),()=>options(),'big'));col.appendChild(btn(T('quit'),()=>{closePanel(true);A().toTitle()},'big'));col.appendChild(pickerLink());col.appendChild(h('div','help',T('version',{v:VERSION})));p.appendChild(col)})}
-function pickerLink(){const a=h('a','btn big picker',T('picker'));a.href='https://joelfromschool.github.io/venice-beach-survivor/';a.onclick=()=>{try{A().save()}catch(e){}};return a}
+function pickerLink(){const a=h('a','btn big picker',T('picker'));a.href='../';a.onclick=()=>{try{A().save()}catch(e){}};return a}
 export function options(){const O=G.opt;const from=panelKind==='pause'?'pause':G.inGame?'pause':'title';openPanel('options',p=>{p.innerHTML='';p.appendChild(head(T('options')));const l=h('div','opts');
   const row=(label,ctrl)=>{const r=h('div','orow');r.appendChild(h('span','olab',label));r.appendChild(ctrl);l.appendChild(r)};
   const seg=(key,vals,labels,after)=>{const s=h('div','seg');vals.forEach((v,i)=>{const b=btn(labels[i],()=>{O[key]=v;A().saveOptions();after&&after();options()},'chip'+(O[key]===v?' on':''));s.appendChild(b)});return s};
