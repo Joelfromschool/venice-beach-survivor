@@ -1,8 +1,8 @@
-import { spriteCanvas, drawBlock, drawProp, drawBackdrop, TW, TH, HS } from "./art.js?v=v2.0.0";
+import { spriteCanvas, drawBlock, drawProp, drawBackdrop, TW, TH, HS } from "./art.js?v=v2.0.1";
 export { spriteCanvas };
-import { JOBS, SKILLS, ITEMS, MAPS, LAWS, DECOR } from "./data.js?v=v2.0.0";
-import { t, n } from "./i18n.js?v=v2.0.0";
-import * as audio from "./audio.js?v=v2.0.0";
+import { JOBS, SKILLS, ITEMS, MAPS, LAWS, DECOR } from "./data.js?v=v2.0.1";
+import { t, n } from "./i18n.js?v=v2.0.1";
+import * as audio from "./audio.js?v=v2.0.1";
 
 const DIRS = { se: [1, 0], nw: [-1, 0], sw: [0, 1], ne: [0, -1] };
 

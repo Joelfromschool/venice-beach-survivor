@@ -1,9 +1,9 @@
 
-import { BUILD_VER, JOBS, JOB_LIST, SKILLS, ITEMS, CAST, MISSIONS, SKIRMISH, LAWS } from "./data.js?v=v2.0.0";
-import { ready as artReady, portraitURL, drawBlock, drawProp, drawBackdrop } from "./art.js?v=v2.0.0";
-import { t, n, getLang, setLang } from "./i18n.js?v=v2.0.0";
-import * as audio from "./audio.js?v=v2.0.0";
-import { Battle, spriteCanvas, statsFor } from "./battle.js?v=v2.0.0";
+import { BUILD_VER, JOBS, JOB_LIST, SKILLS, ITEMS, CAST, MISSIONS, SKIRMISH, LAWS } from "./data.js?v=v2.0.1";
+import { ready as artReady, portraitURL, drawBlock, drawProp, drawBackdrop } from "./art.js?v=v2.0.1";
+import { t, n, getLang, setLang } from "./i18n.js?v=v2.0.1";
+import * as audio from "./audio.js?v=v2.0.1";
+import { Battle, spriteCanvas, statsFor } from "./battle.js?v=v2.0.1";
 
 const SAVE_KEY = "hta_save_v1";
 const app = document.getElementById("app");
@@ -388,7 +388,7 @@ function updateBattleHud() {
   const tb = document.getElementById("turnbar");
   if (tb) tb.innerHTML = snap.order.map((u, i) => '<div class="tb-unit ' + u.team + (i === 0 ? " now" : "") + '"><img alt="" src="' + portraitURL(u.sprite) + '"></div>').join("");
   const lb = document.getElementById("lawbar");
-  if (lb) lb.innerHTML = '<span class="judge-ico">ARBITER</span><span class="law-text">' + esc(snap.law) + '</span><span class="jp-pill">' + t("jp") + " " + snap.judgeJP + '</span>';
+  if (lb) lb.innerHTML = '<span class="judge-ico">JUDGE</span><span class="law-text">' + esc(snap.law) + '</span><span class="jp-pill">' + t("jp") + " " + snap.judgeJP + '</span>';
   const autoBtn = document.getElementById("btn-auto");
   if (autoBtn) autoBtn.classList.toggle("on", snap.auto);
   const sp = document.getElementById("btn-speed");

@@ -1,6 +1,6 @@
 // Honeyvale Tactics Advance — game data (original LANZAGAMES world; no third-party names)
 
-export const BUILD_VER = "v2.0.0";
+export const BUILD_VER = "v2.0.1";
 
 export const JOBS = {
   soldier:   { id: "soldier",   sprite: null, hp: 1.05, mp: 0.6, atk: 1.05, mag: 0.6, def: 1.0, spd: 6, move: 3, jump: 2, range: 1, weapon: "sword", skills: ["powerSlash", "firstAid"], color: "#3b6fd8" },

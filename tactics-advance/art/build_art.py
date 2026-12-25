@@ -38,6 +38,7 @@ HAIRW  = R("#4a4460","#aaa6bc","#dedbe4","#ffffff")
 GREY   = R("#2c2c3c","#686878","#929aa4","#c4ccd2")
 PURPLE = R("#20083c","#47207a","#6c38ac","#a064dc")
 DIRT   = R("#2c160c","#5c3820","#885830","#b4824a")
+HONEY  = R("#7a4408","#d08c14","#f4bc30","#ffe27a")
 FUR    = R("#321a10","#6a4028","#96603a","#c08c58")
 TOAD   = R("#0c3034","#1c706c","#2ea88c","#7cdcac")
 SHADE  = R("#14102a","#2e2850","#4a4278","#726ab0")
@@ -240,36 +241,37 @@ def pinco(c, view, f):
     sword(c,h,f)
 
 def bear(c, view, f):
+    # Pooh: golden-yellow bear fur, short red shirt, round warm eyes, cheeky smile, no money bag
     up = -1 if f==1 else 0
-    legs(c, TEAL, LEATH, f, 1)
+    legs(c, HONEY, HONEY, f, 1)
     c.oy=up
-    arm(c,-1,TEAL,TAN,f)
-    torso(c, TEAL, 22, 32, 5.6, 6.8)
+    arm(c,-1,HONEY,HONEY,f)
+    torso(c, RED, 22, 31, 5.8, 6.6)
+    # short red sleeves over the shoulders
+    c.cap(10.6,23.2,9.4,25.4,1.9,RED); c.cap(21.4,23.2,22.6,25.4,1.9,RED)
     if view=="front":
-        c.poly([(12,22),(20,22),(16,28)], TAN)
-        c.cap(11.5,22,16,28.5,.8,GOLD); c.cap(20.5,22,16,28.5,.8,GOLD)
-    belt(c,BLACK,29,False)
-    if view=="front": c.cap(13,30,12,34,.9,BLACK); c.cap(14,30,14.5,33.5,.9,BLACK)
-    arm(c,1,TEAL,TAN,f)
-    # wrapped fists
-    if f==2: c.ell(26.4,23,3.0,2.8,CREAM)
-    else: c.ell(24,30.4,2.5,2.3,CREAM)
-    c.ell(7.8 if f!=2 else 6.6,30.4 if f!=2 else 28.4,2.5,2.3,CREAM)
-    c.ell(9.4,8.0,3.4,3.4,CARA); c.ell(22.6,8.0,3.4,3.4,CARA)
-    c.ell(9.6,8.3,1.6,1.6,TAN); c.ell(22.4,8.3,1.6,1.6,TAN)
-    head(c,CARA,16,14.6,9.0,8.2)
-    # leaf-green bandana knot
-    c.poly([(7.2,10.6),(11,8.4),(21,8.4),(24.8,10.6),(24.4,12),(21,10.4),(11,10.4),(7.6,12)], TEAL)
-    c.cap(7.5,11.5,4.5,14.5,1.0,TEAL); c.cap(7.5,11.5,4.2,10.5,1.0,TEAL)
+        # round collar
+        c.cap(13.2,22.2,18.8,22.2,.7,RED)
+        c.rect(14,22,4,1,HONEY[1])
+    arm(c,1,HONEY,HONEY,f)
+    # paws
+    if f==2: c.ell(26.4,23,3.0,2.8,HONEY)
+    else: c.ell(24,30.4,2.6,2.4,HONEY)
+    c.ell(7.8 if f!=2 else 6.6,30.4 if f!=2 else 28.4,2.6,2.4,HONEY)
+    c.ell(9.4,8.0,3.4,3.4,HONEY); c.ell(22.6,8.0,3.4,3.4,HONEY)
+    c.ell(9.6,8.3,1.7,1.7,TAN); c.ell(22.4,8.3,1.7,1.7,TAN)
+    head(c,HONEY,16,14.6,9.0,8.2)
     if view=="front":
-        eyes(c,12,13,7,"#4a2410")
+        eyes(c,12,12.6,7,"#4a2410",tall=4)
         c.ell(17.6,18.6,4.4,3.1,TAN)
         c.ell(17.8,17.3,1.9,1.3,BLACK)
-        c.rect(17,19,3,1,hx("#4a2012")); c.rect(18,20,1,1,hx("#d0403a"))
-        c.rect(12,11.4,2,1,CARA[0]); c.rect(19,11.4,2,1,CARA[0])
-        blush(c,10,17,13)
+        # happy cheeky smile: upturned corners
+        c.rect(15.5,19.6,4,1,hx("#4a2012"))
+        c.rect(14.6,18.8,1,1,hx("#4a2012")); c.rect(19.5,18.8,1,1,hx("#4a2012"))
+        c.rect(17,20.4,1.6,1,hx("#e0504a"))
+        blush(c,10,17,13,"#f08a5a")
     else:
-        c.ell(16,16,5,4,CARA)
+        c.ell(16,16,5,4,HONEY)
 
 def bean_body(c, view, f, baby):
     up = -1 if f==1 else 0

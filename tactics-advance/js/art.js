@@ -1,5 +1,5 @@
 // Loads the pre-built pixel atlases and draws isometric pieces.
-export const VQ = "?v=v2.0.0";
+export const VQ = "?v=v2.0.1";
 export const TW = 32, TH = 16, HS = 8;
 const ORDER = ["pinco", "pooh", "bean", "babybean", "asmon", "kaise", "mogu", "kermit", "darkkermit", "pooping", "bronny", "bandit", "goblin", "imp", "knight", "mage", "boss"];
 const TERR = "gfdcsnwlb";
