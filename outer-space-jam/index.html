@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23120533'/><circle cx='32' cy='30' r='16' fill='%23ff4fa8'/><path d='M8 46h48M14 52h36M20 58h24' stroke='%233ff0ff' stroke-width='3'/></svg>" />
+  <title>Outer Space Jam — Chilled Synthwave Rail Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=v1.0.1" />
+</head>
+<body>
+  <video id="ar-video" playsinline muted autoplay></video>
+  <div id="ar-dim"></div>
+  <canvas id="gl"></canvas>
+  <canvas id="overlay"></canvas>
+  <div id="flash"></div>
+  <div id="floats"></div>
+  <div id="banner" class="banner"></div>
+  <div id="ui">
+    <div id="title" class="screen"></div>
+    <div id="hud" class="screen hidden"></div>
+    <div id="stages" class="screen modal hidden"></div>
+    <div id="options" class="screen modal hidden"></div>
+    <div id="how" class="screen modal hidden"></div>
+    <div id="pause" class="screen modal hidden"></div>
+    <div id="result" class="screen modal hidden"></div>
+  </div>
+  <div id="toast"></div>
+  <div id="update-banner" class="update-banner hidden"></div>
+  <script type="module" src="game.js?v=v1.0.1"></script>
+</body>
+</html>
