@@ -1,5 +1,5 @@
 (function(){
-var BUILD='v1.1.0',V='?v=1.1.0';
+var BUILD='v1.1.1',V='?v=1.1.1';
 function $(id){return document.getElementById(id)}
 var store={get:function(k){try{return localStorage.getItem('xmas_'+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem('xmas_'+k,v)}catch(e){}}};
 var lang=store.get('lang')||((navigator.language||'').indexOf('ja')===0?'ja':'en');
