@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='tactics-advance', new=True, cat='adv', pos='50% 50%',
+  en=('Honeyvale Tactics Advance','Tactical job-system RPG','A crisp GBA-style tactical RPG on isometric battlefields. Take clan missions at the pub, deploy Pinco, Pooh, Mr Bean, Asmon, Kaise and friends, obey the Judge Laws for bonus Judge Points, learn jobs and abilities with AP, shop for gear, and let Auto-Battle fight for you at 1x, 2x or 3x speed.'),
+  ja=('ハニーヴェイル タクティクス アドバンス','ジョブシステム戦術RPG','くっきりしたGBA風のアイソメトリック戦術RPG。パブでクランのミッションを受け、ピンコ、プー、ミスター・ビーン、アズモン、カイセたちを出撃させよう。ジャッジのロウを守ってジャッジポイントをため、APでジョブとアビリティを覚え、ショップで装備をそろえ、オートバトルで1倍・2倍・3倍速の戦いを楽しもう。')),
  dict(id='chrono-lanza', new=True, cat='adv', pos='50% 45%',
   en=('Chrono Lanza','16-bit time-travel RPG','A crisp 16-bit SNES-style first chapter: explore the sunlit Honeyvale Grand Fair, try the Test of Strength bell and Soda Chug, meet Kaise, and ride Pooh\'s Telepod through a swirling time gate to 600 AD. Fight seamless on-map battles in Trucewood Forest and the cathedral, unleash Cyclone, Flame Toss and Dual Techs like Fire Whirl and X-Strike, toggle 1x/2x speed or AUTO, and face the Iron Chancellor to rescue Kaise.'),
   ja=('クロノ・ランザ','16ビット時空旅行RPG','くっきりした16ビットSNES風の第1章。日差しのハニーヴェイル大博覧会を歩き、ちからくらべの鐘とソーダ早飲みに挑戦し、カイセと出会い、プーのテレポッドから時のゲートへ。600年のトルースウッドの森と大聖堂でマップ上そのままのバトルを戦い、サイクロンやフレイムトス、ファイアワールやクロススラッシュなどの連携技をくり出し、1倍/2倍速やAUTOを切りかえて、アイアン・チャンセラーを倒しカイセを救い出そう。')),
