@@ -1,5 +1,5 @@
 (function(){
-var BUILD='v1.0.0',V='?v=1.0.0';
+var BUILD='v1.0.1',V='?v=1.0.1';
 function $(id){return document.getElementById(id)}
 var store={get:function(k){try{return localStorage.getItem('xmas_'+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem('xmas_'+k,v)}catch(e){}}};
 var lang=store.get('lang')||((navigator.language||'').indexOf('ja')===0?'ja':'en');
@@ -9,7 +9,7 @@ function t(k){return UI[lang][k]}
 var CAST={
  pinco:{w:466,h:560,size:.95,acc:[['scarf',.42,.235,.5,0,'top'],['santa',.44,.045,.40,-6]]},
  pooh:{w:448,h:529,size:.9,acc:[['santa',.50,.10,.50,8]]},
- babybean:{w:305,h:520,size:.7,acc:[['antlers',.46,.15,.82,0],['nose',.493,.287,.13,0,'mid']]},
+ babybean:{w:305,h:520,size:.95,baby:.52,chub:1.14,acc:[['antlers',.46,.15,.76,0],['nose',.493,.287,.13,0,'mid']]},
  mrbean:{w:323,h:520,size:.95,acc:[['santa',.52,.155,.62,9]]},
  kaise:{w:238,h:560,size:1,acc:[['scarf',.555,.245,.40,0,'top'],['holly',.555,.065,.50,0]]},
  asmon:{w:216,h:520,size:1,acc:[['santa',.50,.105,.42,8]]},
@@ -24,7 +24,7 @@ function charEl(id){var c=CAST[id],d=document.createElement('div');d.className='
   var ty=mode==='top'?'0':mode==='mid'?'-50%':'-95%';
   return svg.replace('<svg ','<svg class="acc acc-'+a[0]+'" style="left:'+(x-w/2)*100+'%;top:'+y*100+'%;width:'+w*100+'%;transform:translateY('+ty+') rotate('+rot+'deg)" ')}).join('');
  return d}
-function fit(el,id,maxW,maxH){var c=CAST[id],r=c.w/c.h,h=Math.min(maxH,maxW/r);el.style.width=h*r+'px';el.style.height=h+'px';return {w:h*r,h:h}}
+function fit(el,id,maxW,maxH){var c=CAST[id],r=c.w/c.h,h=Math.min(maxH,maxW/r);if(c.baby){var m=CAST.mrbean;h=Math.min(maxH,maxW/(m.w/m.h))*c.baby;r*=c.chub}el.style.width=h*r+'px';el.style.height=h+'px';return {w:h*r,h:h}}
 
 /* ---------- fx canvas ---------- */
 var cv=$('fx'),g=cv.getContext('2d'),W=0,H=0,flakes=[],bits=[];
@@ -89,7 +89,7 @@ function paintWho(){var id=cur(),x=info(id);
  var area=$('charArea');area.innerHTML='';dancers=[];
  var aw=area.clientWidth,ah=area.clientHeight;
  var ids=id==='star'?['pinco','mrbean','pooh']:[id];
- ids.forEach(function(cid){var el=charEl(cid),d=document.createElement('div');d.className='dancer';var s=fit(el,cid,aw/ids.length*.92,ah*.86*(cid==='mogu'?.82:CAST[cid].size<.8?.86:1));d.appendChild(el);if(cid==='mogu')d.style.marginBottom=s.h*.07+'px';area.appendChild(d);dancers.push({el:d,id:cid,i:dancers.length*2,h:s.h})})}
+ ids.forEach(function(cid){var el=charEl(cid),d=document.createElement('div');d.className='dancer';var s=fit(el,cid,aw/ids.length*.92,ah*.86*(cid==='mogu'?.82:1));d.appendChild(el);if(cid==='mogu')d.style.marginBottom=s.h*.07+'px';area.appendChild(d);dancers.push({el:d,id:cid,i:dancers.length*2,h:s.h})})}
 function paintProgress(){$('progress').textContent='🎁 '+(idx+1)+' / '+queue().length}
 function goPresent(i){show('present');idx=i;stageN=0;opened=false;$('reveal').classList.add('hidden');$('wrapZone').classList.remove('hidden');$('bubble').classList.remove('hidden');$('clue').textContent='';
  paintProgress();paintBox();$('hint').textContent=hintText();paintWho();var a=$('charArea');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter');
