@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='chrono-lanza', new=True, cat='adv', pos='50% 45%',
+  en=('Chrono Lanza','16-bit time-travel RPG','A crisp 16-bit SNES-style first chapter: explore the sunlit Honeyvale Grand Fair, try the Test of Strength bell and Soda Chug, meet Kaise, and ride Pooh\'s Telepod through a swirling time gate to 600 AD. Fight seamless on-map battles in Trucewood Forest and the cathedral, unleash Cyclone, Flame Toss and Dual Techs like Fire Whirl and X-Strike, toggle 1x/2x speed or AUTO, and face the Iron Chancellor to rescue Kaise.'),
+  ja=('クロノ・ランザ','16ビット時空旅行RPG','くっきりした16ビットSNES風の第1章。日差しのハニーヴェイル大博覧会を歩き、ちからくらべの鐘とソーダ早飲みに挑戦し、カイセと出会い、プーのテレポッドから時のゲートへ。600年のトルースウッドの森と大聖堂でマップ上そのままのバトルを戦い、サイクロンやフレイムトス、ファイアワールやクロススラッシュなどの連携技をくり出し、1倍/2倍速やAUTOを切りかえて、アイアン・チャンセラーを倒しカイセを救い出そう。')),
  dict(id='card-fighters', new=True, cat='adv', pos='50% 45%',
   en=('LANZA Card Fighters','Arcade card clash RPG','Modern 2D arcade-illustrated take on Neo Geo Pocket card dueling! Collect 108 LANZA vs NEON fighter and Action cards starring Pinco, Pooh, Mr Bean, Asmon, Kaise, Mogu Mogu, Dark Kermit, Mr Pooping and Bronny, conquer 6 arcade venues for Venue Coins, pull 5-SP United Attacks with anime cut-ins, open Booster Packs, trade dupes at the Card Trader, and watch the animated Anime OP Intro.'),
   ja=('LANZA カードファイターズ','アーケードカード対戦RPG','名作携帯機カード対戦を現代の2Dアニメ画風で完全再現！ピンコ、プー、ミスター・ビーン、アズモン、カイセ、モグモグ、ダーク・カーミット、プーピング、ブロニーら全108種のLANZA vs NEONカードを集め、6つの会場でコインを獲得し、5SP合体攻撃カットインやショップ、カードトレーダー、アニメOPを楽しもう。')),
