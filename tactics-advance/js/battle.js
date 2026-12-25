@@ -1,33 +1,11 @@
-import { CAST as SPRITES } from "./sprites.js";
-import { gridToCanvas } from "./pixel.js";
-import { JOBS, SKILLS, ITEMS, MAPS, LAWS } from "./data.js";
-import { t, n } from "./i18n.js";
-import * as audio from "./audio.js";
+import { spriteCanvas, drawBlock, drawProp, drawBackdrop, TW, TH, HS } from "./art.js?v=v2.0.0";
+export { spriteCanvas };
+import { JOBS, SKILLS, ITEMS, MAPS, LAWS, DECOR } from "./data.js?v=v2.0.0";
+import { t, n } from "./i18n.js?v=v2.0.0";
+import * as audio from "./audio.js?v=v2.0.0";
 
-const TW = 32, TH = 16, HS = 7;
 const DIRS = { se: [1, 0], nw: [-1, 0], sw: [0, 1], ne: [0, -1] };
 
-const TERRAIN = {
-  g: { top: "#6fbf4a", top2: "#5aa83c", left: "#8a6238", right: "#6b4828", edge: "#3e6e28" },
-  d: { top: "#c8a060", top2: "#b08848", left: "#8a6238", right: "#6b4828", edge: "#8a6a38" },
-  c: { top: "#c5c2b8", top2: "#aaa79c", left: "#8d8a80", right: "#6e6b62", edge: "#7a776e" },
-  s: { top: "#b7b3c4", top2: "#9a96a8", left: "#7d798c", right: "#5e5a6c", edge: "#6a6678" },
-  n: { top: "#eef4fb", top2: "#d5e2f0", left: "#a9bdd4", right: "#8499b4", edge: "#b8cbe0" },
-  w: { top: "#3f86d8", top2: "#2f6cba", left: "#2a5a9a", right: "#1e4478", edge: "#2a6ab8" },
-  l: { top: "#f07828", top2: "#d84818", left: "#8a3018", right: "#642010", edge: "#f0a030" },
-  b: { top: "#c08a48", top2: "#a06e34", left: "#7a5024", right: "#5c3a18", edge: "#8a5c2c" },
-  f: { top: "#4e9a3c", top2: "#3d7e30", left: "#7a5630", right: "#5c3e22", edge: "#2f6424" },
-};
-
-const spriteCache = new Map();
-export function spriteCanvas(id, view, frame, flip) {
-  const key = id + "|" + view + "|" + frame + "|" + (flip ? 1 : 0);
-  if (!spriteCache.has(key)) {
-    const fn = SPRITES[id] || SPRITES.bandit;
-    spriteCache.set(key, gridToCanvas(fn(view, frame), 1, flip));
-  }
-  return spriteCache.get(key);
-}
 // facing -> view/flip. Front views face toward camera (south). 
 export function facingView(facing) {
   if (facing === "se") return { view: "front", flip: false };
@@ -188,14 +166,10 @@ export class Battle {
     const b = this.mapBounds();
     const mapH = b.maxY - b.minY;
     const mapW = b.maxX - b.minX;
-    const wArt = Math.max(1, Math.floor(this.canvas.width / mapW));
-    const hArt = Math.max(1, Math.floor(this.canvas.height / mapH));
-    let art = Math.min(wArt, hArt);
-    // Fill the tall portrait stage: scale the battlefield up toward the stage height,
-    // keeping at least ~half the map width on screen (drag to pan the rest).
-    const fillH = Math.max(1, Math.floor(this.canvas.height / (mapH * 0.8)));
-    const maxByWidth = Math.max(1, Math.round(this.canvas.width / (mapW * 0.74)));
-    art = Math.max(art, Math.min(fillH, maxByWidth));
+    // whole pixels only: fill the width (a slice of the outer tiles may crop; drag to pan)
+    const byWidth = Math.max(1, Math.floor(this.canvas.width / (mapW * 0.9) + 0.25));
+    const byHeight = Math.max(1, Math.floor(this.canvas.height / (mapH * 0.92) + 0.2));
+    const art = Math.min(byWidth, byHeight);
     this.art = art;
     this.lwFull = this.canvas.width / art;
     this.zoom = 1;
@@ -210,8 +184,8 @@ export class Battle {
     const { w, h } = this.map;
     const minX = -(h - 1) * TW / 2 - TW / 2;
     const maxX = (w - 1) * TW / 2 + TW / 2;
-    const maxY = (w + h - 2) * TH / 2 + TH;
-    const minY = -4 * HS - 30;
+    const maxY = (w + h - 2) * TH / 2 + TH + 6;
+    const minY = -3 * HS - 38;
     return { minX, maxX, minY, maxY };
   }
   centerCam() {
@@ -274,7 +248,10 @@ export class Battle {
 
   key(x, y) { return x + "," + y; }
 
+  decorAt(x, y) { return (DECOR[this.mission.map] || []).find(d => d[0] === x && d[1] === y); }
+
   passable(x, y, mover) {
+    if (this.decorAt(x, y)) return false;
     if (x < 0 || y < 0 || x >= this.map.w || y >= this.map.h) return false;
     const t = this.map.tiles[y][x].t;
     if (t === "l") return false;
@@ -741,6 +718,7 @@ export class Battle {
     this.floats.push({ x: c.x, y: c.y - 26, text, color, life: 1, vy: -0.25 });
   }
   spawnFx(skill, x, y, u) {
+    if (u) u.atkT = 450;
     const c = this.tileTop(x, y);
     const s = SKILLS[skill] || {};
     const color = s.element === "fire" ? "#ff7a30" : s.element === "ice" ? "#9ad8ff" : s.element === "thunder" ? "#ffe860" : s.element === "earth" ? "#c8a060" : s.kind === "heal" ? "#8aff9a" : "#ffffff";
@@ -867,6 +845,8 @@ export class Battle {
     const dt = Math.min(50, now - this.last);
     this.last = now;
     this.time += dt * this.speed;
+    const rc = this.canvas.getBoundingClientRect();
+    if (Math.abs(rc.width - this.cssW) > 1 || Math.abs(rc.height - this.cssH) > 1) { this.resize(); this.frameUnits(); }
     this.updateFx(dt * this.speed);
     this.draw();
     requestAnimationFrame(this.loop);
@@ -878,7 +858,7 @@ export class Battle {
     this.fx = this.fx.filter(p => p.life > 0);
     for (const b of this.banners) b.life -= dt;
     this.banners = this.banners.filter(b => b.life > 0);
-    for (const u of this.units) if (u.flash > 0) u.flash -= dt / 200;
+    for (const u of this.units) { if (u.flash > 0) u.flash -= dt / 200; if (u.atkT > 0) u.atkT -= dt; }
     if (this.judgeFlash > 0) this.judgeFlash -= dt / 600;
   }
 
@@ -887,244 +867,159 @@ export class Battle {
     const { canvas } = this;
     ctx.setTransform(this.art * this.zoom, 0, 0, this.art * this.zoom, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    // sky bands
-    const bg = this.mission.map === "lava" ? ["#2a1830", "#3a2040", "#4a2848"] : this.mission.map === "snow" ? ["#b9d4ee", "#d2e6f6", "#e8f2fb"] : ["#6fb4e8", "#8cc6ee", "#b0daf4"];
-    const bh = Math.ceil(this.lh / 3);
-    bg.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * bh, this.lw, bh + 1); });
-    // pixel clouds
-    ctx.fillStyle = this.mission.map === "lava" ? "#5a3858" : "#f4fbff";
-    const clouds = [[18, 18], [120, 34], [70, 52], [190, 22], [30, 78]];
-    for (const [cx0, cy0] of clouds) {
-      const cx = cx0 % Math.max(40, this.lw);
-      ctx.fillRect(cx, cy0, 22, 4);
-      ctx.fillRect(cx + 4, cy0 - 3, 12, 3);
-      ctx.fillRect(cx + 8, cy0 - 5, 6, 2);
-    }
-    // distant hills
-    const hill = this.mission.map === "snow" ? "#c5d8ea" : this.mission.map === "lava" ? "#3a2438" : "#5a9a6a";
-    const hillD = this.mission.map === "snow" ? "#a9c2dc" : this.mission.map === "lava" ? "#2a1828" : "#3f7a4e";
-    ctx.fillStyle = hill;
-    for (let x = 0; x < this.lw; x += 2) {
-      const hh = 10 + Math.round(6 * Math.sin(x / 23) + 4 * Math.sin(x / 9));
-      ctx.fillRect(x, bh * 2 - hh, 2, hh + 4);
-    }
-    // lower meadow band so portrait letterboxing reads as scenery, not empty sky
-    const groundY = Math.round(this.lh * 0.62);
-    ctx.fillStyle = this.mission.map === "lava" ? "#3a2030" : this.mission.map === "snow" ? "#d5e6f4" : "#7ec86a";
-    ctx.fillRect(0, groundY, this.lw, this.lh - groundY);
-    ctx.fillStyle = hillD;
-    for (let x = 0; x < this.lw; x += 2) {
-      const hh = 8 + Math.round(5 * Math.sin(x / 17 + 1) + 3 * Math.sin(x / 7));
-      ctx.fillRect(x, groundY - hh, 2, hh + 2);
-    }
-    // pixel trees along the lower band
-    const treeCol = this.mission.map === "snow" ? "#dfeaf6" : this.mission.map === "lava" ? "#5a3040" : "#2f7a32";
-    const trunk = "#6b4422";
-    for (let i = 0; i < 7; i++) {
-      const tx = Math.round((i + 0.5) * this.lw / 7) + ((i * 13) % 7) - 3;
-      const ty = groundY + 10 + (i % 3) * 8;
-      if (ty > this.lh - 8) continue;
-      ctx.fillStyle = trunk; ctx.fillRect(tx, ty + 6, 2, 5);
-      ctx.fillStyle = treeCol;
-      ctx.fillRect(tx - 4, ty + 2, 10, 5);
-      ctx.fillRect(tx - 3, ty, 8, 3);
-      ctx.fillRect(tx - 1, ty - 2, 4, 2);
-    }
+    drawBackdrop(ctx, this.mission.map, canvas.width, canvas.height);
 
     const { w, h } = this.map;
-    const drawList = [];
     for (let s = 0; s <= w + h - 2; s++) {
       for (let x = 0; x < w; x++) {
         const y = s - x;
         if (y < 0 || y >= h) continue;
         this.drawTile(ctx, x, y);
-        const u = this.units.find(q => !q.jailed && Math.round(q.vx ?? q.x) === x && Math.round(q.vy ?? q.y) === y && (q.vx !== undefined || (q.x === x && q.y === y)));
-        // draw units standing on this tile
-        for (const un of this.units) {
-          if (un.jailed) continue;
-          const ux = un.vx ?? un.x, uy = un.vy ?? un.y;
-          if (Math.abs(ux - x) < 0.5 && Math.abs(uy - y) < 0.5) this.drawUnit(ctx, un);
-        }
       }
     }
+    // props and units share one depth order so tall scenery never covers the ground highlights
+    const list = [];
+    for (const [x, y, name] of DECOR[this.mission.map] || []) list.push({ d: x + y, prop: name, x, y });
+    for (const u of this.units) if (!u.jailed) list.push({ d: (u.vx ?? u.x) + (u.vy ?? u.y) + 0.01, u });
+    list.sort((a, b) => a.d - b.d);
+    for (const it of list) {
+      if (it.u) { this.drawUnit(ctx, it.u); continue; }
+      const c = this.tileTop(it.x, it.y);
+      const hides = this.units.some(q => !q.jailed && q.x + q.y < it.d && it.d - (q.x + q.y) <= 3 && Math.abs((q.x - q.y) - (it.x - it.y)) <= 1);
+      ctx.globalAlpha = hides ? 0.55 : 1;
+      drawProp(ctx, it.prop, Math.round(c.x), Math.round(c.y));
+      ctx.globalAlpha = 1;
+    }
+    for (const u of this.units) if (!u.jailed) this.drawBars(ctx, u);
     // fx
     for (const p of this.fx) {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
+      const px = Math.round(p.x), py = Math.round(p.y);
       if (p.slash) {
-        ctx.fillRect(Math.round(p.x - 6), Math.round(p.y), 12, 1);
-        ctx.fillRect(Math.round(p.x - 4), Math.round(p.y - 2), 8, 1);
-        ctx.fillRect(Math.round(p.x - 2), Math.round(p.y + 2), 6, 1);
-      } else ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+        for (let i = -7; i <= 7; i++) ctx.fillRect(px + i, py - Math.round(i * 0.55), 2, Math.abs(i) < 4 ? 2 : 1);
+      } else { ctx.fillRect(px - 1, py, 3, 1); ctx.fillRect(px, py - 1, 1, 3); }
     }
     ctx.globalAlpha = 1;
     for (const f of this.floats) {
       ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.5));
-      ctx.font = "7px 'Silkscreen', monospace";
+      ctx.font = "bold 8px 'Silkscreen', monospace";
       ctx.textAlign = "center";
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "#1b1424";
+      ctx.strokeStyle = "#1c1020";
       ctx.strokeText(f.text, Math.round(f.x), Math.round(f.y));
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, Math.round(f.x), Math.round(f.y));
     }
     ctx.globalAlpha = 1;
-    // judge banner
+    // arbiter banner
     if (this.banners.length) {
       const b = this.banners[this.banners.length - 1];
-      const bw = Math.min(this.lw - 12, 180);
-      const bx = (this.lw - bw) / 2;
-      const by = this.lh * 0.28;
-      ctx.fillStyle = "#1b1424";
-      ctx.fillRect(bx - 2, by - 2, bw + 4, 30);
-      ctx.fillStyle = "#f6efd8";
-      ctx.fillRect(bx, by, bw, 26);
-      ctx.fillStyle = b.color;
-      ctx.fillRect(bx, by, bw, 3);
-      ctx.fillStyle = "#2a2040";
-      ctx.font = "8px 'Silkscreen', monospace";
+      const bw = Math.round(Math.min(this.lw - 12, 184));
+      const bx = Math.round((this.lw - bw) / 2);
+      const by = Math.round(this.lh * 0.2);
+      const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
+      R(bx - 3, by - 3, bw + 6, 34, "#2c1810");
+      R(bx - 2, by - 2, bw + 4, 32, "#c08830");
+      R(bx, by, bw, 28, "#fbf0d0");
+      R(bx, by, bw, 12, b.color);
+      for (const [ex, ey] of [[bx - 3, by - 3], [bx + bw - 1, by - 3], [bx - 3, by + 27], [bx + bw - 1, by + 27]]) R(ex, ey, 4, 4, "#229488");
       ctx.textAlign = "center";
-      ctx.fillText(b.title, this.lw / 2, by + 12);
+      ctx.font = "8px 'Silkscreen', monospace";
+      ctx.fillStyle = "#1c1020";
+      ctx.fillText(b.title, this.lw / 2, by + 9, bw - 8);
       ctx.font = "7px 'Silkscreen', monospace";
-      ctx.fillText(b.sub, this.lw / 2, by + 22);
+      ctx.fillText(b.sub, this.lw / 2, by + 22, bw - 8);
     }
   }
 
   drawTile(ctx, x, y) {
     const tile = this.map.tiles[y][x];
-    const pal = TERRAIN[tile.t] || TERRAIN.g;
     const c = this.tileTop(x, y);
     const cx = Math.round(c.x), cy = Math.round(c.y);
-    const depth = tile.h * HS + (tile.t === "w" || tile.t === "l" ? 3 : 5);
-    // sides
-    for (let i = 0; i < TH / 2 + depth; i++) {
-      // left face
+    const anim = tile.t === "w" || tile.t === "l";
+    const variant = anim ? Math.floor(this.time / (tile.t === "w" ? 320 : 240) + x * 0.6 + y) % 4 : (x * 7 + y * 13 + x * y * 3) % 4;
+    drawBlock(ctx, tile.t, cx, cy, tile.h, variant);
+    // cast shade from a taller neighbour behind
+    const west = x > 0 ? this.map.tiles[y][x - 1].h : 0;
+    const north = y > 0 ? this.map.tiles[y - 1][x].h : 0;
+    if (!anim && (west > tile.h || north > tile.h)) {
+      ctx.fillStyle = "rgba(20,10,48,0.24)";
+      for (let i = 0; i < 16; i += 2) {
+        if (west > tile.h) ctx.fillRect(cx - 16 + i, cy - Math.floor(i / 2) - 1, 2, 4);
+        if (north > tile.h) ctx.fillRect(cx + i, cy - 8 + Math.floor(i / 2), 2, 4);
+      }
     }
-    this.face(ctx, cx, cy, depth, pal);
-    // top diamond
-    this.diamond(ctx, cx, cy, pal.top);
-    // texture pixels
-    ctx.fillStyle = pal.top2;
-    if (tile.t === "g" || tile.t === "f") {
-      ctx.fillRect(cx - 6, cy - 1, 2, 1); ctx.fillRect(cx + 3, cy + 1, 2, 1); ctx.fillRect(cx - 1, cy + 2, 1, 1);
-    } else if (tile.t === "c" || tile.t === "s") {
-      ctx.fillRect(cx - 5, cy, 4, 1); ctx.fillRect(cx + 2, cy - 2, 4, 1); ctx.fillRect(cx - 1, cy + 2, 3, 1);
-    } else if (tile.t === "w") {
-      const ph = Math.floor(this.time / 300 + x + y) % 2;
-      ctx.fillStyle = "#7fb8f0";
-      ctx.fillRect(cx - 6 + ph * 2, cy, 4, 1); ctx.fillRect(cx + 2 - ph, cy + 2, 3, 1);
-    } else if (tile.t === "l") {
-      const ph = Math.floor(this.time / 200 + x) % 2;
-      ctx.fillStyle = "#ffd060";
-      ctx.fillRect(cx - 4 + ph, cy, 3, 1); ctx.fillRect(cx + 2, cy - 2 + ph, 2, 1);
-    } else if (tile.t === "n") {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(cx - 4, cy, 1, 1); ctx.fillRect(cx + 5, cy - 1, 1, 1);
-    } else if (tile.t === "b") {
-      ctx.fillStyle = pal.top2;
-      ctx.fillRect(cx - 8, cy, 16, 1); ctx.fillRect(cx - 4, cy - 2, 8, 1);
-    }
-    if (tile.t === "f") {
-      // small tree
-      ctx.fillStyle = "#5a3a1e"; ctx.fillRect(cx - 1, cy - 6, 2, 5);
-      ctx.fillStyle = "#2f7a32"; ctx.fillRect(cx - 4, cy - 12, 8, 6); ctx.fillRect(cx - 3, cy - 14, 6, 2);
-      ctx.fillStyle = "#4aa04a"; ctx.fillRect(cx - 3, cy - 12, 3, 2);
-    }
-    // highlights
     const k = this.key(x, y);
-    if (this.reach.has(k)) this.diamond(ctx, cx, cy, "rgba(70,140,255,0.55)");
-    if (this.targets.some(([tx, ty]) => tx === x && ty === y)) this.diamond(ctx, cx, cy, "rgba(240,70,70,0.5)");
-    if (this.active && this.active.x === x && this.active.y === y) this.diamondOutline(ctx, cx, cy, "#fff4a0");
+    const pulse = 0.5 + 0.12 * Math.sin(this.time / 220);
+    if (this.reach.has(k)) this.highlight(ctx, cx, cy, "rgba(56,132,255," + pulse + ")", "#d4ecff");
+    if (this.targets.some(([tx, ty]) => tx === x && ty === y)) this.highlight(ctx, cx, cy, "rgba(236,56,72," + pulse + ")", "#ffd8d0");
+    if (this.active && this.active.x === x && this.active.y === y) this.diamondOutline(ctx, cx, cy, "#fff08c");
   }
 
+  highlight(ctx, cx, cy, fill, edge) {
+    this.diamond(ctx, cx, cy, fill);
+    this.diamondOutline(ctx, cx, cy, edge);
+  }
   diamond(ctx, cx, cy, color) {
     ctx.fillStyle = color;
-    for (let j = -TH / 2; j < TH / 2; j++) {
-      const half = (TH / 2 - Math.abs(j + 0.5)) * (TW / TH);
-      ctx.fillRect(Math.round(cx - half), cy + j, Math.round(half * 2), 1);
+    for (let j = 0; j < TH; j++) {
+      const ww = j < 8 ? 4 * (j + 1) : 4 * (16 - j);
+      ctx.fillRect(cx - ww / 2, cy - 8 + j, ww, 1);
     }
   }
   diamondOutline(ctx, cx, cy, color) {
     ctx.fillStyle = color;
-    for (let j = -TH / 2; j < TH / 2; j++) {
-      const half = (TH / 2 - Math.abs(j + 0.5)) * (TW / TH);
-      ctx.fillRect(Math.round(cx - half), cy + j, 1, 1);
-      ctx.fillRect(Math.round(cx + half) - 1, cy + j, 1, 1);
-    }
-  }
-  face(ctx, cx, cy, depth, pal) {
-    // left and right cliff faces under the diamond
-    for (let j = 0; j < TH / 2; j++) {
-      const half = (j + 0.5) * (TW / TH);
-      const y = cy + j;
-      ctx.fillStyle = pal.left;
-      ctx.fillRect(Math.round(cx - TW / 2), y, Math.round(TW / 2 - half) + 1, depth);
-      ctx.fillStyle = pal.right;
-      ctx.fillRect(cx, y, Math.round(TW / 2 - half) + 1, depth);
-    }
-    // bottom point extension
-    ctx.fillStyle = pal.left;
-    ctx.fillRect(cx - 1, cy + TH / 2, 1, depth);
-    ctx.fillStyle = pal.right;
-    ctx.fillRect(cx, cy + TH / 2, 1, depth);
-    // brick lines
-    ctx.fillStyle = "rgba(0,0,0,0.18)";
-    for (let d = 4; d < depth; d += 4) {
-      ctx.fillRect(cx - TW / 2 + 1, cy + TH / 4 + d, TW / 2 - 2, 1);
-      ctx.fillRect(cx + 1, cy + TH / 4 + d, TW / 2 - 2, 1);
+    for (let j = 0; j < TH; j++) {
+      const ww = j < 8 ? 4 * (j + 1) : 4 * (16 - j);
+      ctx.fillRect(cx - ww / 2, cy - 8 + j, 2, 1);
+      ctx.fillRect(cx + ww / 2 - 2, cy - 8 + j, 2, 1);
     }
   }
 
-  drawUnit(ctx, u) {
+  unitScreen(u) {
     const ux = u.vx ?? u.x, uy = u.vy ?? u.y;
-    const x0 = Math.floor(ux), y0 = Math.floor(uy);
-    const h = this.map.tiles[Math.max(0, Math.min(this.map.h - 1, y0))][Math.max(0, Math.min(this.map.w - 1, x0))].h;
-    const sx = (ux - uy) * TW / 2 + this.cam.x;
-    const sy = (ux + uy) * TH / 2 - h * HS + this.cam.y;
-    const bob = Math.round(Math.sin(this.time / 280 + u.bob) * 1);
+    const x0 = Math.max(0, Math.min(this.map.w - 1, Math.round(ux))), y0 = Math.max(0, Math.min(this.map.h - 1, Math.round(uy)));
+    const h = this.map.tiles[y0][x0].h;
+    return { sx: Math.round((ux - uy) * TW / 2 + this.cam.x), sy: Math.round((ux + uy) * TH / 2 - h * HS + this.cam.y) };
+  }
+
+  drawUnit(ctx, u) {
+    const { sx, sy } = this.unitScreen(u);
     const { view, flip } = facingView(u.facing);
-    const frame = Math.floor(this.time / 400 + u.bob) % 2;
-    const img = spriteCanvas(u.sprite, view, u.ko ? 0 : frame, flip);
-    // shadow
-    ctx.fillStyle = "rgba(20,20,40,0.28)";
-    ctx.fillRect(Math.round(sx - 6), Math.round(sy - 1), 12, 3);
-    // team ring
-    ctx.fillStyle = u.team === "p" ? "#3f7dff" : "#e04040";
-    ctx.fillRect(Math.round(sx - 7), Math.round(sy), 14, 1);
-    const dx = Math.round(sx - 16), dy = Math.round(sy - 30 + bob);
-    if (u.ko) ctx.globalAlpha = 0.45;
-    if (u.flash > 0 && Math.floor(u.flash * 6) % 2 === 0) {
-      ctx.drawImage(img, dx, dy);
-      ctx.globalCompositeOperation = "source-atop";
-    }
+    const frame = u.ko ? 0 : u.atkT > 0 ? 2 : Math.floor(this.time / 420 + u.bob) % 2;
+    const img = spriteCanvas(u.sprite, view, frame, flip);
+    // soft elliptical shadow with a team-coloured rim
+    const rows = [[-3, 5], [-2, 8], [-1, 9], [0, 9], [1, 8], [2, 5]];
+    ctx.fillStyle = u.team === "p" ? "rgba(70,140,255,0.85)" : "rgba(240,70,70,0.85)";
+    for (const [dy, hw] of rows) ctx.fillRect(sx - hw - 1, sy + dy + 1, hw * 2 + 2, 1);
+    ctx.fillStyle = "rgba(24,14,40,0.55)";
+    for (const [dy, hw] of rows) ctx.fillRect(sx - hw + 1, sy + dy + 1, hw * 2 - 2, 1);
+    const dx = sx - 16, dy = sy - 36;
+    ctx.globalAlpha = u.ko ? 0.45 : 1;
     ctx.drawImage(img, dx, dy);
     if (u.flash > 0) {
-      // white flash overlay
       ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = Math.min(0.8, u.flash);
       ctx.drawImage(img, dx, dy);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
-    // facing arrow
-    const fv = DIRS[u.facing];
-    const ax = Math.round(sx + (fv[0] - fv[1]) * 9);
-    const ay = Math.round(sy + (fv[0] + fv[1]) * 4 + 3);
-    ctx.fillStyle = "#1b1424";
-    ctx.fillRect(ax - 1, ay - 1, 4, 4);
-    ctx.fillStyle = u.team === "p" ? "#ffe58a" : "#ff8a8a";
-    ctx.fillRect(ax, ay, 2, 2);
-    // hp pip
-    if (!u.ko) {
-      const wbar = 14;
-      ctx.fillStyle = "#1b1424";
-      ctx.fillRect(Math.round(sx - 7), dy - 2, wbar, 2);
-      ctx.fillStyle = u.hp / u.maxhp > 0.35 ? "#5ad85a" : "#f0c040";
-      ctx.fillRect(Math.round(sx - 7), dy - 2, Math.round(wbar * u.hp / u.maxhp), 2);
-    }
+  }
+
+  drawBars(ctx, u) {
+    if (u.ko) return;
+    const { sx, sy } = this.unitScreen(u);
+    ctx.fillStyle = "#1c1020";
+    ctx.fillRect(sx - 8, sy + 5, 16, 4);
+    ctx.fillStyle = "#54403c";
+    ctx.fillRect(sx - 7, sy + 6, 14, 2);
+    ctx.fillStyle = u.hp / u.maxhp > 0.35 ? (u.team === "p" ? "#6ce860" : "#ff8c5c") : "#ffd840";
+    ctx.fillRect(sx - 7, sy + 6, Math.max(1, Math.round(14 * u.hp / u.maxhp)), 2);
     if (u.cards > 0) {
-      ctx.fillStyle = u.jailed || u.cards >= 2 ? "#e03030" : "#f0d020";
-      ctx.fillRect(dx + 22, dy + 2, 4, 5);
+      ctx.fillStyle = "#1c1020"; ctx.fillRect(sx + 7, sy - 32, 7, 9);
+      ctx.fillStyle = u.cards >= 2 ? "#e03030" : "#f0d020"; ctx.fillRect(sx + 8, sy - 31, 5, 7);
     }
   }
 

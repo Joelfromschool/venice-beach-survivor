@@ -1,8 +1,9 @@
 
-import { BUILD_VER, JOBS, JOB_LIST, SKILLS, ITEMS, CAST, MISSIONS, SKIRMISH, LAWS } from "./data.js";
-import { t, n, getLang, setLang } from "./i18n.js";
-import * as audio from "./audio.js";
-import { Battle, spriteCanvas, statsFor } from "./battle.js";
+import { BUILD_VER, JOBS, JOB_LIST, SKILLS, ITEMS, CAST, MISSIONS, SKIRMISH, LAWS } from "./data.js?v=v2.0.0";
+import { ready as artReady, portraitURL, drawBlock, drawProp, drawBackdrop } from "./art.js?v=v2.0.0";
+import { t, n, getLang, setLang } from "./i18n.js?v=v2.0.0";
+import * as audio from "./audio.js?v=v2.0.0";
+import { Battle, spriteCanvas, statsFor } from "./battle.js?v=v2.0.0";
 
 const SAVE_KEY = "hta_save_v1";
 const app = document.getElementById("app");
@@ -47,16 +48,6 @@ function unlockedMission(m) {
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
-function portraitURL(sprite, scale = 3) {
-  const c = spriteCanvas(sprite, "front", 0, false);
-  const o = document.createElement("canvas");
-  o.width = 32 * scale; o.height = 32 * scale;
-  const ctx = o.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(c, 0, 0, o.width, o.height);
-  return o.toDataURL();
-}
-
 function topBar(title, backTo) {
   return '<div class="topbar">' +
     '<a class="iconbtn" href="../" aria-label="' + t("home") + '"><svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f0d070" d="M8 1L1 7h2v7h4v-4h2v4h4V7h2z"/><path fill="#8a5a10" d="M7 10h2v4H7z"/></svg></a>' +
@@ -89,7 +80,7 @@ function renderTitle() {
   const has = !!loadSave();
   app.innerHTML = '<div class="screen title-screen">' +
     '<a class="iconbtn home-abs" href="../" aria-label="' + t("home") + '"><svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f0d070" d="M8 1L1 7h2v7h4v-4h2v4h4V7h2z"/><path fill="#8a5a10" d="M7 10h2v4H7z"/></svg></a>' +
-    '<canvas id="title-art" class="title-art" width="240" height="150"></canvas>' +
+    '<canvas id="title-art" class="title-art" width="200" height="172"></canvas>' +
     '<div class="title-logo">' +
       '<div class="logo-small">LANZAGAMES</div>' +
       '<h1>' + esc(t("title")) + '</h1>' +
@@ -108,25 +99,26 @@ function renderTitle() {
 function drawTitleArt() {
   const cv = document.getElementById("title-art");
   if (!cv) return;
-  const W = 240, H = 150;
-  cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  const bands = ["#3a6fc0", "#4f86d0", "#6aa0dc", "#8ab8e6", "#a8ccf0"];
-  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 18, W, 18); });
-  ctx.fillStyle = "#ffe58a"; ctx.fillRect(190, 14, 18, 18); ctx.fillStyle = "#fff4c0"; ctx.fillRect(193, 17, 12, 12);
-  ctx.fillStyle = "#4f9a52";
-  for (let x = 0; x < W; x++) { const h = 70 + Math.round(8 * Math.sin(x / 30)); ctx.fillRect(x, h, 1, 30); }
-  ctx.fillStyle = "#6fbf4a"; ctx.fillRect(0, 86, W, 64);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) {
-    const cx = 120 + (x - y) * 16, cy = 108 + (x + y) * 8;
-    ctx.fillStyle = (x + y) % 2 ? "#7cc955" : "#6fbf4a";
-    for (let j = -8; j < 8; j++) { const half = (8 - Math.abs(j + 0.5)) * 2; ctx.fillRect(Math.round(cx - half), cy + j, Math.round(half * 2), 1); }
+  const W = cv.width, H = cv.height;
+  drawBackdrop(ctx, "meadow", W, H);
+  const hs = ["g2g2g1g1g1", "g2g1g1g0g1", "g1g1c0c0c0", "g1g0c0w0w0", "g0g0c0w0w0"];
+  const at = (x, y, h) => [W / 2 + (x - y) * 16, 62 + (x + y) * 8 - h * 8];
+  for (let s = 0; s <= 8; s++) for (let x = 0; x < 5; x++) {
+    const y = s - x; if (y < 0 || y > 4) continue;
+    const t = hs[y][x * 2], h = +hs[y][x * 2 + 1];
+    const [cx, cy] = at(x, y, h);
+    drawBlock(ctx, t, cx, cy, h, (x * 3 + y) % 4, 2);
   }
-  ["pinco", "pooh", "bean", "kaise", "asmon"].forEach((id, i) => {
-    const img = spriteCanvas(id, "front", 0, false);
-    ctx.drawImage(img, 26 + i * 40, 88 + (i % 2) * 6);
-  });
+  const put = (name, x, y) => { const [cx, cy] = at(x, y, +hs[y][x * 2 + 1]); drawProp(ctx, name, cx, cy); };
+  put("tree", 0, 0); put("banner", 2, 0); put("tree", 4, 0); put("bush", 0, 2); put("lantern", 4, 2); put("tuft", 0, 4);
+  const who = [["kaise", 1, 1], ["asmon", 3, 1], ["bean", 1, 3], ["pinco", 2, 2], ["pooh", 2, 3]].sort((a, b) => a[1] + a[2] - b[1] - b[2]);
+  for (const [id, x, y] of who) {
+    const [cx, cy] = at(x, y, +hs[y][x * 2 + 1]);
+    ctx.fillStyle = "rgba(24,14,40,0.4)"; ctx.fillRect(cx - 7, cy, 14, 3);
+    ctx.drawImage(spriteCanvas(id, "front", 0, false), cx - 16, cy - 35);
+  }
 }
 
 function renderWorld() {
@@ -152,180 +144,57 @@ function drawWorld() {
   const cv = document.getElementById("world");
   if (!cv) return;
   const rect = cv.parentElement.getBoundingClientRect();
-  const px = 2; // css px per art pixel
-  const W = Math.max(150, Math.round(rect.width / px));
-  const H = Math.max(140, Math.round(rect.height / px));
+  const wide = rect.width > rect.height * 1.25;
+  const k = Math.max(1, Math.min(rect.width / (wide ? 300 : 210), rect.height / (wide ? 170 : 250)));
+  const W = Math.round(rect.width / k), H = Math.round(rect.height / k);
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = false;
-  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-
-  // meadow with checker grass and speckles
-  R(0, 0, W, H, "#6fbf4a");
-  for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) {
-    if (((x / 6) + (y / 6)) % 2 === 0) R(x, y, 6, 6, "#74c44e");
-  }
-  let seed = 12345;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-  for (let i = 0; i < (W * H) / 90; i++) {
-    const x = Math.floor(rnd() * W), y = Math.floor(rnd() * H);
-    R(x, y, 1, 2, i % 3 ? "#5aa83c" : "#8fd866");
-    if (i % 7 === 0) { R(x + 3, y + 2, 1, 1, i % 2 ? "#f4e36a" : "#f6f0ff"); }
-  }
-
-  // layout anchors as fractions so portrait and landscape both compose well
-  const P = {
-    pub: [0.22, 0.30], shop: [0.60, 0.24], roster: [0.80, 0.36],
-    skirmish: [0.30, 0.66], m1: [0.70, 0.62],
-  };
+  drawBackdrop(ctx, "meadow", W, H);
+  // each place is its own little island, joined by stepping stones
+  const P = wide
+    ? { pub: [0.17, 0.42], shop: [0.5, 0.36], roster: [0.83, 0.42], skirmish: [0.31, 0.77], m1: [0.69, 0.77] }
+    : { pub: [0.27, 0.27], shop: [0.73, 0.38], roster: [0.27, 0.53], skirmish: [0.73, 0.66], m1: [0.3, 0.8] };
   const at = (k) => [Math.round(P[k][0] * W), Math.round(P[k][1] * H)];
-
-  // distant hills / mountains along the top
-  const mtn = (mx, base, hw, hh, rock, snow) => {
-    for (let j = 0; j < hh; j++) {
-      const half = Math.round((j + 1) * hw / hh);
-      R(mx - half, base - hh + j, half * 2, 1, rock);
-    }
-    for (let j = 0; j < Math.round(hh * 0.38); j++) {
-      const half = Math.round((j + 1) * hw / hh);
-      R(mx - half + (j % 2), base - hh + j, half * 2 - (j % 2), 1, snow);
-    }
-    // shaded right slope
-    for (let j = 2; j < hh; j++) R(mx + Math.round(j * hw / hh) - 2, base - hh + j, 2, 1, "#6d7388");
-  };
-  const top = Math.round(H * 0.16);
-  mtn(Math.round(W * 0.10), top, 26, 22, "#8d93a6", "#eef4fb");
-  mtn(Math.round(W * 0.36), top - 2, 34, 28, "#848aa0", "#f6fbff");
-  mtn(Math.round(W * 0.66), top, 28, 22, "#8d93a6", "#eef4fb");
-  mtn(Math.round(W * 0.92), top + 2, 24, 20, "#848aa0", "#eef4fb");
-  // foothill band
-  R(0, top, W, 3, "#5aa83c");
-
-  // river winding top to bottom
-  const riverX = (y) => Math.round(W * 0.47 + Math.sin(y / 26) * W * 0.06);
-  for (let y = top - 6; y < H; y++) {
-    const x = riverX(y);
-    R(x - 1, y, 14, 1, "#2f6cba");
-    R(x, y, 12, 1, "#3f86d8");
-    if ((y + Math.floor(y / 7)) % 6 === 0) R(x + 2 + (y % 5), y, 4, 1, "#8cc4f4");
-    R(x - 2, y, 1, 1, "#c8a86a"); R(x + 13, y, 1, 1, "#c8a86a");
+  const chain = ["pub", "shop", "roster", "skirmish", "m1"];
+  for (let i = 0; i < chain.length - 1; i++) {
+    const a = at(chain[i]), b = at(chain[i + 1]);
+    for (let j = 1; j < 6; j++) drawBlock(ctx, "c", Math.round(a[0] + (b[0] - a[0]) * j / 6), Math.round(a[1] + (b[1] - a[1]) * j / 6) + 6, 0, j % 4);
   }
-
-  // dirt roads connecting places
-  const road = (x0, y0, x1, y1) => {
-    R(Math.min(x0, x1), y0 - 3, Math.abs(x1 - x0) + 6, 6, "#d8bc80");
-    R(Math.min(x0, x1), y0 - 3, Math.abs(x1 - x0) + 6, 1, "#c4a468");
-    R(x1, Math.min(y0, y1), 6, Math.abs(y1 - y0) + 3, "#d8bc80");
-    R(x1 + 5, Math.min(y0, y1), 1, Math.abs(y1 - y0) + 3, "#c4a468");
-  };
-  const pub = at("pub"), shop = at("shop"), ros = at("roster"), sk = at("skirmish"), m1 = at("m1");
-  road(pub[0], pub[1] + 16, ros[0], ros[1] + 16);
-  road(pub[0], pub[1] + 16, pub[0], sk[1] + 6);
-  road(ros[0], ros[1] + 16, ros[0], m1[1] + 4);
-  road(shop[0], shop[1] + 16, shop[0], pub[1] + 16);
-
-  // bridge where the horizontal road crosses the river
-  const by = pub[1] + 16;
-  const bx = riverX(by);
-  R(bx - 4, by - 5, 20, 10, "#a06e34");
-  for (let i = 0; i < 5; i++) R(bx - 3 + i * 4, by - 4, 1, 8, "#7a5024");
-  R(bx - 4, by - 6, 20, 1, "#5c3a18"); R(bx - 4, by + 5, 20, 1, "#5c3a18");
-
-  const house = (x, y, roof, roofD, wall) => {
-    x -= 14;
-    // shadow
-    R(x - 2, y + 26, 32, 2, "#4e9438");
-    // roof
-    for (let j = 0; j < 11; j++) {
-      const inset = 10 - j;
-      R(x - 3 + inset, y + j, 34 - inset * 2, 1, j < 2 ? roofD : roof);
+  const island = (key, ground, main, extra) => {
+    const [x, y] = at(key);
+    for (let s = 0; s <= 4; s++) for (let i = 0; i < 3; i++) {
+      const j = s - i; if (j < 0 || j > 2) continue;
+      drawBlock(ctx, i === 1 && j >= 1 ? "d" : ground, x + (i - j) * 16, y - 16 + (i + j) * 8, 0, (i + j * 2) % 4, 2);
     }
-    R(x - 4, y + 10, 36, 2, roofD);
-    // chimney
-    R(x + 20, y - 2, 4, 7, "#8a6a5a"); R(x + 20, y - 3, 4, 1, "#5a4038");
-    // walls
-    R(x, y + 12, 28, 14, wall);
-    R(x, y + 12, 2, 14, "#d8c8a0");
-    R(x + 25, y + 12, 3, 14, "#c8b48c");
-    // timber
-    R(x, y + 18, 28, 1, "#b89a6a");
-    // door
-    R(x + 11, y + 16, 6, 10, "#6b4422"); R(x + 12, y + 17, 4, 9, "#8a5a2c"); R(x + 15, y + 21, 1, 1, "#f0d070");
-    // windows
-    R(x + 3, y + 15, 5, 5, "#5a3a1e"); R(x + 4, y + 16, 3, 3, "#f4e08a");
-    R(x + 20, y + 15, 5, 5, "#5a3a1e"); R(x + 21, y + 16, 3, 3, "#f4e08a");
-    R(x - 1, y + 26, 30, 1, "#1b1424");
+    drawProp(ctx, extra, x - 30, y);
+    drawProp(ctx, main, x, y - 6);
   };
-  house(pub[0], pub[1] - 6, "#c04840", "#8a2c28", "#efe0b8");
-  house(shop[0], shop[1] - 6, "#3a6ab0", "#24467e", "#efe0b8");
-  house(ros[0], ros[1] - 6, "#7a4aa0", "#52306e", "#efe0b8");
-  // shop awning
-  for (let i = 0; i < 6; i++) R(shop[0] - 15 + i * 5, shop[1] + 6, 5, 3, i % 2 ? "#f4f0e0" : "#d84838");
+  island("pub", "g", "inn", "barrel");
+  island("shop", "g", "stall", "crate");
+  island("roster", "g", "hall", "banner");
+  island("skirmish", "f", "pine", "rock");
+  island("m1", "g", "banner", "tree");
 
-  const tree = (x, y, big) => {
-    const s = big ? 1 : 0;
-    R(x + 4, y + 12 + s * 3, 3, 6, "#6b4422"); R(x + 4, y + 12 + s * 3, 1, 6, "#8a5a2c");
-    const crown = (cx, cy, rx, ry, c) => {
-      for (let j = -ry; j <= ry; j++) {
-        const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry))));
-        R(cx - half, cy + j, half * 2 + 1, 1, c);
-      }
-    };
-    crown(x + 5, y + 7, 8 + s * 2, 8 + s * 2, "#1f5424");
-    crown(x + 5, y + 6, 7 + s * 2, 7 + s * 2, "#2f7a32");
-    crown(x + 3, y + 4, 4 + s, 4 + s, "#4aa04a");
-    R(x + 2, y + 2, 2, 1, "#7ccf62");
-  };
-  const spots = [];
-  for (let i = 0; i < 26; i++) {
-    const x = (i * 71 + 9) % (W - 14);
-    const y = top + 8 + ((i * 43 + 5) % (H - top - 26));
-    // keep off buildings and roads roughly
-    const near = [pub, shop, ros].some(p => Math.abs(p[0] - x) < 26 && Math.abs(p[1] - y) < 30);
-    if (near) continue;
-    if (Math.abs(riverX(y) + 6 - x) < 14) continue;
-    spots.push([x, y, i % 3 === 0]);
-  }
-  spots.forEach(p => tree(p[0], p[1], p[2]));
-
-  // skirmish woods clearing
-  R(sk[0] - 22, sk[1] - 4, 46, 26, "#3d7e30");
-  R(sk[0] - 20, sk[1] - 2, 42, 22, "#468a36");
-  tree(sk[0] - 20, sk[1] - 8, true); tree(sk[0] - 4, sk[1] - 4, false); tree(sk[0] + 8, sk[1] - 9, true);
-
-  // mission flag
-  R(m1[0], m1[1] - 10, 2, 22, "#5a3a1e");
-  R(m1[0] + 2, m1[1] - 10, 12, 8, "#d83838");
-  R(m1[0] + 2, m1[1] - 10, 12, 1, "#f07070");
-  R(m1[0] + 12, m1[1] - 8, 2, 4, "#d83838");
-  R(m1[0] - 1, m1[1] + 12, 4, 2, "#3a2a1a");
-
-  // flowers near roads
-  ctx.font = "7px Silkscreen, monospace";
+  ctx.font = "8px Silkscreen, monospace";
   ctx.textAlign = "center";
-  const lab = (x, y, text) => {
-    const w = Math.ceil(ctx.measureText(text).width) + 6;
-    R(Math.round(x - w / 2 - 1), y - 8, w + 2, 11, "#1b1424");
-    R(Math.round(x - w / 2), y - 7, w, 9, "#f6efd8");
-    ctx.fillStyle = "#2a2040"; ctx.fillText(text, x, y);
+  const lab = (key, text) => {
+    const [x, y] = at(key);
+    const w = Math.ceil(ctx.measureText(text).width) + 8;
+    const R = (xx, yy, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(xx), Math.round(yy), ww, hh); };
+    R(x - w / 2 - 2, y + 27, w + 4, 15, "#2c1810");
+    R(x - w / 2 - 1, y + 28, w + 2, 13, "#c08830");
+    R(x - w / 2, y + 29, w, 11, "#fbf0d0");
+    ctx.fillStyle = "#3a2014"; ctx.fillText(text, x, y + 37);
   };
-  lab(pub[0], pub[1] - 12, t("pub"));
-  lab(shop[0] + 2, shop[1] - 12, t("shop"));
-  lab(ros[0], ros[1] + 32, t("roster"));
-  lab(sk[0] - 4, sk[1] + 26, t("skirmish"));
+  lab("pub", t("pub")); lab("shop", t("shop")); lab("roster", t("roster")); lab("skirmish", t("skirmish"));
 
-  PLACES = [
-    { id: "pub", x: pub[0], y: pub[1] + 6 },
-    { id: "shop", x: shop[0], y: shop[1] + 6 },
-    { id: "roster", x: ros[0], y: ros[1] + 6 },
-    { id: "skirmish", x: sk[0], y: sk[1] + 6 },
-    { id: "m1", x: m1[0] + 4, y: m1[1] },
-  ];
+  PLACES = chain.map(id => ({ id, x: at(id)[0], y: at(id)[1] }));
   cv.onclick = (e) => {
     const r = cv.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width * W;
     const y = (e.clientY - r.top) / r.height * H;
-    let best = null, bd = 34;
+    let best = null, bd = 44;
     for (const p of PLACES) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
     if (!best) return;
     audio.sfx("tap");
@@ -403,10 +272,10 @@ function renderRoster() {
   const jobSkills = JOBS[u.job].skills;
   app.innerHTML = '<div class="screen">' +
     topBar(t("roster"), "world") +
-    '<div class="roster-tabs">' + ids.map(id => '<button class="ptab ' + (id === state.selUnit ? "on" : "") + '" data-unit="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite, 2) + '"><span>' + esc(n(id)) + '</span></button>').join("") + '</div>' +
+    '<div class="roster-tabs">' + ids.map(id => '<button class="ptab ' + (id === state.selUnit ? "on" : "") + '" data-unit="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite) + '"><span>' + esc(n(id)) + '</span></button>').join("") + '</div>' +
     '<div class="scroll">' +
       '<div class="unit-card">' +
-        '<img class="big-portrait" alt="" src="' + portraitURL(CAST[u.id].sprite, 4) + '">' +
+        '<img class="big-portrait" alt="" src="' + portraitURL(CAST[u.id].sprite) + '">' +
         '<div>' +
           '<h2>' + esc(n(u.id)) + '</h2>' +
           '<div>' + t("level") + " " + u.level + " · " + esc(n(u.job)) + '</div>' +
@@ -468,7 +337,7 @@ function renderDeploy() {
       '<div class="panel-title">' + t("pickUnit") + " " + max + " " + t("units") + '</div>' +
       '<div class="deploy-grid">' + state.save.roster.map(id => {
         const on = state.deployPick.includes(id);
-        return '<button class="deploy-card ' + (on ? "on" : "") + '" data-deploy="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite, 3) + '"><span>' + esc(n(id)) + '</span><small>' + esc(n(state.save.units[id].job)) + " " + t("level") + state.save.units[id].level + '</small></button>';
+        return '<button class="deploy-card ' + (on ? "on" : "") + '" data-deploy="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite) + '"><span>' + esc(n(id)) + '</span><small>' + esc(n(state.save.units[id].job)) + " " + t("level") + state.save.units[id].level + '</small></button>';
       }).join("") + '</div>' +
       '<button class="btn primary" data-act="begin" ' + (state.deployPick.length ? "" : "disabled") + '>' + t("confirmDeploy") + '</button>' +
     '</div>' +
@@ -481,7 +350,7 @@ function renderDispatch() {
     topBar(n(m.id), "pub") +
     '<div class="scroll">' +
       '<div class="panel"><b>' + t("dispatch") + '</b><div>' + t("needMember") + '</div><div>' + t("reward") + ": " + m.reward + " " + t("gil") + '</div></div>' +
-      '<div class="deploy-grid">' + state.save.roster.map(id => '<button class="deploy-card ' + (state.dispatchPick === id ? "on" : "") + '" data-dispatch="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite, 3) + '"><span>' + esc(n(id)) + '</span></button>').join("") + '</div>' +
+      '<div class="deploy-grid">' + state.save.roster.map(id => '<button class="deploy-card ' + (state.dispatchPick === id ? "on" : "") + '" data-dispatch="' + id + '"><img alt="" src="' + portraitURL(CAST[id].sprite) + '"><span>' + esc(n(id)) + '</span></button>').join("") + '</div>' +
       '<button class="btn primary" data-act="dodispatch" ' + (state.dispatchPick ? "" : "disabled") + '>' + t("send") + '</button>' +
     '</div>' +
   '</div>';
@@ -517,9 +386,9 @@ function updateBattleHud() {
   if (!b || state.screen !== "battle") return;
   const snap = b.snapshot();
   const tb = document.getElementById("turnbar");
-  if (tb) tb.innerHTML = snap.order.map((u, i) => '<div class="tb-unit ' + u.team + (i === 0 ? " now" : "") + '"><img alt="" src="' + portraitURL(u.sprite, 1) + '"></div>').join("");
+  if (tb) tb.innerHTML = snap.order.map((u, i) => '<div class="tb-unit ' + u.team + (i === 0 ? " now" : "") + '"><img alt="" src="' + portraitURL(u.sprite) + '"></div>').join("");
   const lb = document.getElementById("lawbar");
-  if (lb) lb.innerHTML = '<span class="judge-ico">JUDGE</span><span class="law-text">' + esc(snap.law) + '</span><span class="jp-pill">' + t("jp") + " " + snap.judgeJP + '</span>';
+  if (lb) lb.innerHTML = '<span class="judge-ico">ARBITER</span><span class="law-text">' + esc(snap.law) + '</span><span class="jp-pill">' + t("jp") + " " + snap.judgeJP + '</span>';
   const autoBtn = document.getElementById("btn-auto");
   if (autoBtn) autoBtn.classList.toggle("on", snap.auto);
   const sp = document.getElementById("btn-speed");
@@ -528,7 +397,7 @@ function updateBattleHud() {
   if (!hud) return;
   const u = snap.selected;
   const info = u ? '<div class="hud-unit">' +
-      '<img alt="" src="' + portraitURL(u.sprite, 2) + '">' +
+      '<img alt="" src="' + portraitURL(u.sprite) + '">' +
       '<div class="hud-stats">' +
         '<b>' + esc(n(u.id)) + '</b> <span class="muted">' + esc(n(u.job)) + " " + t("level") + u.level + '</span>' +
         '<div>' + t("hp") + " " + u.hp + "/" + u.maxhp + '</div>' +
@@ -616,13 +485,13 @@ function renderResult() {
     topBar(r.win ? t("victory") : t("defeat")) +
     '<div class="scroll result-body">' +
       '<h1 class="' + (r.win ? "win" : "lose") + '">' + (r.win ? t("victory") : t("defeat")) + '</h1>' +
-      '<div class="result-party">' + (state.save.deployed || state.save.roster).map(id => '<img alt="" src="' + portraitURL(CAST[id].sprite, 3) + '">').join("") + '</div>' +
+      '<div class="result-party">' + (state.save.deployed || state.save.roster).map(id => '<img alt="" src="' + portraitURL(CAST[id].sprite) + '">').join("") + '</div>' +
       (r.win ? '<div class="panel"><div class="panel-title">' + t("spoils") + '</div>' +
         '<div>' + t("gil") + " +" + r.gil + '</div>' +
         (r.fine ? '<div>' + t("fine") + " -" + r.fine + " (" + t("yellowCard") + " ×" + r.yellows + ")</div>" : "") +
         (r.ap || []).map(x => '<div>' + esc(x) + '</div>').join("") +
         (r.learned || []).map(x => '<div>' + t("learned") + ": " + esc(x) + '</div>').join("") +
-        (r.joins || []).map(x => '<div class="join"><img alt="" src="' + portraitURL(CAST[x].sprite, 3) + '"> ' + esc(n(x)) + " " + t("joined") + '</div>').join("") +
+        (r.joins || []).map(x => '<div class="join"><img alt="" src="' + portraitURL(CAST[x].sprite) + '"> ' + esc(n(x)) + " " + t("joined") + '</div>').join("") +
       '</div>' : "") +
       (!r.win ? '<button class="btn primary" data-act="retry">' + t("retry") + '</button>' : "") +
       '<button class="btn" data-go="world">' + t("toWorld") + '</button>' +
@@ -756,6 +625,6 @@ async function checkUpdate() {
   } catch (e) {}
 }
 
-render();
+artReady.then(() => document.fonts.load("8px Silkscreen").catch(() => {})).then(render);
 checkUpdate();
 window.__hta = state;

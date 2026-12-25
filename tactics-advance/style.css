@@ -110,3 +110,53 @@ button, a, input { font-family: inherit; }
 .result-party { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .result-party img { width: 64px; height: 64px; image-rendering: pixelated; background: #24468f; border: 2px solid #f0d070; }
 .result-body .btn { width: min(320px, 100%); }
+
+/* v2 storybook guild theme */
+:root { --ink:#3a2014; --paper:#fbf0d0; --paper2:#efdca8; --oak:#4a2a18; --brass:#c08830; --brass2:#ffe08c; --teal:#17606a; }
+html, body { background: var(--oak); }
+.screen, .battle-screen { background: #6a4426 repeating-linear-gradient(0deg, transparent 0 14px, rgba(30,12,4,.22) 14px 16px); }
+.topbar, .battle-top, .world-actions, .roster-tabs { background: var(--oak); border-color: var(--brass); }
+.topbar-title { color: var(--paper); text-shadow: 2px 2px 0 #1c1020; }
+.topbar-gil, .panel-title, .logo-small, .toast { color: var(--brass2); }
+.panel-title, .toast { text-shadow: 1px 1px 0 #1c1020; }
+.iconbtn { background: var(--teal); border: 2px solid var(--brass2); box-shadow: 0 0 0 2px #2c1810; color: #fff; }
+.mission, .panel, .shop-row, .opt-row, .unit-card, .deploy-card, .hud-unit, .lawbar, .result-card, .ptab, .update-banner {
+  background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 3px;
+  box-shadow: 0 0 0 2px #2c1810, inset 0 0 0 2px #fffbe8, inset 0 -5px 0 2px var(--paper2); text-shadow: none;
+}
+.mission, .panel, .shop-row, .opt-row, .unit-card { margin: 0 2px; }
+.muted { color: #7a5c40; }
+.hud-unit *, .lawbar * { text-shadow: none; }
+.hud-unit, .hud-stats, .hud-unit small, .hud-unit b, .lawbar .law-text { color: var(--ink); }
+.law-f { color: #a01c28; } .law-r { color: #17607a; }
+.tag { background: var(--teal); color: #fff; border-color: #0c2c38; }
+.btn { background: var(--teal); color: #fff; border: 2px solid var(--brass2); border-radius: 3px; box-shadow: 0 0 0 2px #2c1810, inset 0 -4px 0 #0c3c44, inset 0 2px 0 rgba(255,255,255,.28); text-shadow: 1px 1px 0 #1c1020; }
+.btn.primary { background: #c0602c; box-shadow: 0 0 0 2px #2c1810, inset 0 -4px 0 #7a3014, inset 0 2px 0 rgba(255,255,255,.3); }
+.btn.danger { background: #9a2c30; }
+.chip { background: var(--paper2); color: var(--ink); border-color: var(--brass); }
+.chip.on, .deploy-card.on, .ptab.on { background: #c8ecd8; color: var(--ink); border-color: var(--teal); }
+.opt-row input { background: #fffbe8; color: var(--ink); border-color: var(--brass); }
+.big-portrait { background: #9cc8d8; border-color: var(--brass); }
+.ptab img, .big-portrait, .deploy-card img, .hud-unit img, .tb-unit img, .join img { image-rendering: pixelated; object-fit: contain; }
+.tb-unit { background: #bcd8ec; border-width: 2px; border-radius: 3px; width: 32px; height: 34px; }
+.tb-unit.p { border-color: #4c88f0; } .tb-unit.e { border-color: #e0484c; background: #f0c8c0; }
+.tb-unit img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.tb-unit.now { outline: 2px solid var(--brass2); box-shadow: 0 0 8px 2px #ffe08c; }
+.lawbar { margin: 4px 4px 2px; }
+.judge-ico { background: #6c38ac; color: #fff !important; border: 2px solid var(--brass2); }
+.jp-pill { background: var(--teal); color: #fff !important; border-color: var(--brass2); }
+.title-screen { background: #4a2a18; }
+.title-art { width: min(100%, 440px, 62dvh); height: auto; border: 3px solid var(--brass2); box-shadow: 0 0 0 3px #2c1810; background: #6cb0e4; }
+.title-logo h1 { color: var(--paper); text-shadow: 3px 3px 0 #1c1020; }
+.logo-sub { color: var(--paper2); }
+.world-wrap { background: #6cb0e4; overflow: hidden; }
+.world-canvas { position: absolute; inset: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .title-art { width: min(46vw, 80dvh); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .battle-screen { position: relative; }
+  .battle-screen .lawbar { position: absolute; z-index: 2; left: max(8px, env(safe-area-inset-left)); top: 52px; max-width: 240px; flex-wrap: wrap; }
+  .battle-screen .battle-hud { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; background: transparent; border: 0; pointer-events: none; }
+  .battle-screen .battle-hud > * { pointer-events: auto; }
+  .battle-screen .battle-hud .hud-unit { max-width: 220px; flex: 0 1 220px; }
+  .battle-screen .battle-hud > :last-child { margin-left: auto; max-width: 260px; }
+}

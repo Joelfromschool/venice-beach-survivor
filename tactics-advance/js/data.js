@@ -1,6 +1,6 @@
 // Honeyvale Tactics Advance — game data (original LANZAGAMES world; no third-party names)
 
-export const BUILD_VER = "v1.0.0";
+export const BUILD_VER = "v2.0.0";
 
 export const JOBS = {
   soldier:   { id: "soldier",   sprite: null, hp: 1.05, mp: 0.6, atk: 1.05, mag: 0.6, def: 1.0, spd: 6, move: 3, jump: 2, range: 1, weapon: "sword", skills: ["powerSlash", "firstAid"], color: "#3b6fd8" },
@@ -210,3 +210,13 @@ export const MISSIONS = [
 export const SKIRMISH = { id: "skirmish", type: "skirmish", map: "woods", law: ["noItems", "recSwords"], reward: 250, lv: 0,
   allies: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
   foes: [{ s: "bandit", x: 2, y: 1 }, { s: "goblin", x: 4, y: 0 }, { s: "goblin", x: 5, y: 1 }, { s: "imp", x: 6, y: 0 }] };
+
+// Scenery standing on map tiles (blocks movement).
+export const DECOR = {
+  meadow: [[0,0,"tree"],[1,0,"bush"],[7,0,"tree"],[0,1,"tree"],[7,2,"rock"],[0,5,"crate"],[7,5,"bush"]],
+  bridge: [[0,0,"tree"],[7,0,"tree"],[0,1,"lantern"],[7,2,"crate"],[0,5,"barrel"],[7,5,"bush"],[2,2,"lantern"]],
+  snow: [[0,0,"snowpine"],[1,0,"snowpine"],[7,0,"snowpine"],[0,2,"snowrock"],[7,3,"snowpine"],[0,5,"crystal"],[7,5,"snowrock"]],
+  ramparts: [[0,0,"banner"],[7,0,"banner"],[0,1,"pillar"],[7,1,"pillar"],[0,4,"crate"],[7,4,"barrel"],[0,7,"lantern"],[7,7,"lantern"]],
+  lava: [[0,0,"pillar"],[7,0,"pillar"],[0,6,"rock"],[7,6,"rock"],[0,7,"pillar"],[7,7,"pillar"]],
+  woods: [[0,0,"pine"],[1,0,"tree"],[7,0,"pine"],[0,1,"tree"],[7,2,"tree"],[0,6,"pine"],[7,6,"pine"],[1,6,"bush"],[6,6,"bush"]],
+};
