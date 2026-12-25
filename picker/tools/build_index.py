@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='outer-space-jam', new=True, cat='act', pos='50% 45%',
+  en=('Outer Space Jam','Chilled synthwave rail shooter','A relaxed Panzer Dragoon-style rail shooter under a neon synthwave sky. Hold to lock onto several enemies, release a volley of curved homing lasers, charge Nova, and cruise through stages or Endless Jam. Turn on AR Sky Camera to use the real night sky behind you as the background, with gyro aiming when you allow it.'),
+  ja=('アウタースペースジャム','のんびりシンセウェイヴ・レールシューター','ネオンのシンセウェイヴの空を飛ぶ、ゆったりしたパンツァードラグーン風レールシューター。長押しで複数の敵をロックオンし、はなすと曲がるホーミングレーザーを一斉発射。ノヴァをためて、ステージやエンドレスジャムを飛ぼう。ARスカイカメラをオンにすると、本物の夜空が背景になり、許可すればジャイロで照準を動かせます。')),
  dict(id='tactics-advance', new=True, cat='adv', pos='50% 50%',
   en=('Honeyvale Tactics Advance','Tactical job-system RPG','A crisp GBA-style tactical RPG on isometric battlefields. Take clan missions at the pub, deploy Pinco, Pooh, Mr Bean, Asmon, Kaise and friends, obey the Judge Laws for bonus Judge Points, learn jobs and abilities with AP, shop for gear, and let Auto-Battle fight for you at 1x, 2x or 3x speed.'),
   ja=('ハニーヴェイル タクティクス アドバンス','ジョブシステム戦術RPG','くっきりしたGBA風のアイソメトリック戦術RPG。パブでクランのミッションを受け、ピンコ、プー、ミスター・ビーン、アズモン、カイセたちを出撃させよう。ジャッジのロウを守ってジャッジポイントをため、APでジョブとアビリティを覚え、ショップで装備をそろえ、オートバトルで1倍・2倍・3倍速の戦いを楽しもう。')),
