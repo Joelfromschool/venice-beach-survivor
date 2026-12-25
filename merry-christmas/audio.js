@@ -1,7 +1,7 @@
 var Snd=(function(){
 var carolBus,carolBuf=null,carolSrc=null,carolOn=false,carolAt=0,carolWall=0,carolRaw=null,carolFail=false,synthT=0,synthN=0,synthQ=null;
 /* The sung carol is a pre-rendered MP3; fetched up front so the first tap only has to decode it. */
-var carolFetch=fetch('assets/carol.mp3?v=1.1.1').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){carolRaw=a;decodeCarol()}).catch(function(){carolFail=true});
+var carolFetch=fetch('assets/carol.mp3?v=1.1.2').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){carolRaw=a;decodeCarol()}).catch(function(){carolFail=true});
 var ctx,master,mus,sfx,noiseBuf,timer=0,step=0,nextT=0,t0=0,musicOn=true,sfxOn=true,SPB=60/108,CV=.95;
 function init(){
  if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
