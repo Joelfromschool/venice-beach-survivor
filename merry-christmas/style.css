@@ -138,3 +138,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#14183a;font-family:
 @keyframes tw{from{opacity:.35}}
 .flame{animation:fl .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes fl{to{transform:scale(1.04,.9)}}
+
+/* carol karaoke */
+.lyric{flex:none;display:flex;align-items:center;gap:8px;width:100%;max-width:460px;height:54px;margin-top:6px;padding:3px 5px 3px 12px;border-radius:16px;background:rgba(14,18,48,.86);border:2px solid #ffd978;z-index:6}
+.lyr-text{flex:1;min-width:0;text-align:center;font-weight:900;line-height:1.2}
+.lyr-main{font-size:clamp(14px,4.3vw,19px);color:#fff8ea;white-space:nowrap}
+.lyr-sub{font-size:clamp(10px,2.9vw,12px);color:#c9cdf0;white-space:nowrap}
+.lyr-sub:empty{display:none}
+.lyr-main span,.lyr-sub span{white-space:pre}
+.lyr-main .sung,.lyr-sub .sung{color:#ffd93b}
+.lyr-main .now{text-shadow:0 0 10px #ff9d3c}
+.lyric.solo{background:rgba(150,30,30,.92)}
+.replay{flex:none;min-width:52px;height:40px;border:0;border-radius:13px;background:#1e8f57;color:#fff;font-family:inherit;font-weight:900;font-size:15px;touch-action:manipulation}
+.dancer.sing{filter:drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 3px #fff3b0)}
+.say.sing-say{font-size:13px;padding:2px 8px;color:#b3202e}
+.say.fit.solo{font-size:clamp(15px,4.6vw,21px);z-index:26}
+@media (orientation:portrait) and (max-height:620px){.lyric{height:46px;margin-top:4px}.replay{height:36px}#s-finale .shelfTip{display:none}}
+@media (orientation:landscape){.lyric{height:40px;margin-top:3px;max-width:520px;border-radius:13px}.lyr-main{font-size:16px}.lyr-sub{font-size:10px;line-height:1.1}.replay{height:32px;font-size:13px}#s-finale .shelfTip{display:none}#s-finale #shelfWrap{max-width:560px}}
