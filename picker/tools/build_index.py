@@ -20,6 +20,9 @@ def git_meta(game_id):
 
 # id, href, new, rows, focus(object-position), EN, JA
 GAMES = [
+ dict(id='strand-dancer', new=True, cat='act', pos='50% 50%',
+  en=('Strand Pro Dancer','Longboard dancing arcade','Carve, cross-step and pop down the beach path from Venice to Santa Monica. Chain dance lines, kicktail tricks and manuals into big combos, fill the Special meter and beat six goals in a two-minute run, or free skate out onto the pier.'),
+  ja=('ストランド・プロダンサー','ロングボードダンス・アーケード','ベニスからサンタモニカへ、海沿いの道をカーブ、クロスステップ、ポップで駆け抜けよう。ダンスライン、テール技、マニュアルをつないで大コンボ。2分で6つの目標に挑戦するか、桟橋まで自由に滑ろう。')),
  dict(id='merry-christmas', new=True, cat='puz', pos='50% 50%',
   en=('Merry Christmas!','Holiday presents to shake and unwrap','The whole gang sings and dances around the tree, then everyone brings you a present. Shake your phone to hear what is inside, then tap or swipe to unwrap it.'),
   ja=('メリークリスマス！','ふって開けるクリスマスプレゼント','みんながツリーのまわりで歌っておどったあと、ひとりずつプレゼントを持ってきてくれます。スマホをふって中の音を聞いて、タップかスワイプで開けよう。')),
