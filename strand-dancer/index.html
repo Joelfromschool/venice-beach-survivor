@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1040">
+<title>STRAND PRO DANCER</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231b1040%22/><rect x=%224%22 y=%2214%22 width=%2224%22 height=%225%22 rx=%222%22 fill=%22%23ffb21f%22/><circle cx=%229%22 cy=%2222%22 r=%223%22 fill=%22%232fd0c8%22/><circle cx=%2223%22 cy=%2222%22 r=%223%22 fill=%22%232fd0c8%22/></svg>">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="fade"></div>
+  <div id="hud" class="hidden">
+    <div id="scorebox"><div id="score">0</div><div id="best"></div></div>
+    <div id="timer">2:00</div>
+    <div id="special"><i></i><span data-i="special"></span></div>
+    <button id="goalchip"></button>
+    <div id="letters"><b>D</b><b>A</b><b>N</b><b>C</b><b>E</b></div>
+    <ul id="goallist" class="hidden"></ul>
+    <canvas id="balance" width="88" height="360" class="hidden"></canvas>
+    <div id="combo"><div id="trickname"></div><div id="chain"></div><div id="calc"></div></div>
+    <div id="controls">
+      <div id="stickzone"><div id="stick"><div id="knob"></div><span data-i="steer"></span></div></div>
+      <div id="cluster">
+        <button id="b-special" class="act"><span data-i="special"></span></button>
+        <button id="b-free" class="act"><span data-i="freestyle"></span></button>
+        <button id="b-dance" class="act"><span data-i="dance"></span></button>
+        <button id="b-pop" class="act"><span data-i="pop"></span></button>
+      </div>
+    </div>
+  </div>
+  <div id="zonecard"></div>
+  <div id="banner"></div>
+  <div id="track"></div>
+  <a id="home" class="sq" href="../" aria-label="Home">⌂</a>
+  <button id="gear" class="sq" aria-label="Menu">☰</button>
+  <div id="title">
+    <div class="logo"><div class="l1">STRAND</div><div class="l2">PRO DANCER</div><div class="l3" data-i="sub"></div></div>
+    <div class="panel">
+      <div class="picklabel" data-i="pick"></div>
+      <div class="picker"><button id="prev">◀</button><div id="ridername"></div><button id="next">▶</button></div>
+      <div class="modes"><button id="go-career" class="big"><b data-i="career"></b><small data-i="careerSub"></small></button><button id="go-free" class="big alt"><b data-i="free"></b><small data-i="freeSub"></small></button></div>
+      <div class="minor"><button id="go-how" data-i="how"></button><button id="go-opt" data-i="options"></button></div>
+      <div class="ver">LANZAGAMES • v1.0.0</div>
+    </div>
+  </div>
+  <div id="modal" class="hidden"><div id="box"></div></div>
+  <button id="update" class="hidden" data-i="update"></button>
+</div>
+<script type="module" src="js/game.js?v=1.0.0"></script>
+</body>
+</html>

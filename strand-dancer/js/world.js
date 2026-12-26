@@ -1,0 +1,268 @@
+import * as THREE from '../vendor/three.module.js';
+
+/* ---------- route maths ---------- */
+export const END = 1060;            // metres travelled north before looping
+export const PIER0 = 800, DECK_H = 2.6;
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const cx = (d) => Math.sin(d / 70) * 2.6 * (1 - sm(650, 730, d)) - 58 * sm(690, 860, d);
+export const gy = (d) => DECK_H * sm(PIER0 - 6, PIER0 + 30, d);
+export const tangent = (d) => Math.atan2(cx(d + 1) - cx(d - 1), 2);
+export const ZONES = [[0, 'z_skate'], [180, 'z_muscle'], [390, 'z_life'], [690, 'z_santa'], [800, 'z_pier']];
+
+/* ---------- canvas textures (all drawn by hand in code) ---------- */
+function canvas(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const speckle = (g, w, h, n, cols) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(rnd() * w, rnd() * h, 2, 2); } };
+export function textSprite(text, fg, bg, w = 512, h = 128, border = '#fff') {
+  return canvas(w, h, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = border; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+    let s = h * 0.56; g.font = '900 ' + s + 'px "Arial Black", Impact, sans-serif';
+    while (g.measureText(text).width > w - 40) { s -= 3; g.font = '900 ' + s + 'px "Arial Black", Impact, sans-serif'; }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 9; g.strokeStyle = '#14122a'; g.strokeText(text, w / 2, h / 2 + 3);
+    g.fillStyle = fg; g.fillText(text, w / 2, h / 2 + 3);
+  });
+}
+const pathTex = () => canvas(512, 768, (g, w, h) => {      // 8m wide x 12m long
+  g.fillStyle = '#b9b3a8'; g.fillRect(0, 0, w, h);
+  speckle(g, w, h, 4200, ['#aaa397', '#c9c3b6', '#9f998f', '#d2ccc0']);
+  g.fillStyle = '#8d867b'; for (const y of [0, 192, 384, 576]) g.fillRect(0, y, w, 4);
+  g.fillStyle = '#f7f4ea'; g.fillRect(18, 0, 12, h); g.fillRect(w - 30, 0, 12, h);
+  g.fillStyle = '#ffc31f'; for (let y = 40; y < h; y += 256) { g.fillRect(w / 2 - 14, y, 9, 150); g.fillRect(w / 2 + 5, y, 9, 150); }
+  // painted skater and arrow stencils
+  g.strokeStyle = '#fbf8ee'; g.fillStyle = '#fbf8ee'; g.lineWidth = 10; g.lineCap = 'round';
+  g.save(); g.translate(384, 300);
+  g.beginPath(); g.arc(0, -70, 17, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(0, -48); g.lineTo(-6, 6); g.lineTo(-34, 50); g.moveTo(-6, 6); g.lineTo(30, 46); g.moveTo(-40, -22); g.lineTo(0, -36); g.lineTo(40, -16); g.stroke();
+  g.fillRect(-52, 62, 104, 9); for (const x of [-30, 30]) { g.beginPath(); g.arc(x, 80, 9, 0, 7); g.fill(); }
+  g.restore();
+  g.beginPath(); g.moveTo(128, 560); g.lineTo(175, 630); g.lineTo(145, 630); g.lineTo(145, 720); g.lineTo(111, 720); g.lineTo(111, 630); g.lineTo(81, 630); g.closePath(); g.fill();
+});
+const plankTex = () => canvas(512, 512, (g, w, h) => {
+  const cols = ['#b07a46', '#a06c3c', '#bb8650', '#97653a'];
+  for (let y = 0, i = 0; y < h; y += 32, i++) {
+    g.fillStyle = cols[(i * 3) % 4]; g.fillRect(0, y, w, 32);
+    g.fillStyle = '#5e3d22'; g.fillRect(0, y, w, 3); g.fillRect((i * 173) % w, y, 3, 32);
+    g.fillStyle = '#3d2a1a'; for (const x of [14, w - 18]) g.fillRect(x, y + 14, 5, 5);
+  }
+  speckle(g, w, h, 1500, ['#8a5a32', '#c79560']);
+  g.fillStyle = '#ffd23c'; for (let y = 30; y < h; y += 170) g.fillRect(w / 2 - 6, y, 12, 90);
+});
+const sandTex = () => canvas(256, 256, (g, w, h) => { g.fillStyle = '#efcf8e'; g.fillRect(0, 0, w, h); speckle(g, w, h, 3000, ['#e3bd77', '#fbe0a6', '#d9b06c']); });
+
+function graffiti(word, a, b, c) {
+  return canvas(512, 160, (g, w, h) => {
+    g.fillStyle = a; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) { g.fillStyle = [b, c, '#2ee6d6', '#ff4fa0', '#ffe53b'][i % 5]; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 50, 10 + rnd() * 30, rnd() * 3, 0, 7); g.fill(); }
+    g.save(); g.translate(w / 2, h / 2); g.rotate(-0.05); g.transform(1, 0, -0.18, 1, 0, 0);
+    let s = 104; g.font = '900 ' + s + 'px "Arial Black", Impact'; while (g.measureText(word).width > w - 60) g.font = '900 ' + (s -= 4) + 'px "Arial Black", Impact';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = 22; g.strokeStyle = '#15112b'; g.strokeText(word, 0, 0);
+    g.lineWidth = 10; g.strokeStyle = '#fff'; g.strokeText(word, 0, 0);
+    const gr = g.createLinearGradient(0, -50, 0, 50); gr.addColorStop(0, c); gr.addColorStop(1, b);
+    g.fillStyle = gr; g.fillText(word, 0, 0); g.restore();
+  });
+}
+
+/* ---------- merged vertex-colour geometry builder ---------- */
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color();
+const G = {
+  box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 8), cone: new THREE.ConeGeometry(0.5, 1, 8),
+  sph: new THREE.IcosahedronGeometry(0.5, 1), roof: new THREE.CylinderGeometry(0.577, 0.577, 1, 3)
+};
+export class Batch {
+  constructor() { this.p = []; this.n = []; this.c = []; }
+  add(geo, color, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+    _m.compose(new THREE.Vector3(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+    let g = (typeof geo === 'string' ? G[geo] : geo); g = g.index ? g.toNonIndexed() : g.clone();
+    g.applyMatrix4(_m); _c.set(color);
+    const p = g.attributes.position.array, n = g.attributes.normal.array;
+    for (let i = 0; i < p.length; i += 3) { this.p.push(p[i], p[i + 1], p[i + 2]); this.n.push(n[i], n[i + 1], n[i + 2]); this.c.push(_c.r, _c.g, _c.b); }
+    g.dispose(); return this;
+  }
+  mesh(mat) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.computeBoundingSphere();
+    return new THREE.Mesh(g, mat || new THREE.MeshLambertMaterial({ vertexColors: true }));
+  }
+}
+
+/* ---------- the world ---------- */
+export function buildWorld(scene) {
+  seed = 11;
+  const anim = [];
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const chunks = new Map();
+  const B = (d) => { const k = Math.floor((d + 100) / 70); if (!chunks.has(k)) chunks.set(k, new Batch()); return chunks.get(k); };
+  const flat = (tex) => new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
+  const sign = (tex, w, h, x, y, d, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); m.position.set(x, y, -d); m.rotation.y = ry; scene.add(m); return m; };
+
+  // ribbon that follows the route
+  function ribbon(d0, d1, half, yOff, tex, vLen, off = 0) {
+    const pos = [], uv = [], idx = [], nor = [];
+    const n = Math.ceil((d1 - d0) / 2);
+    for (let i = 0; i <= n; i++) {
+      const d = d0 + (d1 - d0) * i / n, a = tangent(d), ox = Math.cos(a), oz = Math.sin(a);
+      for (const s of [-1, 1]) { pos.push(cx(d) + (s * half + off) * ox, gy(d) + yOff, -d + (s * half + off) * oz); uv.push(s < 0 ? 0 : 1, d / vLen); nor.push(0, 1, 0); }
+      if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+    tex.wrapT = THREE.RepeatWrapping;
+    const m = new THREE.Mesh(g, flat(tex)); m.receiveShadow = true; scene.add(m); return m;
+  }
+  ribbon(-80, PIER0, 4.6, 0.02, pathTex(), 12);
+  ribbon(PIER0, END + 160, 5.2, 0.02, plankTex(), 8);
+
+  // beach (west) and town (east)
+  const sand = sandTex(); sand.wrapS = sand.wrapT = THREE.RepeatWrapping; sand.repeat.set(16, 260);
+  const beach = new THREE.Mesh(new THREE.PlaneGeometry(130, 2100), new THREE.MeshLambertMaterial({ map: sand }));
+  beach.rotation.x = -Math.PI / 2; beach.position.set(19, -0.03, -900); beach.receiveShadow = true; scene.add(beach);
+  const town = new THREE.Mesh(new THREE.PlaneGeometry(400, 2100), new THREE.MeshLambertMaterial({ color: '#c9a57a' }));
+  town.rotation.x = -Math.PI / 2; town.position.set(284, -0.03, -900); scene.add(town);
+
+  // ocean with rolling foam
+  const uni = { t: { value: 0 } };
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(700, 2600, 80, 300), new THREE.ShaderMaterial({
+    uniforms: uni, fog: false,
+    vertexShader: 'uniform float t; varying vec3 w; void main(){ vec3 p=position; vec4 wp=modelMatrix*vec4(p,1.); wp.y+= sin(wp.x*.28+t*1.7)*.16+sin(wp.z*.19+t*1.1)*.12; w=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
+    fragmentShader: 'uniform float t; varying vec3 w; void main(){ float e=-26.-w.x+sin(w.z*.07+t*.6)*1.6; vec3 deep=vec3(.03,.33,.62), shal=vec3(.08,.80,.78); vec3 c=mix(shal,deep,smoothstep(0.,60.,e)); float wave=sin(w.x*.55+t*2.+sin(w.z*.09)*3.); c+=smoothstep(.93,1.,wave)*.22*smoothstep(90.,4.,e); float foam=smoothstep(3.2,0.,e)+smoothstep(.8,1.,sin(e*.9+t*2.2))*smoothstep(16.,3.,e)*.8; c=mix(c,vec3(1.),clamp(foam,0.,1.)); float gl=step(.985,sin(w.x*1.7+t*3.)*sin(w.z*1.3-t*2.)); c+=gl*.5; float far=smoothstep(140.,520.,length(w-cameraPosition)); c=mix(c,vec3(.98,.78,.62),far); gl_FragColor=vec4(c,1.); }'
+  }));
+  sea.rotation.x = -Math.PI / 2; sea.position.set(-376, 0.03, -900); scene.add(sea);
+
+  /* props */
+  const trunk = (b, x, d, h, lean) => { for (let i = 0; i < 7; i++) { const f = i / 7; b.add('cyl', i % 2 ? '#8a5f3a' : '#a27348', x + lean * f * f, h * (f + 1 / 14), -d, 0.42 - f * 0.18, h / 7 + 0.04, 0.42 - f * 0.18, 0, 0, -lean * f * 0.25); } };
+  const frondGeo = (() => { const s = []; const N = 6; const pt = (i, side) => { const f = i / N, w = Math.sin(Math.PI * Math.min(0.95, f + 0.06)) * (i % 2 ? 0.34 : 0.55); return [side * w, f * 1.1 - f * f * 1.7, f * 3]; };
+    for (let i = 0; i < N; i++) for (const side of [-1, 1]) { const a = pt(i, side), b = pt(i + 1, side), c = [0, (i / N) * 1.1 - (i / N) ** 2 * 1.7 + 0.08, (i / N) * 3], e = [0, ((i + 1) / N) * 1.1 - ((i + 1) / N) ** 2 * 1.7 + 0.08, ((i + 1) / N) * 3]; const t = side < 0 ? [c, a, e, a, b, e] : [a, c, b, c, e, b]; for (const v of t) s.push(...v); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(s, 3)); g.computeVertexNormals(); return g; })();
+  const crownMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#0a2a10' });
+  const crownGeos = [0, 1, 2].map(() => { const b = new Batch(); for (let i = 0; i < 9; i++) b.add(frondGeo, ['#2f9e3f', '#42b84a', '#268238'][i % 3], 0, 0, 0, 1, 1, 1, -rnd() * 0.3, i / 9 * 6.283 + rnd() * 0.4, 0); b.add('sph', '#7a5327', 0, -0.1, 0, 0.6, 0.6, 0.6); return b.mesh(crownMat).geometry; });
+  function palm(x, d, h = 7) {
+    const lean = (rnd() - 0.5) * 1.4; trunk(B(d), x, d, h, lean);
+    const c = new THREE.Mesh(crownGeos[(rnd() * 3) | 0], crownMat); c.position.set(x + lean, h, -d); const ph = rnd() * 6; scene.add(c);
+    anim.push((t) => { c.rotation.z = Math.sin(t * 1.3 + ph) * 0.06; c.rotation.x = Math.sin(t * 0.9 + ph) * 0.05; });
+  }
+  function tower(x, d, num) {
+    const b = B(d);
+    for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.add('cyl', '#e9eef2', x + i * 1.1, 1, -d + j * 1.1, 0.18, 2.1, 0.18, j * 0.1, 0, -i * 0.1);
+    b.add('box', '#dfe7ee', x, 2.1, -d, 3.4, 0.2, 3.4).add('box', '#38a9e8', x, 3.1, -d, 2.5, 1.8, 2.4).add('box', '#fff', x, 4.12, -d, 3.3, 0.22, 3.3).add('box', '#38a9e8', x, 4.3, -d, 2.6, 0.18, 2.6)
+      .add('box', '#14314f', x + 1.27, 3.3, -d, 0.04, 0.7, 1.7).add('box', '#14314f', x, 3.3, -d + 1.22, 1.6, 0.7, 0.04)
+      .add('box', '#c9d3dc', x + 2.7, 1.05, -d, 3.2, 0.12, 1, 0, 0, -0.68).add('box', '#ff4438', x - 1.4, 3.0, -d + 1.25, 0.2, 0.9, 0.12);
+    sign(textSprite(String(num), '#fff', '#1673c4', 128, 96), 0.9, 0.68, x, 2.62, d - 1.25);
+  }
+  function umbrella(x, d) { const b = B(d), c = ['#ff5b4d', '#ffd23f', '#2fd0c8', '#ff7ac0', '#4f7bff'][(rnd() * 5) | 0]; b.add('cyl', '#eee', x, 0.9, -d, 0.08, 1.8, 0.08).add('cone', c, x, 1.9, -d, 2.3, 0.55, 2.3).add('cone', '#fff', x, 2.05, -d, 1.0, 0.3, 1.0).add('box', c, x + 1, 0.04, -d + 0.4, 0.9, 0.05, 1.9, 0, rnd(), 0); }
+  function person(x, d, shirt, y = 0) { const b = B(d), skin = ['#f0c39a', '#c98d62', '#8d5a3c'][(rnd() * 3) | 0];
+    b.add('cyl', '#33405e', x - 0.13, y + 0.4, -d, 0.2, 0.8, 0.2).add('cyl', '#33405e', x + 0.13, y + 0.4, -d, 0.2, 0.8, 0.2).add('cyl', shirt, x, y + 1.1, -d, 0.55, 0.65, 0.4).add('sph', skin, x, y + 1.66, -d, 0.42, 0.45, 0.42).add('sph', '#3a2416', x, y + 1.78, -d, 0.45, 0.3, 0.45).add('cyl', skin, x - 0.38, y + 1.12, -d, 0.13, 0.65, 0.13, 0, 0, -0.35).add('cyl', skin, x + 0.38, y + 1.12, -d, 0.13, 0.65, 0.13, 0, 0, 0.35); }
+  function volleyball(x, d) { const b = B(d); for (const s of [-4, 4]) b.add('cyl', '#f2f2f2', x, 1.3, -d + s, 0.14, 2.6, 0.14); b.add('box', '#fff', x, 2.5, -d, 0.05, 0.1, 8).add('box', '#fff', x, 1.6, -d, 0.05, 0.06, 8); for (let i = -4; i <= 4; i += 0.5) b.add('box', '#e8e8e8', x, 2.05, -d + i, 0.02, 0.9, 0.025); b.add('sph', '#ffe14a', x + 1.5, 3, -d + 1, 0.35, 0.35, 0.35); person(x - 2.2, d - 2, '#ff6a3d'); person(x + 2.2, d + 2, '#2fc6a8'); }
+  const PASTEL = ['#ff8a70', '#ffd166', '#6fd3c7', '#8fb8ff', '#f59ac8', '#b9e27a', '#fff0d8'];
+  function house(x, d) { const b = B(d), c = PASTEL[(rnd() * 7) | 0], h = 3 + rnd() * 3.5, w = 6 + rnd() * 3;
+    b.add('box', c, x, h / 2, -d, 6, h, w).add('roof', ['#c4553d', '#47648a', '#8a5a44'][(rnd() * 3) | 0], x, h + 1, -d, 6.2, w + 0.5, 2.4, -Math.PI / 2, 0, 0);
+    for (let k = -1; k <= 1; k += 2) { b.add('box', '#fff', x - 3.02, h * 0.62, -d + k * w / 4, 0.08, 1.2, 1.3).add('box', '#3a78a8', x - 3.07, h * 0.62, -d + k * w / 4, 0.06, 0.95, 1.05); }
+    b.add('box', '#6a3d28', x - 3.04, 1, -d, 0.08, 2, 1); }
+  const SHOPS = ['SUNSET SHADES', 'TACO TIDE', 'BOARD SHACK', 'LANZA SURF CO', 'HONEY SCOOPS', 'PALM READS', 'WAVE TEES', 'PINCO POP'];
+  const shopTex = SHOPS.map((s, i) => textSprite(s, ['#ffe14a', '#fff', '#8ffcff'][i % 3], ['#e0465a', '#146c8c', '#7a3fb0', '#1c8a55'][i % 4]));
+  function shop(x, d, i) { const b = B(d), c = PASTEL[(i * 3) % 7], h = 3.6 + (i % 3);
+    b.add('box', c, x, h / 2, -d, 5, h, 8.6).add('box', '#fff', x, h + 0.15, -d, 5.3, 0.3, 8.9).add('box', '#262238', x - 2.52, 1.15, -d, 0.08, 2.1, 7);
+    for (let k = 0; k < 8; k++) b.add('box', k % 2 ? '#fff' : ['#ff4f6d', '#1fb5b0', '#ff9f1c'][i % 3], x - 3.05, 2.45, -d - 3.5 + k, 1.3, 0.12, 1, 0, 0, 0.3);
+    sign(shopTex[i % 8], 7, 1.2, x - 2.6, 3.35, d, -Math.PI / 2); }
+
+  // distant hills to the north and a warm skyline to the east
+  const hills = new Batch();
+  for (let i = 0; i < 26; i++) hills.add('cone', ['#8d6f9e', '#a97f98', '#7b6796'][i % 3], -90 + i * 17 + rnd() * 9, 0, -1500 - rnd() * 80, 70 + rnd() * 70, 30 + rnd() * 55, 40);
+  for (let i = 0; i < 50; i++) hills.add('box', ['#d99a8a', '#b98aa4', '#e8b88a'][i % 3], 60 + rnd() * 70, 0, -i * 24, 9, 8 + rnd() * 18, 10);
+  const hm = hills.mesh(); hm.material = new THREE.MeshBasicMaterial({ vertexColors: true }); scene.add(hm);
+
+  // continuous scenery
+  for (let d = -40; d < 790; d += 11) { palm(cx(d) + 6 + rnd() * 1.5, d, 6 + rnd() * 3); if (rnd() < 0.55) palm(cx(d) - 7 - rnd() * 5, d + 5, 5 + rnd() * 3); }
+  for (let d = -40; d < 780; d += 6) B(d).add('box', '#d8c8a8', cx(d) + 4.95, 0.12, -d, 0.28, 0.24, 5.4, 0, -tangent(d), 0);
+
+  // VENICE SKATEPARK: graffiti walls, quarter pipes, riders
+  const tags = [graffiti('VENICE', '#3b2a6b', '#ff5c8a', '#ffd23f'), graffiti('STRAND', '#0e6b74', '#ff8a2a', '#fff36b'), graffiti('DANCE', '#8a2350', '#27d3ff', '#c8ff5a'), graffiti('FLOW', '#1d3f8f', '#2fe08a', '#ffffff'), graffiti('LANZA', '#b8481e', '#8c4bff', '#ffe14a')];
+  let ti = 0;
+  for (let d = 4; d < 180; d += 16) { const x = cx(d) + 9.2; B(d).add('box', '#cfc8bc', x + 0.3, 1.5, -d, 0.5, 3, 9); sign(tags[ti++ % 5], 9, 2.8, x, 1.5, d, -Math.PI / 2); }
+  const qp = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(3, 0); s.lineTo(3, 2); s.quadraticCurveTo(2.6, 0.1, 0, 0); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 8 }); })();
+  for (let d = 20; d < 170; d += 38) { B(d).add(qp, '#9fb0c0', cx(d) - 12, 0, -d - 3, 1, 1, 6, 0, Math.PI, 0).add(qp, '#b7c3cf', cx(d) - 20, 0, -d + 3, 1, 1, 6).add('cyl', '#ff9f1c', cx(d) - 15, 2.02, -d, 0.12, 6, 0.12, Math.PI / 2, 0, 0).add('box', '#8d99a6', cx(d) - 16, 0.05, -d, 9, 0.1, 9); person(cx(d) - 16.5, d, '#ffd23f'); person(cx(d) + 7.3, d + 9, '#ff4f6d'); }
+  sign(textSprite('VENICE SKATEPARK', '#ffe14a', '#20305e'), 7, 1.75, cx(35) - 9, 4.2, 35, 0.35);
+  B(35).add('cyl', '#555', cx(35) - 12, 1.7, -35.1, 0.2, 3.4, 0.2).add('cyl', '#555', cx(35) - 6, 1.7, -35.1, 0.2, 3.4, 0.2);
+
+  // MUSCLE BEACH + boardwalk shops
+  for (let d = 190, i = 0; d < 390; d += 10.5, i++) shop(cx(d) + 11.5, d, i);
+  for (let d = 196; d < 372; d += 22) {
+    const x = cx(d) - 10.5, b = B(d), col = ['#2a6ae0', '#e23b3b', '#f2b51d'][(d / 22 | 0) % 3];
+    b.add('box', '#3c4658', x, 0.06, -d, 8, 0.12, 9);
+    for (const s of [-2.5, 0, 2.5]) b.add('cyl', col, x + 2.5, 1.6, -d + s, 0.16, 3.2, 0.16);
+    b.add('cyl', '#d7dde4', x + 2.5, 3.15, -d, 0.1, 5.2, 0.1, Math.PI / 2, 0, 0).add('cyl', '#222', x - 0.5, 0.75, -d, 0.07, 2.4, 0.07, Math.PI / 2, 0, 0).add('cyl', col, x - 0.5, 0.75, -d - 1.1, 0.8, 0.14, 0.8, Math.PI / 2, 0, 0).add('cyl', col, x - 0.5, 0.75, -d + 1.1, 0.8, 0.14, 0.8, Math.PI / 2, 0, 0).add('box', '#8b2f2f', x - 0.5, 0.45, -d, 0.6, 0.2, 2);
+    person(x + 1, d + 2, '#ff8a2a'); person(x - 2, d - 2.5, '#1fb5b0'); person(cx(d) + 7, d + 7, '#8c4bff');
+  }
+  const arch = (label, d, col, w = 11, y = 5.4) => { const x = cx(d), g = gy(d); B(d).add('cyl', col, x - w / 2, g + y / 2, -d, 0.4, y, 0.4).add('cyl', col, x + w / 2, g + y / 2, -d, 0.4, y, 0.4); sign(textSprite(label, '#fff', col, 1024, 160), w, w * 0.16, x, g + y + 0.4, d); };
+  arch('MUSCLE BEACH', 196, '#1d4fb8');
+
+  // LIFEGUARD MILE: towers, volleyball, umbrellas, bungalows
+  for (let d = 90, n = 17; d < 780; d += 85) tower(cx(d) - 14, d, n++);
+  for (let d = 400; d < 690; d += 46) volleyball(cx(d) - 22, d);
+  for (let d = 380; d < 780; d += 7) if (rnd() < 0.6) umbrella(cx(d) - 9 - rnd() * 14, d);
+  for (let d = -30; d < 190; d += 14) house(cx(d) + 18, d);
+  for (let d = 396; d < 780; d += 10) { house(cx(d) + 13, d); if (rnd() < 0.3) person(cx(d) + 7, d, PASTEL[(rnd() * 6) | 0]); }
+  arch('LIFEGUARD MILE', 394, '#1a93c9');
+  arch('SANTA MONICA BEACH', 692, '#0f8f7a');
+
+  // SANTA MONICA PIER
+  const px = (d, off) => cx(d) + off / Math.cos(tangent(d)) ;
+  for (let d = PIER0; d < END + 160; d += 6) {
+    const b = B(d), h = gy(d), ry = -tangent(d);
+    for (const s of [-1, 1]) {
+      b.add('cyl', '#6b4a30', px(d, s * 4.8), h / 2 - 1, -d, 0.55, h + 2, 0.55)
+       .add('box', '#f4efe2', px(d, s * 5.35), h + 1.0, -d, 0.14, 0.14, 6.6, 0, ry, 0)
+       .add('box', '#f4efe2', px(d, s * 5.35), h + 0.55, -d, 0.08, 0.08, 6.6, 0, ry, 0)
+       .add('box', '#e5ddcc', px(d, s * 5.35), h + 0.55, -d, 0.2, 1.1, 0.2);
+    }
+    b.add('box', '#7a5436', cx(d), h - 0.25, -d, 11, 0.4, 6.6, 0, ry, 0);
+    if (d % 24 === 8) for (const s of [-1, 1]) b.add('cyl', '#1f4d46', px(d, s * 5.6), h + 2, -d, 0.16, 4, 0.16).add('sph', '#fff2b0', px(d, s * 5.6), h + 4.1, -d, 0.5, 0.6, 0.5);
+  }
+  arch('SANTA MONICA PIER', PIER0 + 24, '#c2295a', 11.6, 6);
+  // side platform, booths, ferris wheel and coaster
+  const WD = 1000, wx = cx(WD) + 11.5, wy = DECK_H;
+  { const b = B(WD);
+    b.add('box', '#9a6a40', cx(WD) + 19, wy - 0.3, -WD, 28, 0.4, 110);
+    for (let i = -50; i <= 50; i += 10) for (const o of [10, 22, 33]) b.add('cyl', '#6b4a30', cx(WD) + o, 0.2, -WD + i, 0.6, 4.6, 0.6);
+    for (let i = 0; i < 6; i++) { const d = 866 + i * 13, x = cx(d) + 10.5; B(d).add('box', PASTEL[i], x, DECK_H + 1.3, -d, 3.4, 2.6, 5).add('cone', i % 2 ? '#e23b3b' : '#1a93c9', x, DECK_H + 3.4, -d, 5.2, 1.8, 6.6, 0, 0.78, 0); sign(shopTex[(i + 4) % 8], 4.4, 0.75, x - 1.75, DECK_H + 2.15, d, -Math.PI / 2); person(cx(d) + 7, d + 4, PASTEL[(i + 2) % 6], DECK_H); } }
+  const wheel = new THREE.Group(); wheel.position.set(wx - 1, wy + 15, -(WD + 6)); wheel.rotation.y = -0.2; scene.add(wheel);
+  { const b = new Batch(), R = 12.5;
+    for (const z of [-0.8, 0.8]) for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283; b.add('box', '#ff5a4f', Math.cos(a) * R, Math.sin(a) * R, z, 0.3, 2.5, 0.3, 0, 0, a); b.add('box', '#fff', Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.6, z, 0.15, 1.55, 0.15, 0, 0, a); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; b.add('box', '#f4f0ff', Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0, R, 0.14, 0.14, 0, 0, a); }
+    b.add('cyl', '#2b6fd0', 0, 0, 0, 2.4, 2.2, 2.4, Math.PI / 2, 0, 0);
+    wheel.add(b.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2a1418' })));
+    const bulbs = new Batch(); for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283; bulbs.add('sph', ['#fff27a', '#7af6ff', '#ff86d0'][i % 3], Math.cos(a) * R, Math.sin(a) * R, 1.05, 0.5, 0.5, 0.5); }
+    wheel.add(bulbs.mesh(new THREE.MeshBasicMaterial({ vertexColors: true })));
+    const cars = [];
+    for (let i = 0; i < 12; i++) { const c = new Batch(); const col = ['#ffd23f', '#e23b3b', '#2bb3e8', '#43c96b'][i % 4]; c.add('box', col, 0, -1.3, 0, 1.8, 1.1, 1.4).add('cone', '#fff', 0, -0.3, 0, 2.2, 0.6, 1.8).add('box', '#333', 0, -0.4, 0, 0.1, 1, 0.1); const m = c.mesh(mat); wheel.add(m); cars.push(m); }
+    anim.push((t) => { wheel.rotation.z = t * 0.14; cars.forEach((c, i) => { const a = i / 12 * 6.283; c.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); c.rotation.z = -wheel.rotation.z; }); });
+    const legs = B(WD); for (const s of [-1, 1]) for (const z of [-2, 2]) legs.add('box', '#e9e4f4', wx - 1 + s * 4.3, wy + 7.4, -(WD + 6) + z, 0.55, 17, 0.55, 0, -0.2, s * 0.52); }
+  { const pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40, d = 890 + f * 165; pts.push(new THREE.Vector3(cx(d) + 21 + Math.sin(f * 9) * 4, DECK_H + 3.5 + Math.abs(Math.sin(f * 8.5)) * 9 * (1 - f * 0.4), -d)); }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 200, 0.3, 6), new THREE.MeshLambertMaterial({ color: '#ffd23f' })); scene.add(tube);
+    for (let i = 0; i <= 50; i++) { const p = curve.getPointAt(i / 50); B(-p.z).add('box', '#f4f0e4', p.x, (p.y + DECK_H) / 2, p.z, 0.22, p.y - DECK_H, 0.22); } }
+  arch('END OF THE LINE', END + 40, '#c2410c', 10, 4.6);
+
+  for (const b of chunks.values()) { const m = b.mesh(mat); scene.add(m); }
+
+  // clouds
+  const cl = new Batch(); for (let i = 0; i < 26; i++) { const x = -300 + rnd() * 600, y = 70 + rnd() * 60, z = -200 - rnd() * 1400; for (let k = 0; k < 5; k++) cl.add('sph', k % 2 ? '#ffe3cf' : '#fff4ea', x + k * 9 - 18, y + rnd() * 3, z, 18, 6 + rnd() * 4, 10); }
+  const cm = cl.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); scene.add(cm);
+  // gulls
+  const gulls = new THREE.Group(); scene.add(gulls);
+  for (let i = 0; i < 9; i++) { const g = new THREE.Group(); const wm = new THREE.MeshBasicMaterial({ color: '#fff' }); const l = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, 0.25), wm), r = l.clone(); l.position.x = -0.4; r.position.x = 0.4; g.add(l, r); g.position.set(-18 - rnd() * 24, 9 + rnd() * 8, -i * 26); gulls.add(g);
+    anim.push((t) => { const f = Math.sin(t * 6 + i) * 0.5; l.rotation.z = -f; r.rotation.z = f; }); }
+
+  return { update(t, d) { uni.t.value = t; anim.forEach((f) => f(t)); cm.position.z = -d * 0.7; gulls.position.z = -d * 0.8; hm.position.z = Math.max(-200, -d * 0.2) + 200; } };
+}
