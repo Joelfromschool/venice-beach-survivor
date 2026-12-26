@@ -1,10 +1,10 @@
 import * as THREE from '../vendor/three.module.js';
-import { STR, DIALOGUE } from './i18n.js';
-import { AudioEngine, playVictory } from './audio.js';
-import { MAKERS, animateChar, M, EM, mesh, box, cyl, sph, } from './models.js';
-import { buildStation, buildGate, buildHall, buildCatwalk, buildBattleArena, makeChest, makeMateria, makeSavePoint, makeBomb, steamPuff } from './world.js';
+import { STR, DIALOGUE } from './i18n.js?v=2.0.0';
+import { AudioEngine, playVictory } from './audio.js?v=2.0.0';
+import { MAKERS, animateChar, M, EM, mesh, box, cyl, sph, } from './models.js?v=2.0.0';
+import { buildStation, buildGate, buildHall, buildCatwalk, buildBattleArena, makeChest, makeMateria, makeSavePoint, makeBomb, steamPuff } from './world.js?v=2.0.0';
 
-const BUILD_VER = 'v1.0.0';
+const BUILD_VER = 'v2.0.0';
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -22,6 +22,8 @@ const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -119,9 +121,8 @@ function sceneContent(id) {
   return C;
 }
 
-let exitMarkers = [];
 function loadField(id, spawn) {
-  clearScene();
+  clearScene(); camera.clearViewOffset(); resize();
   S.scene = id;
   field = SCENE_BUILDERS[id]();
   sceneRoot.add(field.group);
@@ -146,19 +147,22 @@ function loadField(id, spawn) {
   }
   if (id === 'core' && S.flags.bombSet) { const b = makeBomb(); b.position.set(0, 0, -3.6); sceneRoot.add(b); field.bomb = b; }
   exitGrace = 0.8;
-  exitMarkers = [];
-  for (const e of field.content.exits) {
-    if (e.hidden) continue;
-    const tri = mesh(new THREE.ConeGeometry(0.32, 0.5, 3), EM(e.locked ? 0x883333 : 0xff3030, e.locked ? 0x441111 : 0xff2020, 1.0), e.x, 0.55, e.z, sceneRoot);
-    tri.rotation.x = Math.PI; exitMarkers.push(tri);
-  }
   player = MAKERS.asmon(); player.scale.setScalar(1.3); sceneRoot.add(player);
   const sp = spawn || field.spawn; player.position.set(sp.x, 0, sp.z);
+  let yaw = Math.PI; // default: looking up-screen into the area
+  const door = field.content.exits.find((e) => Math.hypot(e.x - player.position.x, e.z - player.position.z) < 3.2);
+  if (door) yaw = Math.atan2(player.position.x - door.x, player.position.z - door.z);
+  player.rotation.y = yaw;
+  const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
   followers.length = 0;
   if (S.flags.stationTalk) {
-    for (const fid of ['pinco', 'pooh']) { const fo = MAKERS[fid](); fo.scale.setScalar(1.3); fo.position.copy(player.position); fo.position.x += (fid === 'pinco' ? -0.9 : 0.9); fo.position.z += 1.0; sceneRoot.add(fo); followers.push({ obj: fo, id: fid }); }
+    ['pinco', 'pooh'].forEach((fid, i) => {
+      const fo = MAKERS[fid](); fo.scale.setScalar(1.3);
+      fo.position.copy(player.position).addScaledVector(side, i ? 0.85 : -0.85).addScaledVector(fwd, -0.8 - i * 0.3);
+      fo.rotation.y = yaw; sceneRoot.add(fo); followers.push({ obj: fo, id: fid });
+    });
   }
-  trail = []; for (let i = 30; i >= 0; i--) trail.push(player.position.clone().add(new THREE.Vector3(0, 0, i * 0.3)));
+  trail = []; for (let i = 30; i >= 0; i--) trail.push(player.position.clone().addScaledVector(fwd, -i * 0.3));
   path = []; pendingInteract = null;
   camTarget.copy(player.position);
   if (S.escape) { const l = new THREE.PointLight(0xff2020, 60, 30); l.position.set(0, 5, 0); field.alarmLight = l; field.group.add(l); }
@@ -226,6 +230,7 @@ function goInteract(fn, x, z) {
   const w = best || nearestWalkable(x, z);
   setPath(w.x, w.z); pendingInteract = { fn, x, z };
 }
+function turnToward(o, yaw, dt, rate = 14) { let d = yaw - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, dt * rate); }
 function faceTo(o, x, z) { if (Math.hypot(x - o.position.x, z - o.position.z) > 0.05) o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z); }
 
 function setPath(x, z) {
@@ -283,15 +288,18 @@ function project(x, y, z) {
   tmpV.set(x, y, z).project(camera);
   return { x: (tmpV.x + 1) / 2 * window.innerWidth, y: (1 - tmpV.y) / 2 * window.innerHeight, behind: tmpV.z > 1 };
 }
-const HAND_SVG = '<svg viewBox="0 0 24 20" width="30" height="26"><path d="M2 8h9V3l5-2 2 4 4 1v9l-3 4H8l-2-5H2z" fill="white" stroke="black" stroke-width="1.2"/></svg>';
+function addMarker(layer, cls, x, y, z) {
+  const p = project(x, y, z); if (p.behind || p.x < 16 || p.x > window.innerWidth - 16 || p.y < 40 || p.y > window.innerHeight - 40) return;
+  const d = document.createElement('div'); d.className = 'marker ' + cls; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.innerHTML = '<i></i>'; layer.appendChild(d);
+}
+let markerKey = '';
 function updateMarkers() {
   const layer = $('markers');
   layer.querySelectorAll('.marker').forEach(m => m.remove());
-  if (mode !== 'field' || !field || dialogueOpen || overlayOpen) return;
-  const px = player.position.x, pz = player.position.z;
-  const add = (x, y, z) => { const p = project(x, y, z); if (p.behind) return; const d = document.createElement('div'); d.className = 'marker hand'; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.innerHTML = HAND_SVG; layer.appendChild(d); };
-  for (const n of field.content.npcs) if (Math.hypot(px - n.x, pz - n.z) < 3.2) add(n.x, 2.9, n.z);
-  for (const it of field.content.inter) if (Math.hypot(px - it.x, pz - it.z) < 3.0) add(it.x, it.type === 'save' ? 2.2 : 1.8, it.z);
+  if (mode !== 'field' || !field || dialogueOpen || overlayOpen || cineLock) return;
+  for (const n of field.content.npcs) addMarker(layer, 'gold', n.x, n.id === 'bean' ? 2.0 : 2.75, n.z);
+  for (const it of field.content.inter) addMarker(layer, 'gold', it.x, it.type === 'save' ? 2.0 : it.type === 'bombspot' ? 0.9 : 1.6, it.z);
+  for (const e of field.content.exits) if (!e.hidden) addMarker(layer, e.locked ? 'exit locked' : 'exit', e.x, 1.1, e.z);
 }
 
 // ---------------- dialogue ----------------
@@ -336,6 +344,8 @@ $('dialogue').addEventListener('pointerdown', (e) => { if (e.target.closest('#dl
 // ---------------- interactions ----------------
 function talkNpc(id) {
   const f = S.flags;
+  const npc = fieldChars[id];
+  if (npc && player) { faceTo(player, npc.position.x, npc.position.z); faceTo(npc, player.position.x, player.position.z); for (const fo of followers) faceTo(fo.obj, npc.position.x, npc.position.z); }
   if (S.scene === 'station' && !f.stationTalk && !S.escape) {
     say(DIALOGUE.stationIntro, () => {
       f.stationTalk = true;
@@ -387,6 +397,7 @@ function useInter(it) {
     if (!f.gateOpen) talkNpc('pinco'); else say([['', JA() ? 'レーザーは解除されている。' : 'The laser grid is disabled.']]);
   } else if (it.type === 'bombspot') {
     if (f.bombSet) return;
+    faceTo(player, 0, -3.6); for (const fo of followers) faceTo(fo.obj, 0, -3.6);
     say(DIALOGUE.coreIntro, () => {
       f.bombSet = true; audio.s('bomb');
       const b = makeBomb(); b.position.set(0, 0, -3.6); sceneRoot.add(b); field.bomb = b;
@@ -568,7 +579,7 @@ function openMainMenu() {
   if (menuTab === 'party') {
     body = `<table class="ptable">${['asmon', 'pinco', 'pooh', 'kaise'].map(id => { const p = P[id]; return `<tr><td><b>${nm(id)}</b><br><span class="small">${t('lv')} ${p.lv}</span></td><td>${t('hp')} ${p.hp}/${p.maxhp}<br>${t('mp')} ${p.mp}/${p.maxmp}</td><td class="small">${p.materia.map(m => orbHtml(m)).join('')}</td></tr>`; }).join('')}</table>`;
   } else if (menuTab === 'materia') {
-    body = `<div class="small" style="margin-bottom:6px">${JA() ? 'マテリアをタップして装備する仲間を切り替え' : 'Tap a Materia to move it to the next party member'}</div>` +
+    body = `<div class="small" style="margin-bottom:6px">${JA() ? 'かけらをタップして装備する仲間を切り替え' : 'Tap a Shard to move it to the next party member'}</div>` +
       ['asmon', 'pinco', 'pooh'].map(id => `<div class="opt-row"><span>${nm(id)}</span><div class="btns" style="flex-wrap:wrap;justify-content:flex-end">${P[id].materia.length ? P[id].materia.map(m => `<button data-mv="${id}:${m}">${orbHtml(m)}${matName(m)}</button>`).join('') : '<span class="small">—</span>'}</div></div>`).join('');
   } else {
     body = `<div class="opt-row"><span>${t('potion')}</span><b>×${S.items.potion || 0}</b></div><div class="opt-row"><span>${t('ether')}</span><b>×${S.items.ether || 0}</b></div><div class="opt-row"><span>${t('gil')}</span><b>${S.gil}</b></div>`;
@@ -609,6 +620,7 @@ async function showTitle() {
   document.body.classList.remove('alarm'); $('victory').classList.add('hidden');
   S = newState();
   loadField('station');
+  player.rotation.y = 0.15; // title card: hero faces the viewer
   $('scene-label').classList.add('hidden');
   renderTitleMenu(); applyLang();
   $('title').classList.remove('hidden');
@@ -623,7 +635,7 @@ async function startNew(withIntro) {
   await fade(1, 300);
   mode = 'field';
   loadField('station', { x: -1.5, z: -2.2 });
-  player.rotation.y = 0.3;
+  faceTo(player, -2.5, 0);
   showFieldHud();
   await fade(0, 500);
   audio.play('field');
@@ -756,14 +768,14 @@ function updateField(dt, time) {
       if (walkable(nx, nz)) player.position.set(nx, 0, nz);
       else if (walkable(nx, player.position.z)) player.position.x = nx;
       else if (walkable(player.position.x, nz)) player.position.z = nz;
-      player.rotation.y = Math.atan2(dx, dz); moving = true;
+      turnToward(player, Math.atan2(dx, dz), dt); moving = true;
     } else if (path.length) {
       const p = path[0]; const ddx = p.x - player.position.x, ddz = p.z - player.position.z; const d = Math.hypot(ddx, ddz);
       if (d < 0.12) { path.shift(); }
       else {
         const stp = Math.min(d, speed * dt);
         player.position.x += ddx / d * stp; player.position.z += ddz / d * stp;
-        player.rotation.y = Math.atan2(ddx, ddz); moving = true;
+        turnToward(player, Math.atan2(ddx, ddz), dt); moving = true;
       }
       if (!path.length && pendingInteract) {
         const pi = pendingInteract; pendingInteract = null;
@@ -783,14 +795,17 @@ function updateField(dt, time) {
     const side = i === 0 ? -0.85 : 0.85; tgt.x += (-dz / dl) * side; tgt.z += (dx / dl) * side;
     if (field && !walkable(tgt.x, tgt.z)) { tgt.x -= (-dz / dl) * side; tgt.z -= (dx / dl) * side; }
     const d = f.obj.position.distanceTo(tgt);
-    if (d > 0.05) { const dir = tgt.clone().sub(f.obj.position); f.obj.rotation.y = Math.atan2(dir.x, dir.z); f.obj.position.lerp(tgt, Math.min(1, dt * 8)); }
-    animateChar(f.obj, time + i, d > 0.08, dt);
+    if (moving && d > 0.05) {
+      const bx = f.obj.position.x, bz = f.obj.position.z; f.obj.position.lerp(tgt, Math.min(1, dt * 8));
+      const mx = f.obj.position.x - bx, mz = f.obj.position.z - bz;
+      if (Math.hypot(mx, mz) > 0.006) turnToward(f.obj, Math.atan2(mx, mz), dt, 16);
+    }
+    animateChar(f.obj, time + i, moving && d > 0.08, dt);
   });
   for (const o of Object.values(fieldChars)) animateChar(o, time + o.position.x, false, dt);
-  for (const a of field.anim || []) { if (a.spin) a.obj.rotation.y += a.spin * dt; }
+  for (const a of field.anim || []) { if (a.tick) a.tick(dt); else if (a.spin) a.obj.rotation.y += a.spin * dt; }
   for (const it of field.content.inter) if (it.obj && it.obj.userData.float) { it.obj.position.y = 0.8 + Math.sin(time * 2.5) * 0.15; it.obj.rotation.y += dt; }
   for (const it of field.content.inter) if (it.type === 'save' && it.obj) { it.obj.userData.core.rotation.y += dt * 1.5; it.obj.userData.core.position.y = 0.9 + Math.sin(time * 2) * 0.1; }
-  exitMarkers.forEach((m, i) => { m.position.y = 0.55 + Math.sin(time * 3 + i) * 0.1; m.rotation.y += dt * 1.5; });
   if (field.bomb && field.bomb.userData.led) field.bomb.userData.led.visible = Math.sin(time * 8) > 0;
   updateSteam(dt);
   checkTriggers(); checkExits(dt);
@@ -831,17 +846,42 @@ async function startBattle(enc, arena, onWin) {
   const A = buildBattleArena(arena); sceneRoot.add(A.group);
   sceneRoot.fog = new THREE.Fog(A.fog[0], A.fog[1], A.fog[2]); sceneRoot.background = new THREE.Color(A.fog[0]);
   const enemies = [];
-  const addE = (kind, x, z) => { const d = enemyDef(kind); const obj = MAKERS[kind](); obj.position.set(x, 0, z); obj.rotation.y = kind === 'scorpion' ? 2.5 : Math.PI; if (kind === 'scorpion') obj.scale.setScalar(1.55); sceneRoot.add(obj); enemies.push({ ...d, maxhp: d.hp, obj, x, z, atb: Math.random() * 30, alive: true, tailUp: false }); };
-  if (enc === 'guards') { addE('guard', -1.6, -3.2); addE('guard', 1.6, -3.6); }
-  else if (enc === 'hall') { addE('drone', 0, -4.2); addE('guard', -2.4, -3.0); addE('guard', 2.4, -3.0); }
-  else if (enc === 'catwalk') { addE('drone', -1.8, -3.6); addE('drone', 1.8, -3.6); }
-  else { addE('scorpion', 0, -4.0); }
+  // Party holds the front-right, enemies the back-left; both lines sit across one diagonal axis.
+  const PARTY_C = new THREE.Vector3(2.3, 0, 1.9), FOE_C = new THREE.Vector3(-2.0, 0, -2.1);
+  const axis = PARTY_C.clone().sub(FOE_C).normalize(), across = new THREE.Vector3(-axis.z, 0, axis.x);
+  const slot = (c, lat, back) => c.clone().addScaledVector(across, lat).addScaledVector(axis, back);
+  const addE = (kind, lat, back) => {
+    const d = enemyDef(kind), obj = MAKERS[kind](), at = slot(FOE_C, lat, back);
+    obj.position.copy(at); obj.rotation.order = 'YXZ'; if (kind === 'warden') obj.scale.setScalar(1.3); else obj.scale.setScalar(1.2);
+    obj.rotation.y = Math.atan2(PARTY_C.x - at.x, PARTY_C.z - at.z); sceneRoot.add(obj);
+    enemies.push({ ...d, maxhp: d.hp, obj, x: at.x, z: at.z, yaw: obj.rotation.y, atb: Math.random() * 30, alive: true, tailUp: false });
+  };
+  if (enc === 'guards') { addE('guard', -1.6, 0.6); addE('guard', 1.6, -0.6); }
+  else if (enc === 'hall') { addE('drone', 0, -1.8); addE('guard', -1.7, 0.2); addE('guard', 1.7, 0.2); }
+  else if (enc === 'catwalk') { addE('drone', -1.2, 0); addE('drone', 1.2, 0); }
+  else { addE('warden', 0, -0.9); }
   const allies = [];
   BATTLE_PARTY.forEach((id, i) => {
-    const obj = MAKERS[id](); const x = (i - 1) * 1.9, z = 2.6 + (i === 1 ? 0.8 : 0);
-    obj.position.set(x, 0, z); obj.scale.setScalar(1.2); sceneRoot.add(obj);
-    allies.push({ id, obj, x, z, atb: 20 + i * 10, defending: false, p: S.party[id] });
+    const obj = MAKERS[id](), at = slot(PARTY_C, (i - 1) * 2.3, (i - 1) * 0.8);
+    obj.position.copy(at); obj.scale.setScalar(1.25); obj.rotation.order = 'YXZ';
+    obj.rotation.y = Math.atan2(FOE_C.x - at.x, FOE_C.z - at.z); sceneRoot.add(obj);
+    const P = obj.userData.parts;
+    if (P.sword) { P.body.remove(P.sword); P.armR.add(P.sword); P.sword.position.set(0.04, -0.52, 0.12); P.sword.rotation.set(1.15, 0, -0.12); P.sword.scale.setScalar(0.85); }
+    allies.push({ id, obj, x: at.x, z: at.z, yaw: obj.rotation.y, atb: 20 + i * 10, defending: false, p: S.party[id] });
   });
+  // framing points: every actor's box (boss measured with its horn fully raised)
+  for (const u of [...enemies, ...allies]) {
+    const h = u.obj.userData.parts.tail, keep = u.kind === 'warden' ? h.rotation.x : 0;
+    if (u.kind === 'warden') h.rotation.x = -0.75;
+    u.obj.updateMatrixWorld(true);
+    const bb = new THREE.Box3(); u.obj.traverse((m) => { if (m.isMesh && m.geometry.type !== 'PlaneGeometry') bb.expandByObject(m, true); });
+    if (u.kind === 'warden') h.rotation.x = keep;
+    u.h = bb.max.y; u.pts = [];
+    for (const X of [bb.min.x, bb.max.x]) for (const Y of [0, bb.max.y + 0.25]) for (const Z of [bb.min.z, bb.max.z]) {
+      // pull box corners in slightly: round silhouettes never reach them
+      u.pts.push(new THREE.Vector3(u.x + (X - u.x) * 0.86, Y, u.z + (Z - u.z) * 0.86));
+    }
+  }
   if (opts.cheat) applyCheat();
   battle = { enc, arena, enemies, allies, onWin, fieldSnapshot, anims: A.anim, time: 0, intro: 1.6, busy: false, active: null, over: false, sub: null, vfx: [], warned: false };
   mode = 'battle';
@@ -863,15 +903,14 @@ $('b-speed').onclick = () => { opts.speed = opts.speed === 1 ? 2 : 1; saveOpts()
 function updateBattleUI() {
   if (!battle) return;
   const pb = $('b-party');
-  pb.innerHTML = battle.allies.map((a, i) => {
-    const p = a.p; const lim = p.limit >= 100;
-    return `<div class="prow ${battle.active === i ? 'ready' : ''} ${p.hp <= 0 ? 'dead' : ''}"><div class="nm" style="${lim ? 'color:#ffe060' : ''}">${nm(a.id)}</div>
-     <div class="stat"><span class="lbl">${t('hp')}</span><span class="hpv ${p.hp < p.maxhp * 0.25 ? 'crit' : ''}">${p.hp}</span><span style="opacity:.6">/${p.maxhp}</span></div>
-     <div class="stat"><span class="lbl">${t('mp')}</span><span>${p.mp}</span><div class="bar lim ${lim ? 'full' : ''}"><i style="width:${p.limit}%"></i></div></div>
-     <div class="stat"><span class="lbl"></span><div class="bar atb"><i style="width:${a.atb}%"></i></div></div></div>`;
+  pb.innerHTML = `<div class="prow head"><span></span><span>${t('hp')}</span><span>${t('mp')}</span><span>${t('timeGauge')}</span><span>${t('limitGauge')}</span></div>` + battle.allies.map((a, i) => {
+    const p = a.p, lim = p.limit >= 100;
+    return `<div class="prow ${battle.active === i ? 'ready' : ''} ${p.hp <= 0 ? 'dead' : ''}"><div class="nm ${lim ? 'lim' : ''}">${nm(a.id)}</div>
+     <div><span class="hpv ${p.hp < p.maxhp * 0.25 ? 'crit' : ''}">${p.hp}</span><small>/${p.maxhp}</small></div><div class="mp">${p.mp}</div>
+     <div class="bar atb"><i style="width:${a.atb}%"></i></div><div class="bar lim ${lim ? 'full' : ''}"><i style="width:${p.limit}%"></i></div></div>`;
   }).join('');
   const cl = document.querySelector('.cmd-list');
-  if (battle.active === null) { cl.innerHTML = `<div class="cmd disabled">${t('attack')}</div><div class="cmd disabled">${t('magic')}</div><div class="cmd disabled">${t('item')}</div><div class="cmd disabled">${t('defend')}</div>`; return; }
+  if (battle.active === null) { cl.innerHTML = `<div class="cmd wait">${t('attack')}</div><div class="cmd wait">${t('magic')}</div><div class="cmd wait">${t('item')}</div><div class="cmd wait">${t('defend')}</div>`; return; }
   const a = battle.allies[battle.active]; const lim = a.p.limit >= 100;
   cl.innerHTML = `<div class="cmd sel ${lim ? 'limit' : ''}" data-c="${lim ? 'limit' : 'attack'}">${lim ? t('limit') : t('attack')}</div><div class="cmd" data-c="magic">${t('magic')}</div><div class="cmd" data-c="item">${t('item')}</div><div class="cmd" data-c="defend">${t('defend')}</div>`;
   cl.querySelectorAll('.cmd').forEach(el => el.onclick = () => command(el.dataset.c));
@@ -894,7 +933,7 @@ function command(c) {
   else if (c === 'magic') {
     const sp = spellsFor(a.p); const sub = $('b-sub'); sub.classList.remove('hidden');
     battle.sub = 'magic';
-    if (!sp.length) { sub.innerHTML = `<div class="cmd disabled">${JA() ? 'マテリアなし' : 'No Materia'}</div>`; return; }
+    if (!sp.length) { sub.innerHTML = `<div class="cmd disabled">${JA() ? 'かけらなし' : 'No Shards'}</div>`; return; }
     sub.innerHTML = sp.map((s, i) => `<div class="cmd ${i === 0 ? 'sel' : ''} ${a.p.mp < s.mp ? 'disabled' : ''}" data-s="${s.id}" data-mp="${s.mp}">${t(s.id)}<span class="cnt">${s.mp} MP</span></div>`).join('');
     sub.querySelectorAll('.cmd').forEach(el => el.onclick = (ev) => { ev.stopPropagation(); if (a.p.mp < +el.dataset.mp) { audio.s('cancel'); return; } const s = el.dataset.s; sub.classList.add('hidden'); battle.sub = null; openTarget(s === 'cure' ? 'ally' : 'enemy', (idx) => playerAction(s, idx)); });
   } else if (c === 'item') {
@@ -903,29 +942,50 @@ function command(c) {
     sub.querySelectorAll('.cmd').forEach(el => el.onclick = (ev) => { ev.stopPropagation(); const s = el.dataset.s; if (!S.items[s]) { audio.s('cancel'); return; } sub.classList.add('hidden'); battle.sub = null; openTarget('ally', (idx) => playerAction(s, idx)); });
   }
 }
-let targeting = null, targetArrow = null;
+let targeting = null, targetEl = null, targetRing = null;
+const topOf = (o) => project(o.obj.position.x, o.h + 0.1, o.obj.position.z);
+function foeName(e) {
+  const same = battle.enemies.filter((x) => x.kind === e.kind);
+  const base = e.kind === 'warden' ? t('bossName') : t(e.kind);
+  return same.length > 1 ? base + ' ' + 'ABC'[same.indexOf(e)] : base;
+}
 function openTarget(side, cb) {
-  targeting = { side, cb, idx: 0 };
   const list = side === 'enemy' ? battle.enemies : battle.allies;
-  if (side === 'enemy') { let guard = 0; while (!list[targeting.idx].alive && guard++ < 5) targeting.idx = (targeting.idx + 1) % list.length; }
-  if (!targetArrow) { targetArrow = document.createElement('div'); targetArrow.className = 'target-arrow'; targetArrow.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 22L2 6h20z" fill="#ffe060" stroke="#000" stroke-width="1.5"/></svg>'; $('dmg-layer').appendChild(targetArrow); }
-  targetArrow.style.display = '';
+  targeting = { side, cb, idx: Math.max(0, list.findIndex((o) => side === 'enemy' ? o.alive : true)) };
 }
-function closeTarget() { targeting = null; if (targetArrow) targetArrow.style.display = 'none'; }
+function closeTarget() { targeting = null; if (targetEl) targetEl.style.display = 'none'; if (targetRing) targetRing.visible = false; }
 function updateTargetArrow() {
-  if (!targeting || !battle || !targetArrow) return;
-  const list = targeting.side === 'enemy' ? battle.enemies : battle.allies;
-  const o = list[targeting.idx]; const h = o.kind === 'scorpion' ? 4.2 : o.kind === 'drone' ? 2.4 : 2.6;
-  const p = project(o.obj.position.x, h, o.obj.position.z); targetArrow.style.left = p.x + 'px'; targetArrow.style.top = p.y + 'px';
+  if (!targeting || !battle) { if (targetEl) targetEl.style.display = 'none'; if (targetRing) targetRing.visible = false; return; }
+  const list = targeting.side === 'enemy' ? battle.enemies : battle.allies, o = list[targeting.idx];
+  if (!targetEl) { targetEl = document.createElement('div'); targetEl.id = 'target-tag'; targetEl.innerHTML = '<span></span><i></i>'; $('dmg-layer').appendChild(targetEl); }
+  if (!targetRing || targetRing.parent !== sceneRoot) {
+    targetRing = mesh(new THREE.RingGeometry(0.82, 1.02, 40), new THREE.MeshBasicMaterial({ color: 0xffdd44, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }), 0, 0.06, 0, sceneRoot);
+    targetRing.rotation.x = -Math.PI / 2;
+  }
+  const p = topOf(o), name = targeting.side === 'enemy' ? foeName(o) : nm(o.id);
+  const cx = clamp(p.x, 72, window.innerWidth - 72);
+  targetEl.style.display = ''; targetEl.firstChild.textContent = name;
+  targetEl.style.left = cx + 'px'; targetEl.style.top = Math.max(p.y, 108) + 'px';
+  targetEl.lastChild.style.transform = 'translateX(' + (p.x - cx) + 'px)';
+  targetRing.visible = true; targetRing.position.set(o.obj.position.x, 0.06, o.obj.position.z);
+  targetRing.scale.setScalar((o.kind === 'warden' ? 2.4 : 0.85) * (1 + Math.sin(performance.now() / 140) * 0.06));
 }
+// one tap on a model picks it and confirms
 function battleTap(e) {
   if (!battle || battle.over) return;
   if (targeting) {
     const list = targeting.side === 'enemy' ? battle.enemies : battle.allies;
-    let best = -1, bd = 70;
-    list.forEach((o, i) => { if (targeting.side === 'enemy' && !o.alive) return; const p = project(o.obj.position.x, 1.2, o.obj.position.z); const d = Math.hypot(p.x - e.clientX, p.y - e.clientY); if (d < bd) { bd = d; best = i; } });
-    if (best >= 0 && best !== targeting.idx) { targeting.idx = best; audio.s('cursor'); return; }
-    const cb = targeting.cb, idx = targeting.idx; closeTarget(); cb(idx); return;
+    let best = -1, bd = 1e9;
+    list.forEach((o, i) => {
+      if (targeting.side === 'enemy' && !o.alive) return;
+      const a = topOf(o), b = project(o.obj.position.x, 0, o.obj.position.z);
+      const half = Math.max(38, (b.y - a.y) * (o.kind === 'warden' ? 0.75 : 0.4));
+      if (Math.abs(e.clientX - a.x) > half || e.clientY < a.y - 44 || e.clientY > b.y + 24) return;
+      const d = Math.hypot(e.clientX - b.x, e.clientY - (a.y + b.y) / 2);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best < 0) return;
+    const cb = targeting.cb; audio.s('ok'); closeTarget(); cb(best); return;
   }
   if (battle.sub) { $('b-sub').classList.add('hidden'); battle.sub = null; audio.s('cancel'); }
 }
@@ -965,21 +1025,24 @@ async function playerAction(kind, idx) {
   const home = new THREE.Vector3(a.x, 0, a.z);
   if (kind === 'attack' || kind === 'limit') {
     const e = B.enemies[idx];
-    const dest = new THREE.Vector3(e.obj.position.x + (a.x - e.obj.position.x) * 0.25, 0, e.obj.position.z + (e.kind === 'scorpion' ? 3.2 : 1.6));
+    const reach = e.kind === 'warden' ? 3.7 : 1.7, back = new THREE.Vector3(a.x - e.x, 0, a.z - e.z).normalize();
+    const dest = new THREE.Vector3(e.x + back.x * reach, 0, e.z + back.z * reach);
+    a.obj.rotation.y = Math.atan2(e.x - dest.x, e.z - dest.z);
     await tween(0.25, k => a.obj.position.lerpVectors(home, dest, k));
     const hits = kind === 'limit' ? (a.id === 'pooh' ? 1 : 3) : 1;
     if (kind === 'limit') { banner(limitName(a.id)); audio.s('limit'); p.limit = 0; B.zoom = { pos: e.obj.position.clone(), t: 0.9 }; }
     for (let h = 0; h < hits; h++) {
       audio.s(kind === 'limit' ? 'crit' : 'slash');
       const P = a.obj.userData.parts; if (P.armR) P.armR.rotation.x = -2.2;
-      spawnVfx('slash', e.obj.position.clone().add(new THREE.Vector3(0, e.kind === 'scorpion' ? 1.6 : 1.1, 0.6)));
+      spawnVfx('slash', e.obj.position.clone().add(new THREE.Vector3((a.x - e.x) * 0.12, e.kind === 'warden' ? 1.6 : 1.1, (a.z - e.z) * 0.12)));
       let dmg = Math.round(p.atk * (kind === 'limit' ? 1.3 : 1.0) * (0.9 + Math.random() * 0.2) * (a.id === 'pooh' && kind === 'limit' ? 3.2 : 1));
       if (opts.cheat) dmg *= 3;
       hurtEnemy(e, dmg, kind === 'limit');
       await sleep(260);
       if (P.armR) P.armR.rotation.x = 0;
     }
-    await tween(0.25, k => a.obj.position.lerpVectors(dest, home, k));
+    await tween(0.25, k => { a.obj.position.lerpVectors(dest, home, k); a.obj.position.y = Math.sin(k * Math.PI) * 0.7; });
+    a.obj.rotation.y = a.yaw;
     if (kind !== 'limit') p.limit = Math.min(100, p.limit + 14);
     await bossCounterCheck(e, a);
   } else if (kind === 'bolt' || kind === 'fire') {
@@ -988,7 +1051,7 @@ async function playerAction(kind, idx) {
     B.zoom = { pos: e.obj.position.clone(), t: 0.8 };
     spawnVfx(kind, e.obj.position.clone());
     await sleep(300);
-    let dmg = Math.round(p.mag * (kind === 'bolt' && e.kind === 'scorpion' ? 3.4 : 2.6) * (0.9 + Math.random() * 0.2));
+    let dmg = Math.round(p.mag * (kind === 'bolt' && e.kind === 'warden' ? 3.4 : 2.6) * (0.9 + Math.random() * 0.2));
     if (opts.cheat) dmg *= 3;
     hurtEnemy(e, dmg, false);
     p.limit = Math.min(100, p.limit + 10);
@@ -1011,14 +1074,15 @@ async function playerAction(kind, idx) {
 function limitName(id) { return id === 'asmon' ? t('crossSlash') : id === 'pinco' ? t('pantherRush') : id === 'pooh' ? t('blastCharge') : t('megaBeam'); }
 function hurtEnemy(e, dmg, crit) {
   if (!e.alive) return;
-  e.hp -= dmg; dmgNum(e.obj, dmg, crit ? 'crit' : '', e.kind === 'scorpion' ? 3.4 : 2.4);
+  e.hp -= dmg; dmgNum(e.obj, dmg, crit ? 'crit' : '', e.kind === 'warden' ? 3.4 : 2.4);
   e.flash = 0.2;
   if (e.hp <= 0) { e.hp = 0; e.alive = false; e.dying = 0.8; }
 }
 async function bossCounterCheck(e, a) {
-  if (e.kind !== 'scorpion' || !e.alive || !e.tailUp) return;
+  if (e.kind !== 'warden' || !e.alive || !e.tailUp) return;
   banner(t('counter'), 1000); audio.s('laser');
-  const from = e.obj.position.clone().add(new THREE.Vector3(0, 4.5, -1));
+  e.obj.updateMatrixWorld(true);
+  const from = e.obj.userData.parts.muzzle.getWorldPosition(new THREE.Vector3());
   const beam = spawnVfx('laser', new THREE.Vector3());
   const to = a.obj.position.clone().add(new THREE.Vector3(0, 1, 0));
   const mid = from.clone().add(to).multiplyScalar(0.5); beam.position.copy(mid);
@@ -1043,7 +1107,7 @@ async function enemyTurn(e) {
   const targets = B.allies.filter(a => a.p.hp > 0);
   if (!targets.length) { B.busy = false; return; }
   const a = targets[Math.floor(Math.random() * targets.length)];
-  if (e.kind === 'scorpion') {
+  if (e.kind === 'warden') {
     e.turns = (e.turns || 0) + 1;
     if (!e.tailUp && e.turns % 3 === 0) {
       e.tailUp = true; e.tailTimer = 0; audio.s('alarm');
@@ -1063,13 +1127,15 @@ async function enemyTurn(e) {
   }
   const home = e.obj.position.clone();
   if (e.kind !== 'drone') {
-    const dest = a.obj.position.clone().add(new THREE.Vector3(0, 0, e.kind === 'scorpion' ? -3.0 : -1.5));
+    const gap = new THREE.Vector3(e.x - a.x, 0, e.z - a.z).normalize().multiplyScalar(e.kind === 'warden' ? 3.4 : 1.5);
+    const dest = a.obj.position.clone().add(gap);
+    e.moving = true; e.obj.rotation.y = Math.atan2(a.x - dest.x, a.z - dest.z);
     await tween(0.25, k => e.obj.position.lerpVectors(home, dest, k));
   } else { audio.s('laser'); }
   hurtAlly(a, Math.round(e.atk * (0.85 + Math.random() * 0.3)));
   await sleep(300);
   if (e.kind !== 'drone') await tween(0.25, k => e.obj.position.lerpVectors(e.obj.position.clone(), home, k));
-  e.obj.position.copy(home);
+  e.obj.position.copy(home); e.moving = false; e.obj.rotation.y = e.yaw;
   e.atb = 0; B.busy = false;
   checkBattleEnd();
 }
@@ -1113,6 +1179,37 @@ async function loseBattle() {
   };
 }
 
+const camDir = new THREE.Vector3(), camMid = new THREE.Vector3();
+// fit every actor between the top banner and the command windows, at any aspect
+function frameBattle(time) {
+  const B = battle, W = window.innerWidth, H = window.innerHeight, portrait = W < H;
+  const intro = clamp(B.intro / 1.6, 0, 1);
+  const az = (portrait ? -0.86 : -0.82) + Math.sin(time * 0.22) * 0.045 + intro * 0.9;
+  const pitch = (portrait ? 0.56 : 0.3) + intro * 0.2;
+  camDir.set(Math.sin(az) * Math.cos(pitch), Math.sin(pitch), Math.cos(az) * Math.cos(pitch));
+  const pts = [...B.enemies, ...B.allies].flatMap((u) => u.pts);
+  new THREE.Box3().setFromPoints(pts).getCenter(camMid);
+  const hud = $('b-bottom').getBoundingClientRect().top || H * 0.75;
+  const safe = { l: 8, r: W - 8, t: portrait ? 138 : 62, b: hud - 8 };
+  camera.fov = portrait ? 40 : 34; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  let dist = 20, cx = W / 2, cy = H / 2;
+  for (let i = 0; i < 6; i++) {
+    camera.position.copy(camMid).addScaledVector(camDir, dist); camera.lookAt(camMid); camera.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const q of pts) { const p = project(q.x, q.y, q.z); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+    if (i < 5) dist *= Math.max((x1 - x0) / (safe.r - safe.l), (y1 - y0) / (safe.b - safe.t));
+  }
+  B.safe = safe;
+  const z = B.zoom && B.zoom.t > 0 ? Math.min(1, B.zoom.t * 3) : 0;
+  if (z) { // close-up cut for spells and limit breaks
+    const at = B.zoom.pos.clone(); at.y += 1.2;
+    camera.position.copy(at).addScaledVector(camDir, dist * (1 - 0.45 * z)); camera.lookAt(at); cx = W / 2; cy = H / 2;
+  }
+  if (sceneRoot.fog) { sceneRoot.fog.near = dist + 3; sceneRoot.fog.far = dist + 48; }
+  camera.setViewOffset(W, H, cx - (safe.l + safe.r) / 2, cy - (safe.t + safe.b) / 2, W, H);
+  camera.updateMatrixWorld();
+}
 function updateBattle(dt, time) {
   const B = battle; if (!B) return;
   B.time += dt;
@@ -1133,7 +1230,7 @@ function updateBattle(dt, time) {
     if (!B.busy) {
       for (const e of B.enemies) {
         if (!e.alive) continue;
-        e.atb += dt * spd * (e.kind === 'scorpion' ? 11 : 13);
+        e.atb += dt * spd * (e.kind === 'warden' ? 11 : 13);
         if (e.atb >= 100) { e.atb = 100; enemyTurn(e); break; }
       }
     }
@@ -1143,34 +1240,29 @@ function updateBattle(dt, time) {
   const bars = $('b-party').querySelectorAll('.bar.atb i'); B.allies.forEach((a, i) => { if (bars[i]) bars[i].style.width = a.atb + '%'; });
   for (const e of B.enemies) {
     const P = e.obj.userData.parts;
-    if (e.kind === 'scorpion') {
-      const target = e.tailUp ? 0.35 : -0.9;
+    if (e.kind === 'warden') {
+      const target = e.tailUp ? -0.75 : 0.12;
       P.tail.rotation.x = lerp(P.tail.rotation.x, target, Math.min(1, dt * 3));
+      P.muzzle.scale.setScalar(e.tailUp ? 1.5 + Math.sin(time * 12) * 0.35 : 1);
       if (e.tailUp && !paused) { e.tailTimer = (e.tailTimer || 0) + dt; if (e.tailTimer > 9) { e.tailUp = false; banner(t('tailDown'), 1000); } }
     }
     if (e.dying !== undefined && e.dying > 0) { e.dying -= dt; e.obj.rotation.z = (0.8 - e.dying) * 1.6; e.obj.position.y = -Math.max(0, 0.8 - e.dying) * 1.5; if (e.dying <= 0) e.obj.visible = false; }
-    if (e.flash > 0) { e.flash -= dt; e.obj.position.x = e.x + Math.sin(time * 60) * 0.08; } else if (e.alive) e.obj.position.x = e.x;
+    if (e.flash > 0) { e.flash -= dt; if (!e.moving) e.obj.position.x = e.x + Math.sin(time * 60) * 0.08; } else if (e.alive && !e.moving) e.obj.position.x = e.x;
     if (e.alive) animateChar(e.obj, time, false, dt);
   }
   B.allies.forEach((a, i) => {
     animateChar(a.obj, time + i, false, dt);
     if (a.victory) { a.obj.userData.parts.body.position.y = Math.abs(Math.sin(time * 5)) * 0.25; }
     if (a.p.hp <= 0) a.obj.rotation.x = lerp(a.obj.rotation.x, -Math.PI / 2.2, dt * 5);
-    a.obj.position.z = a.hit > 0 ? a.z + Math.sin(time * 50) * 0.08 : a.z;
+    if (!a.obj.userData.attacking) a.obj.position.z = a.hit > 0 ? a.z + Math.sin(time * 50) * 0.08 : a.z;
     if (a.hit > 0) a.hit -= dt;
     a.obj.userData.parts.body.rotation.x = a.defending ? 0.25 : 0;
   });
-  for (const an of B.anims || []) if (an.spin) an.obj.rotation.y += an.spin * dt;
+  for (const an of B.anims || []) { if (an.tick) an.tick(dt); else if (an.spin) an.obj.rotation.y += an.spin * dt; }
   for (const v of B.vfx) { v.life += dt; const k = v.life / v.dur; v.g.scale.setScalar(1 + k * 0.6); v.g.traverse(o => { if (o.material && o.material.transparent) o.material.opacity = Math.max(0, 0.9 * (1 - k)); }); if (k >= 1) sceneRoot.remove(v.g); }
   B.vfx = B.vfx.filter(v => v.life < v.dur);
-  const intro = clamp(B.intro / 1.6, 0, 1);
-  const ang = intro * 1.4 + Math.sin(time * 0.25) * 0.08;
-  let dist = camera.aspect < 0.8 ? 15 : 12;
-  const look = new THREE.Vector3(0, 1.2, -0.5);
-  if (B.zoom && B.zoom.t > 0) { B.zoom.t -= dt; dist *= 0.72; look.lerp(B.zoom.pos, 0.6); }
-  camera.position.set(Math.sin(ang) * dist * 0.9 + 3.5 * (1 - intro), 6.5 + intro * 4, Math.cos(ang) * dist);
-  look.y -= camera.aspect < 1 ? 2.2 : 3.2;
-  camera.lookAt(look);
+  if (B.zoom && B.zoom.t > 0) B.zoom.t -= dt;
+  frameBattle(time);
   updateTargetArrow();
 }
 
@@ -1194,6 +1286,9 @@ async function checkUpdate() {
     if (d && d.build && d.build !== BUILD_VER) { const b = $('update-banner'); b.textContent = t('updateBanner'); b.classList.remove('hidden'); b.onclick = () => location.reload(); } } catch {}
 }
 
+window.__framing = () => battle && { safe: battle.safe, units: [...battle.enemies, ...battle.allies].map((u) => { const q = u.pts.map((v) => project(v.x, v.y, v.z)); return [u.kind || u.id, Math.min(...q.map(p => p.x)) | 0, Math.max(...q.map(p => p.x)) | 0, Math.min(...q.map(p => p.y)) | 0, Math.max(...q.map(p => p.y)) | 0]; }) };
+window.__facing = () => { const B = battle; if (!B) return null; const c = (l) => l.reduce((v, u) => v.add(u.obj.position), new THREE.Vector3()).divideScalar(l.length); const dot = (u, to) => { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(u.obj.quaternion); const d = to.clone().sub(u.obj.position).setY(0).normalize(); return +f.setY(0).normalize().dot(d).toFixed(2); }; return { allies: B.allies.map((a) => dot(a, c(B.enemies))), enemies: B.enemies.map((e) => dot(e, c(B.allies))) }; };
+window.__heading = () => ({ lead: +player.rotation.y.toFixed(2), followers: followers.map((f) => +f.obj.rotation.y.toFixed(2)) });
 window.__cam = () => ({ p: camera.position.toArray().map(v=>+v.toFixed(1)), fov: camera.fov, kids: sceneRoot.children.length });
 window.LV7 = {
   get state() { return S; }, get mode() { return mode; }, get battle() { return battle; },
@@ -1207,7 +1302,7 @@ window.LV7 = {
   talk(id) { talkNpc(id); },
   advance() { advanceDialogue(); },
   setLimit() { for (const p of Object.values(S.party)) p.limit = 100; if (battle) updateBattleUI(); },
-  tailUp() { if (battle) { const e = battle.enemies.find(e => e.kind === 'scorpion'); if (e) { e.tailUp = true; e.tailTimer = 0; } } },
+  tailUp() { if (battle) { const e = battle.enemies.find(e => e.kind === 'warden'); if (e) { e.tailUp = true; e.tailTimer = 0; } } },
   useInter(i = 0) { useInter(field.content.inter[i]); },
   inters() { return field.content.inter.map(i => i.type + ':' + i.id); },
 };

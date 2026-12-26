@@ -1,11 +1,13 @@
 import * as THREE from '../vendor/three.module.js';
-import { M, EM, mesh, box, cyl, sph } from './models.js';
+import { M, EM, mesh, box, cyl, sph } from './models.js?v=2.0.0';
 
 // Procedural canvas textures for crisp industrial detail (no AI art)
 function canvasTex(w, h, draw, rx = 1, ry = 1) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-  t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const k = 3; // draw at 3x for crisp detail on retina phones, then weather it
+  const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const g = c.getContext('2d'); g.scale(k, k); draw(g, w, h);
+  for (let i = 0; i < w * h / 14; i++) { g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.12)'; g.fillRect(Math.random() * w, Math.random() * h, Math.random() * 1.4, Math.random() * 1.4); }
+  for (let i = 0; i < 9; i++) { const x = Math.random() * w, y = Math.random() * h, l = 5 + Math.random() * h * 0.3, gr = g.createLinearGradient(x, y, x, y + l); gr.addColorStop(0, 'rgba(95,52,22,0.32)'); gr.addColorStop(1, 'rgba(95,52,22,0)'); g.fillStyle = gr; g.fillRect(x, y, 1 + Math.random() * 2, l); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export const TEX = {
   plate: canvasTex(128, 128, (g, w, h) => {
@@ -44,7 +46,42 @@ export const TEX = {
     for (let y = 0; y < h; y += 16) for (let x = (y / 16) % 2 ? -16 : 0; x < w; x += 32) g.fillRect(x + 1, y + 1, 30, 14);
   }),
 };
-function lam(map, color = 0xffffff, rx, ry) { const m = map.clone(); m.needsUpdate = true; if (rx) m.repeat.set(rx, ry); return new THREE.MeshLambertMaterial({ map: m, color }); }
+function lam(map, color = 0xffffff, rx, ry) { const m = map.clone(); m.needsUpdate = true; if (rx) m.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: m, bumpMap: m, bumpScale: 2.2, color, roughness: 0.62, metalness: 0.22 }); }
+
+function sidingTex() {
+  return canvasTex(128, 64, (g, w, h) => {
+    g.fillStyle = '#7a3430'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, 0, 1.5, h); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(x + 1.5, 0, 1, h); }
+    g.fillStyle = '#c8a04a'; g.fillRect(0, h - 14, w, 3); g.fillStyle = '#33363d'; g.fillRect(0, 0, w, 7);
+    g.fillStyle = '#d8c9a0'; for (let x = 4; x < w; x += 8) { g.fillRect(x, 3, 1.5, 1.5); g.fillRect(x, h - 6, 1.5, 1.5); }
+  });
+}
+
+// ---------- atmosphere ----------
+const beamTex = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128); return new THREE.CanvasTexture(c); })();
+export function lightShaft(p, x, y, z, color, h = 5, r = 1.6, opacity = 0.22) {
+  return mesh(new THREE.CylinderGeometry(0.12, r, h, 20, 1, true), new THREE.MeshBasicMaterial({ map: beamTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), x, y - h / 2, z, p);
+}
+export function motes(p, anim, color, n = 140, spread = 24, height = 9) {
+  const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * spread, Math.random() * height, (Math.random() - 0.5) * spread], i * 3);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.09, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pts.frustumCulled = false; p.add(pts);
+  anim.push({ obj: pts, tick: (dt) => { for (let i = 1; i < n * 3; i += 3) { pos[i] += dt * (0.25 + (i % 7) * 0.07); if (pos[i] > height) pos[i] = 0; } geo.attributes.position.needsUpdate = true; } });
+}
+// reactor heart: plasma column inside counter-spinning containment rings
+export function reactorCore(p, anim, x, y, z) {
+  const add = (r, o) => mesh(new THREE.CylinderGeometry(r, r, 18, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x55ffc0, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }), x, y + 4, z, p);
+  add(0.22, 0.55); add(0.6, 0.16); add(1.2, 0.06);
+  for (let i = 0; i < 3; i++) {
+    const tilt = new THREE.Group(); tilt.position.set(x, y, z); tilt.rotation.x = Math.PI / 2 + (i - 1) * 0.42; p.add(tilt);
+    const ring = new THREE.Group(); tilt.add(ring);
+    const r = 2.5 + i * 0.55;
+    mesh(new THREE.TorusGeometry(r, 0.13, 10, 56), new THREE.MeshStandardMaterial({ color: 0x8a7444, metalness: 0.8, roughness: 0.35 }), 0, 0, 0, ring);
+    for (let k = 0; k < 8; k++) box(0.34, 0.34, 0.34, EM(0x7dffd0, 0x22ee99, 1.4), Math.cos(k / 8 * 6.283) * r, Math.sin(k / 8 * 6.283) * r, 0, ring);
+    anim.push({ obj: ring, tick: (dt) => { ring.rotation.z += dt * (i % 2 ? -0.7 : 0.5); } });
+  }
+}
 
 export function skyDome(top, bottom) {
   const geo = new THREE.SphereGeometry(120, 16, 12);
@@ -152,20 +189,32 @@ export function buildStation() {
   const train = new THREE.Group(); g.add(train); train.position.set(0, 0, -7);
   for (let i = 0; i < 3; i++) {
     const cx = -4 + i * 7.2;
-    const car = box(6.8, 3.2, 3.2, M(0x5a2a2a), cx, 1.0, 0, train);
+    const car = box(6.8, 3.2, 3.2, lam(sidingTex(), 0xffffff, 3, 1), cx, 1.0, 0, train);
+    for (const bx of [-2.2, 2.2]) box(2.0, 0.35, 2.7, M(0x23262b, { metalness: 0.6 }), cx + bx, -0.65, 0, train);
+    box(5.6, 0.22, 1.6, M(0x4a515a, { metalness: 0.6 }), cx, 3.1, 0, train);
     box(6.9, 0.5, 3.3, M(0x2c2f36), cx, 2.75, 0, train); // roof
     box(6.85, 0.25, 3.25, M(0xc9a24a), cx, 0.1, 0, train);
     for (let w = 0; w < 4; w++) box(1.0, 0.9, 0.05, EM(0xffd58a, 0xffb050, 0.8), cx - 2.4 + w * 1.6, 1.5, 1.62, train);
     box(0.9, 2.2, 0.06, M(0x3a1c1c), cx + 2.9, 0.8, 1.62, train);
     for (const wx of [-2.2, 2.2]) for (const wz of [-1.1, 1.1]) { const wh = cyl(0.5, 0.5, 0.2, 10, M(0x15171a), cx + wx, -0.9, wz, train); wh.rotation.x = Math.PI / 2; }
   }
+  { // engine nose with headlamps and cow-catcher
+    const nose = box(1.6, 2.5, 3.0, M(0x3a3f49, { metalness: 0.65, roughness: 0.4 }), 14.6, 0.75, 0, train);
+    const slope = box(1.2, 1.1, 3.0, M(0x6a2c28, { metalness: 0.5 }), 14.45, 2.2, 0, train); slope.rotation.z = -0.55;
+    for (const wz of [-0.9, 0.9]) { sph(0.2, EM(0xfff2c0, 0xffdd88, 2.2), 15.42, 1.2, wz, train, 8); const sh = lightShaft(train, 18.4, 4.2, wz, 0xffe6a0, 6, 0.9, 0.2); sh.position.set(18.4, 1.2, wz); sh.rotation.z = Math.PI / 2; }
+    const guard = box(0.8, 0.6, 3.2, lam(TEX.hazard, 0xffffff, 3, 1), 15.3, -0.35, 0, train); guard.rotation.z = 0.5;
+  }
+  // overhead steel truss and lamp light
+  for (const z of [-4.0]) { box(24, 0.16, 0.16, M(0x55626c, { metalness: 0.6 }), 0, 5.05, z, g); box(24, 0.12, 0.12, M(0x55626c, { metalness: 0.6 }), 0, 4.45, z, g); for (let x = -11.5; x < 12; x += 1) { const d = box(0.07, 0.82, 0.07, M(0x46525b), x, 4.75, z, g); d.rotation.z = (Math.round(x) % 2 ? 0.7 : -0.7); } }
+  for (const x of [-7, 0, 7]) lightShaft(g, x, 4.75, -3.7, 0xffb860, 4.7, 1.9, 0.18);
+  motes(g, anim, 0x66ffc8, 70, 30, 8);
   // station roof & pillars
-  for (const x of [-10, -3.5, 3.5, 10]) { box(0.45, 5, 0.45, M(0x3b4750), x, 2.5, 3.6, g); box(0.7, 0.3, 0.7, M(0x2a333a), x, 0.15, 3.6, g); }
+  for (const x of [-10, -3.5, 3.5, 10]) { box(0.45, 5, 0.45, M(0x3b4750), x, 2.5, -4.0, g); box(0.7, 0.3, 0.7, M(0x2a333a), x, 0.15, -4.0, g); }
   // roof: open glass canopy strips (kept thin so the camera above never gets blocked)
-  for (const x of [-7, 0, 7]) lamp(g, x, 4.85, 1.2, 0xffc070);
+  for (const x of [-7, 0, 7]) lamp(g, x, 4.85, -3.9, 0xffc070);
   // sign
   const signTex = canvasTex(256, 64, (gg) => { gg.fillStyle = '#0b2a4a'; gg.fillRect(0, 0, 256, 64); gg.strokeStyle = '#d8e4ee'; gg.lineWidth = 4; gg.strokeRect(3, 3, 250, 58); gg.fillStyle = '#ffffff'; gg.font = 'bold 30px sans-serif'; gg.textAlign = 'center'; gg.fillText('SECTOR 1', 128, 42); });
-  const sign = mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }), -6.2, 3.3, 4.25, g); box(0.1, 1.2, 0.1, M(0x22282d), -7.4, 4.4, 4.3, g); box(0.1, 1.2, 0.1, M(0x22282d), -5.0, 4.4, 4.3, g);
+  const sign = mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }), -6.2, 3.6, -3.75, g); box(0.1, 1.2, 0.1, M(0x22282d), -7.4, 4.5, -3.8, g); box(0.1, 1.2, 0.1, M(0x22282d), -5.0, 4.5, -3.8, g);
   // benches, crates
   box(2.2, 0.12, 0.6, M(0x6b4a2e), -7, 0.5, 2.6, g); for (const x of [-7.9, -6.1]) box(0.1, 0.5, 0.5, M(0x333), x, 0.25, 2.6, g);
   box(0.9, 0.9, 0.9, M(0x6e5a3a), 8.5, 0.45, 3.2, g); box(0.8, 0.8, 0.8, M(0x5e4c30), 9.4, 0.4, 3.4, g);
@@ -216,6 +265,9 @@ export function buildGate() {
   for (const x of [-6, 6]) lamp(g, x, 6, -7.6, 0xffb347);
   for (const x of [-8, 8]) { box(1.2, 1.2, 1.2, M(0x6e5a3a), x, 0.6, 5, g); }
   steam.push(new THREE.Vector3(-5, 0.2, -6)); steam.push(new THREE.Vector3(6, 0.2, 2));
+  for (const x of [-6, 6]) lightShaft(g, x, 5.9, -7.3, 0xffb860, 5.9, 2.2, 0.22);
+  for (const x of [-9.3, 9.3]) { pipe(g, x, 0.5, -1, 15, 0.32, 'z', 0x7a5636); pipe(g, x, 1.2, -1, 15, 0.18, 'z', 0x4f6a70); for (let z = -6; z <= 6; z += 3) box(0.8, 1.6, 0.25, M(0x313b42, { metalness: 0.6 }), x, 0.8, z, g); }
+  motes(g, anim, 0x66ffc8, 90, 22, 9);
   const key = new THREE.DirectionalLight(0xbfd4ff, 1.2); key.position.set(5, 12, 8); g.add(key);
   g.add(new THREE.HemisphereLight(0x6f9fbf, 0x202830, 1.0));
   const gl = new THREE.PointLight(0x55ffaa, 20, 18); gl.position.set(0, 12, -8); g.add(gl);
@@ -251,6 +303,8 @@ export function buildHall() {
   
   for (let z = -10; z <= 10; z += 5) box(10, 0.02, 0.6, lam(TEX.hazard, 0xffffff, 12, 1), 0, 0.01, z + 2.5, g);
   steam.push(new THREE.Vector3(-4.2, 0.2, 6));
+  for (let z = -12; z <= 12; z += 6) { lightShaft(g, 0, 5.7, z, 0x9fe8ff, 5.7, 2.1, 0.13); for (const s of [-1, 1]) { box(0.35, 6, 0.5, M(0x3d4a54, { metalness: 0.6 }), s * 4.8, 3, z + 3, g); box(0.06, 0.1, 3.6, EM(0x44ffaa, 0x22dd77, 1.3), s * 4.86, 1.5, z, g); } box(10, 0.3, 0.4, M(0x33404a, { metalness: 0.6 }), 0, 5.7, z + 3, g); }
+  motes(g, anim, 0x9fe8ff, 50, 9, 5);
   g.add(new THREE.HemisphereLight(0x9fd0e0, 0x202830, 1.1));
   const key = new THREE.DirectionalLight(0xcfe6ff, 1.0); key.position.set(3, 10, 6); g.add(key);
   return { group: g, anim, steam, fog: [0x0a1820, 18, 45], lasers,
@@ -328,6 +382,9 @@ export function buildCatwalk(core = false) {
     lowerWorks(g, 13.6, -2.6);
     steam.push(new THREE.Vector3(-5, 0, 0)); steam.push(new THREE.Vector3(5.5, 0, -3));
   }
+  motes(g, anim, 0x7dffc0, 200, 30, 11);
+  if (core) { reactorCore(g, anim, 0, 3.2, -6.5); lightShaft(g, 0, 11, -6.5, 0x66ffbb, 11, 4, 0.16); }
+  else { reactorCore(g, anim, 0, -3, -14); for (const [x, z] of [[-5, -4], [6, 3]]) lightShaft(g, x, 8, z, 0x55ffaa, 16, 2.4, 0.14); }
   const mk = new THREE.PointLight(0x44ffaa, 80, 40); mk.position.set(0, core ? 4 : -6, core ? -6 : 0); g.add(mk);
   g.add(new THREE.HemisphereLight(0x66ccaa, 0x0a2018, 0.9));
   const key = new THREE.DirectionalLight(0xbfe0ff, 0.8); key.position.set(4, 12, 10); g.add(key);
@@ -346,15 +403,23 @@ export function buildBattleArena(kind) {
     const fl = mesh(new THREE.CircleGeometry(16, 24), lam(TEX.concrete, 0xffffff, 6, 6), 0, 0, 0, g); fl.rotation.x = -Math.PI / 2;
     box(30, 3, 3.2, M(0x5a2a2a), 0, 1.5, -9, g);
     for (let w = 0; w < 10; w++) box(1.2, 0.9, 0.05, EM(0xffd58a, 0xffb050, 0.8), -13 + w * 2.8, 2.0, -7.35, g);
+    box(30, 3.1, 3.1, lam(sidingTex(), 0xffffff, 12, 1), 0, 1.5, -9.1, g); box(30, 0.35, 3.4, M(0x2c2f36, { metalness: 0.6 }), 0, 3.2, -9, g);
+    for (let w = 0; w < 10; w++) box(1.2, 0.9, 0.05, EM(0xffd58a, 0xffb050, 0.8), -13 + w * 2.8, 2.0, -7.45, g);
+    const strip = mesh(new THREE.PlaneGeometry(30, 0.5), lam(TEX.hazard, 0xffffff, 30, 1), 0, 0.01, -6.4, g); strip.rotation.x = -Math.PI / 2;
+    for (const x of [-8, 7]) { box(0.35, 6, 0.35, M(0x46525b, { metalness: 0.6 }), x, 3, -5.6, g); lamp(g, x, 6, -5.2, 0xffb860); lightShaft(g, x, 5.9, -5.2, 0xffb860, 5.9, 2.4, 0.22); }
+    motes(g, anim, 0x66ffc8, 80, 24, 8);
   } else if (kind === 'hall') {
     const fl = mesh(new THREE.CircleGeometry(16, 24), lam(TEX.plate, 0xb8c0c6, 6, 6), 0, 0, 0, g); fl.rotation.x = -Math.PI / 2;
     const wall = cyl(15, 15, 14, 16, lam(TEX.wall, 0xffffff, 10, 2), 0, 7, 0, g); wall.material.side = THREE.BackSide;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; lamp(g, Math.cos(a) * 12, 6, Math.sin(a) * 12, 0x9fe8ff); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; if (-0.75 * Math.cos(a) + 0.66 * Math.sin(a) > 0) continue; lamp(g, Math.cos(a) * 12, 6, Math.sin(a) * 12, 0x9fe8ff); lightShaft(g, Math.cos(a) * 11, 6, Math.sin(a) * 11, 0x9fe8ff, 6, 2, 0.13); }
+    for (const y of [0.4]) { const r = mesh(new THREE.TorusGeometry(14.5, 0.3, 8, 48), M(0x7a5636, { metalness: 0.6 }), 0, y, 0, g); r.rotation.x = Math.PI / 2; }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; if (-0.75 * Math.cos(a) + 0.66 * Math.sin(a) > 0.1) continue; box(0.6, 8, 0.6, M(0x313d46, { metalness: 0.6 }), Math.cos(a) * 14, 4, Math.sin(a) * 14, g); box(0.1, 3, 0.1, EM(0x44ffaa, 0x22dd77, 1.2), Math.cos(a + 0.19) * 14.3, 2.4, Math.sin(a + 0.19) * 14.3, g); }
+    motes(g, anim, 0x9fe8ff, 60, 20, 7);
   } else {
     g.add(skyDome(0x010a08, 0x06301f));
     const wall = cyl(18, 18, 30, 16, lam(TEX.wall, 0x99aaaa, 12, 4), 0, 5, 0, g); wall.material.side = THREE.BackSide;
     const fl = cyl(13, 13.5, 0.4, 20, lam(TEX.grate, 0xd0d8dc, 8, 8), 0, -0.2, 0, g);
-    const pool = mesh(new THREE.RingGeometry(13.5, 20, 24), EM(0x22cc77, 0x11aa55, 0.9), 0, -3, 0, g); pool.rotation.x = -Math.PI / 2;
+    const pool = mesh(new THREE.RingGeometry(13.5, 20, 24), EM(0x0d5a3a, 0x07402a, 0.7), 0, -3, 0, g); pool.rotation.x = -Math.PI / 2;
     if (kind === 'core') {
       cyl(2.4, 2.8, 1.2, 10, M(0x3a4a50), 0, 0.6, -9, g);
       const c = mesh(new THREE.OctahedronGeometry(1.8, 0), new THREE.MeshPhongMaterial({ color: 0x66ffbb, emissive: 0x22ee88, emissiveIntensity: 1, transparent: true, opacity: 0.88, flatShading: true }), 0, 3.2, -9, g); c.scale.y = 1.6; anim.push({ obj: c, spin: 0.4 });
@@ -362,9 +427,13 @@ export function buildBattleArena(kind) {
       cyl(3, 3.4, 26, 12, M(0x33444a), 0, 8, -12, g);
     }
     const mk = new THREE.PointLight(0x44ffaa, 90, 40); mk.position.set(0, 5, -6); g.add(mk);
+    reactorCore(g, anim, 0, 3.2, -10); motes(g, anim, 0x7dffc0, 170, 24, 9);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; railing(g, Math.cos(a) * 12.4, Math.sin(a) * 12.4, Math.cos(a + 0.262) * 12.4, Math.sin(a + 0.262) * 12.4); }
+    const hz = mesh(new THREE.RingGeometry(11.7, 12.2, 48), M(0xc99b22), 0, 0.02, 0, g); hz.rotation.x = -Math.PI / 2;
   }
   g.add(new THREE.HemisphereLight(0xa0d0e0, 0x20302a, 1.2));
   const key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(5, 12, 8); g.add(key);
-  const rim = new THREE.DirectionalLight(0x88bbff, 0.6); rim.position.set(-6, 6, -8); g.add(rim);
+  const rim = new THREE.DirectionalLight(0x88bbff, 0.9); rim.position.set(6, 6, -8); g.add(rim);
+  const fill = new THREE.DirectionalLight(0xffe2c4, 1.3); fill.position.set(-8, 7, 6); g.add(fill);
   return { group: g, anim, fog: kind === 'station' ? [0x0a1a26, 22, 60] : [0x06241a, 20, 50] };
 }
