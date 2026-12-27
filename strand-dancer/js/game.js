@@ -1,10 +1,10 @@
 import * as THREE from '../vendor/three.module.js';
-import { buildWorld, Batch, cx, gy, tangent, ZONES, END } from './world.js?v=1.1.0';
-import { RIDERS, makeRider, DECK_Y } from './riders.js?v=1.1.0';
-import * as A from './audio.js?v=1.1.0';
-import { STR } from './i18n.js?v=1.1.0';
+import { buildWorld, Batch, cx, gy, tangent, ZONES, END } from './world.js?v=1.1.1';
+import { RIDERS, makeRider, DECK_Y } from './riders.js?v=1.1.1';
+import * as A from './audio.js?v=1.1.1';
+import { STR } from './i18n.js?v=1.1.1';
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const $ = (id) => document.getElementById(id);
 const PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -115,90 +115,145 @@ const DANCE = {
   ul: ['180 Step', '180ステップ', 220, 0.65, 0, 0], ur: ['180 Step', '180ステップ', 220, 0.65, 0, 0], dl: ['G-Turn', 'Gターン', 360, 0.9, 0, 0], dr: ['G-Turn', 'Gターン', 360, 0.9, 0, 0]
 };
 const FREE = {
-  n: ['Pop Shuvit', 'ポップショービット', 280, 0.62, 0.44, 0.28, 'shuv'], u: ['No-Comply 180', 'ノーコンプライ180', 420, 0.78, 0.32, 0.28, 'nocomply'], d: ['Tiger Claw', 'タイガークロー', 650, 1.0, 0.45, 0, 'claw'], l: ['Aero Grab', 'エアログラブ', 520, 0.86, 1.0, 1, 'grab'], r: ['Ghost Ride Kickflip', 'ゴーストライドフリップ', 600, 0.92, 0.75, 0.22, 'flip'],
-  ul: ['Bigspin', 'ビッグスピン', 560, 0.82, 0.58, 0.45, 'bigspin'], ur: ['Bigspin', 'ビッグスピン', 560, 0.82, 0.58, 0.45, 'bigspin'], dl: ['Hippie Jump', 'ヒッピージャンプ', 340, 0.74, 1.2, 0, 'hippie'], dr: ['Hippie Jump', 'ヒッピージャンプ', 340, 0.74, 1.2, 0, 'hippie']
+  n: ['Pop Shuvit', 'ポップショービット', 280, 0.62, 0.28, 0.48, 'shuv'], u: ['No-Comply 180', 'ノーコンプライ180', 420, 0.78, 0.22, 0.55, 'nocomply'], d: ['Tiger Claw', 'タイガークロー', 650, 1.0, 0.16, 0, 'claw'], l: ['Aero Grab', 'エアログラブ', 520, 0.86, 0.30, 0.92, 'grab'], r: ['Ghost Ride Kickflip', 'ゴーストライドフリップ', 600, 0.92, 0.28, 0.58, 'flip'],
+  ul: ['Bigspin', 'ビッグスピン', 560, 0.82, 0.28, 0.52, 'bigspin'], ur: ['Bigspin', 'ビッグスピン', 560, 0.82, 0.28, 0.52, 'bigspin'], dl: ['Hippie Jump', 'ヒッピージャンプ', 340, 0.74, 0.30, 0, 'hippie'], dr: ['Hippie Jump', 'ヒッピージャンプ', 340, 0.74, 0.30, 0, 'hippie']
 };
 const SPEC = {
-  n: ['Golden Hour Pirouette', 'ゴールデンアワー・ピルエット', 1800, 1.45, 0.9, 0.9, 'gold'], u: ['Pier 360 Tiger Claw', '桟橋360タイガークロー', 2400, 1.55, 1.35, 0, 'pierclaw'],
-  l: ['Venice Ghost Ride', 'ベニス・ゴーストライド', 2000, 1.5, 0.5, 0, 'ghost'], d: ['Muscle Beach Boardwalk', 'マッスルビーチ・ウォーク', 2000, 1.75, 0, 0, 'muscle']
+  n: ['Golden Hour Pirouette', 'ゴールデンアワー・ピルエット', 1800, 1.45, 0.24, 0.92, 'gold'], u: ['Pier 360 Tiger Claw', '桟橋360タイガークロー', 2400, 1.55, 0.18, 0, 'pierclaw'],
+  l: ['Venice Ghost Ride', 'ベニス・ゴーストライド', 2000, 1.5, 0.26, 0.62, 'ghost'], d: ['Muscle Beach Boardwalk', 'マッスルビーチ・ウォーク', 2000, 1.75, 0, 0, 'muscle']
 };
 SPEC.r = SPEC.l; SPEC.ul = SPEC.ur = SPEC.u; SPEC.dl = SPEC.dr = SPEC.d;
 const tname = (d) => d[save.lang === 'ja' ? 1 : 0];
 
-/* ---------- distinct trick animations ---------- */
+/* ---------- distinct trick animations (grounded on-board footwork & tight low hops) ---------- */
 const YAW = 0.98, FY = 1.4;
-const base = () => ({ yaw: YAW, head: 0.14, hip: 0.77, lean: 0, crouch: 0, L: [0, -0.31, 0, FY - 0.15], R: [0, 0.31, 0, FY], hl: [0.28, -0.34, 0.12], hr: [0.28, -0.34, -0.02] });
-function steps(P, keys, p, lift = 0.21) {
+const base = () => ({ yaw: YAW, head: 0.14, hip: 0.84, lean: 0, crouch: 0.08, L: [0, -0.30, 0, FY - 0.15], R: [0, 0.30, 0, FY], hl: [0.28, -0.34, 0.12], hr: [0.28, -0.34, -0.02] });
+function steps(P, keys, p, lift = 0.032) {
   let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
   const a = keys[i], b = keys[i + 1], f = ease(clamp((p - a[0]) / (b[0] - a[0]), 0, 1));
   P.L[0] = lerp(a[1], b[1], f); P.L[1] = lerp(a[2], b[2], f); P.R[0] = lerp(a[3], b[3], f); P.R[1] = lerp(a[4], b[4], f);
-  if (Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 0.02) P.L[2] += bell(f) * lift;
-  if (Math.abs(a[3] - b[3]) + Math.abs(a[4] - b[4]) > 0.02) P.R[2] += bell(f) * lift;
+  const dL = Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+  const dR = Math.abs(a[3] - b[3]) + Math.abs(a[4] - b[4]);
+  // Only the stepping foot skims just above the griptape (<= 3.5 cm); stance foot stays planted!
+  if (dL > 0.02 && dL >= dR) P.L[2] += bell(f) * lift;
+  else if (dR > 0.02) P.R[2] += bell(f) * lift;
 }
 const mix = (arr, to, w) => { for (let i = 0; i < 3; i++) arr[i] = lerp(arr[i], to[i], w); };
 const hold = (p, a = 0.18, b = 0.82) => p < a ? ease(p / a) : p > b ? ease((1 - p) / (1 - b)) : 1;
 function claw(P, B, p, spins) {
   const fly = hold(clamp((p - 0.12) / 0.76, 0, 1), 0.26, 0.74);
-  if (p < 0.2) B.rx = 0.52 * bell(p / 0.2);
-  B.y = fly * 1.1; B.x = fly * 0.48; B.z = -fly * 0.12; B.rz = fly * 1.2; B.ry = TAU * spins * ease(clamp((p - 0.18) / 0.64, 0, 1));
-  mix(P.hr, [0.34, 0.05, 0.34], fly); mix(P.hl, [0.52, 0.2, -0.12], fly); P.L[2] += fly * 0.08; P.crouch += 0.14 * bell(p); P.R[1] = lerp(0.31, 0.06, fly);
+  if (p < 0.2) B.rx = 0.42 * bell(p / 0.2);
+  // Pop board cleanly into catching hand at rider's side (never blocking face/chest!)
+  B.y = fly * 0.46; B.x = -fly * 0.34; B.z = fly * 0.08; B.rz = fly * 0.55; B.ry = TAU * spins * ease(clamp((p - 0.18) / 0.64, 0, 1));
+  mix(P.hr, [0.46, -0.04, 0.14], fly); mix(P.hl, [0.48, 0.18, -0.14], fly);
+  P.crouch += 0.14 * bell(p); P.R[1] = lerp(0.30, 0.08, fly);
 }
 function animate(P, B, kind, p, side) {
   const w = hold(p);
   switch (kind) {
     case 'Cross-Step':
-      // Back foot visibly crosses OVER lead foot toward nose!
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.28, -side * 0.04, -0.22, side * 0.18, -0.62], [0.55, -side * 0.06, 0.14, side * 0.18, -0.62], [0.78, -side * 0.04, -0.16, 0, 0.31], [1, 0, -0.31, 0, 0.31]], p, 0.24);
-      mix(P.hl, [0.58, 0.04, 0.18], w); mix(P.hr, [0.52, -0.16, -0.22], w); P.yaw += Math.sin(p * TAU) * 0.35 * side; P.crouch += 0.06 * w; break;
+      // On-board cross-step: one foot always planted, stepping foot skims <= 3.5 cm over griptape
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.26, 0, -0.30, side * 0.12, -0.52],
+        [0.52, -side * 0.08, 0.16, side * 0.12, -0.52],
+        [0.76, -side * 0.08, 0.16, 0, 0.30],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.034);
+      mix(P.hl, [0.56, 0.04, 0.18], w); mix(P.hr, [0.50, -0.14, -0.20], w); P.yaw += Math.sin(p * TAU) * 0.34 * side; P.crouch += 0.06 * w; break;
     case 'Boardwalk':
-      // Full nose-to-tail rhythmic walk with high knee steps
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.15, 0, -0.31, 0.14, -0.52], [0.30, -0.06, -0.68, 0.10, -0.38], [0.46, -0.10, -0.36, 0.08, -0.68], [0.62, 0.04, -0.66, -0.10, -0.18], [0.80, 0, -0.12, 0, 0.42], [1, 0, -0.31, 0, 0.31]], p, 0.26);
-      mix(P.hl, [0.56, 0.06 + Math.sin(p * 16) * 0.18, 0.08], w); mix(P.hr, [0.56, 0.06 - Math.sin(p * 16) * 0.18, -0.08], w); P.yaw += Math.sin(p * TAU * 2) * 0.3; break;
+      // On-board alternating nose-to-tail walk: strictly one foot moves per beat, <= 3.5 cm skim!
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.16, 0, -0.30, 0.11, -0.06],
+        [0.32, -0.08, -0.54, 0.11, -0.06],
+        [0.48, -0.08, -0.54, 0.09, -0.32],
+        [0.64, -0.04, -0.14, 0.09, -0.32],
+        [0.82, -0.04, -0.14, 0, 0.30],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.034);
+      mix(P.hl, [0.54, 0.06 + Math.sin(p * 16) * 0.16, 0.08], w); mix(P.hr, [0.54, 0.06 - Math.sin(p * 16) * 0.16, -0.08], w); P.yaw += Math.sin(p * TAU * 2) * 0.28; P.crouch += 0.05 * w; break;
     case 'Peter Pan':
-      // True mid-air hop + scissor foot switch!
+      // Low 24-28 cm mid-air hop + crisp scissor foot switch directly over the deck!
       { const hop = bell(p);
-        P.L[0] = -0.14 * hop; P.L[1] = lerp(-0.31, 0.32, hop); P.L[2] += hop * 0.22;
-        P.R[0] = 0.16 * hop; P.R[1] = lerp(0.31, -0.34, hop); P.R[2] += hop * 0.28;
-        mix(P.hl, [0.54, 0.28, 0.22], hop); mix(P.hr, [0.56, 0.14, -0.22], hop);
-        P.crouch += 0.16 * hop; P.yaw -= 0.45 * hop; P.lean += 0.1 * hop; break; }
+        P.L[0] = -0.10 * hop; P.L[1] = lerp(-0.30, 0.30, hop); P.L[2] += hop * 0.03;
+        P.R[0] = 0.11 * hop; P.R[1] = lerp(0.30, -0.30, hop); P.R[2] += hop * 0.04;
+        mix(P.hl, [0.52, 0.24, 0.18], hop); mix(P.hr, [0.54, 0.12, -0.18], hop);
+        P.crouch += 0.14 * hop; P.yaw -= 0.42 * hop; P.lean += 0.08 * hop; break; }
     case 'Pirouette':
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.2, 0, -0.10, 0, 0.12], [0.8, 0, -0.10, 0, 0.12], [1, 0, -0.31, 0, 0.31]], p);
+      // On-board 360 pivot: feet step close to center and spin planted on griptape
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.14, 0, -0.12, 0, 0.30],
+        [0.26, 0, -0.12, 0, 0.12],
+        [0.74, 0, -0.12, 0, 0.12],
+        [0.86, 0, -0.30, 0, 0.12],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.028);
       { const s = TAU * ease(p); P.yaw += s; P.head += s; P.L[3] += s; P.R[3] += s; }
-      mix(P.hl, [0.58, 0.06, 0], w); mix(P.hr, [0.16, 0.54, 0.10], w); break;
+      mix(P.hl, [0.56, 0.06, 0], w); mix(P.hr, [0.18, 0.50, 0.10], w); break;
     case 'Lookback':
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.28, 0.06, 0.24, 0.10, -0.28], [0.72, 0.06, 0.24, 0.10, -0.28], [1, 0, -0.31, 0, 0.31]], p);
-      P.yaw += 1.55 * w; P.head += 2.8 * w; mix(P.hl, [0.54, 0.04, -0.24], w); mix(P.hr, [0.38, 0.34, 0.14], w); break;
+      // On-board wide stance + over-the-shoulder lookback
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.18, 0.06, 0.20, 0, 0.30],
+        [0.34, 0.06, 0.20, 0.08, -0.26],
+        [0.68, 0.06, 0.20, 0.08, -0.26],
+        [0.84, 0.06, 0.20, 0, 0.30],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.032);
+      P.yaw += 1.45 * w; P.head += 2.6 * w; mix(P.hl, [0.52, 0.04, -0.22], w); mix(P.hr, [0.36, 0.32, 0.12], w); break;
     case '180 Step':
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.3, 0, -0.31, 0.22, -0.05], [0.55, 0.05, 0.31, 0, -0.31], [0.75, 0.05, 0.31, 0, -0.31], [1, 0, -0.31, 0, 0.31]], p);
-      P.yaw -= 1.96 * w; P.L[3] -= 2.8 * w; P.R[3] -= 2.8 * w; mix(P.hl, [0.52, -0.08, 0.1], w); mix(P.hr, [0.52, -0.08, 0.1], w); break;
+      // On-board alternating switch-stance pivot
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.24, 0, -0.30, 0.12, -0.04],
+        [0.48, 0.05, 0.28, 0.12, -0.04],
+        [0.62, 0.05, 0.28, 0, -0.28],
+        [0.80, 0.05, 0.28, 0, 0.30],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.032);
+      P.yaw -= 1.96 * w; P.L[3] -= 2.8 * w; P.R[3] -= 2.8 * w; mix(P.hl, [0.50, -0.06, 0.10], w); mix(P.hr, [0.50, -0.06, 0.10], w); break;
     case 'G-Turn':
-      steps(P, [[0, 0, -0.31, 0, 0.31], [0.25, 0, -0.58, 0, 0.12], [0.75, 0, -0.58, 0, 0.12], [1, 0, -0.31, 0, 0.31]], p);
-      B.ry = TAU * ease(p); B.rx = -0.24 * w; P.crouch += 0.28 * w; P.yaw += TAU * ease(p); P.head += TAU * ease(p); P.L[3] += TAU * ease(p); P.R[3] += TAU * ease(p);
-      mix(P.hl, [0.56, -0.1, 0.1], w); mix(P.hr, [0.56, -0.25, 0], w); break;
+      // On-board 360 nose pivot (body rotates WITH B.ry in drawRider so feet stay locked to deck!)
+      steps(P, [
+        [0, 0, -0.30, 0, 0.30],
+        [0.16, 0, -0.50, 0, 0.30],
+        [0.30, 0, -0.50, 0, 0.12],
+        [0.72, 0, -0.50, 0, 0.12],
+        [0.86, 0, -0.50, 0, 0.30],
+        [1, 0, -0.30, 0, 0.30]
+      ], p, 0.028);
+      B.ry = TAU * ease(p); B.rx = -0.08 * w;
+      P.L[2] += -P.L[1] * Math.sin(B.rx); P.R[2] += -P.R[1] * Math.sin(B.rx);
+      P.crouch += 0.22 * w;
+      mix(P.hl, [0.54, -0.08, 0.10], w); mix(P.hr, [0.54, -0.22, 0], w); break;
     case 'shuv':
-      B.ry = PI * ease(clamp((p - 0.12) / 0.72, 0, 1)); P.L[2] += bell(p) * 0.20; P.R[2] += bell(p) * 0.20; P.crouch += 0.18 * bell(p);
-      mix(P.hl, [0.54, 0.04, 0.12], w); mix(P.hr, [0.54, 0.04, 0], w); break;
+      B.ry = PI * ease(clamp((p - 0.12) / 0.72, 0, 1)); P.L[2] += bell(p) * 0.04; P.R[2] += bell(p) * 0.04; P.crouch += 0.16 * bell(p);
+      mix(P.hl, [0.52, 0.04, 0.12], w); mix(P.hr, [0.52, 0.04, 0], w); break;
     case 'nocomply':
-      { const q = hold(p, 0.2, 0.76); P.L[0] = 0.48 * q; P.L[2] = -0.20 * q; B.y = 0.28 * bell((p - 0.18) / 0.7); B.ry = PI * ease(clamp((p - 0.2) / 0.56, 0, 1)); B.rx = 0.42 * bell(p / 0.6); P.crouch += 0.12 * w; P.yaw -= 0.55 * w; mix(P.hl, [0.52, 0.14, 0], w); mix(P.hr, [0.46, -0.18, 0.22], w); break; }
+      { const q = hold(p, 0.2, 0.76); P.L[0] = 0.20 * q; P.L[2] = -0.10 * q; B.y = 0.08 * bell((p - 0.18) / 0.7); B.ry = PI * ease(clamp((p - 0.2) / 0.56, 0, 1)); B.rx = 0.28 * bell(p / 0.6); P.crouch += 0.12 * w; P.yaw -= 0.45 * w; mix(P.hl, [0.50, 0.12, 0], w); mix(P.hr, [0.44, -0.16, 0.20], w); break; }
     case 'claw': claw(P, B, p, 1); break;
     case 'grab':
-      P.crouch += 0.36 * bell(p); P.L[2] += 0.06; B.rz = 0.46 * bell(p); mix(P.hr, [0.12, -0.62, 0.24], hold(p, 0.26, 0.74)); mix(P.hl, [0.48, 0.38, -0.1], w); break;
+      P.crouch += 0.28 * bell(p); B.rz = 0.36 * bell(p); mix(P.hr, [0.14, -0.58, 0.22], hold(p, 0.24, 0.76)); mix(P.hl, [0.46, 0.34, -0.10], w); break;
     case 'flip':
-      { const q = hold(p, 0.18, 0.8); P.L[0] = P.R[0] = 0.44 * q; P.L[2] = -0.14 * q + bell(p) * 0.22; P.R[2] = -0.14 * q + bell(p) * 0.22;
-        B.rz = TAU * ease(clamp((p - 0.14) / 0.7, 0, 1)); B.y += 0.18 * bell(p); B.x = -0.12 * q; P.crouch += 0.2 * bell(p);
-        mix(P.hl, [0.56, 0.16, 0], w); mix(P.hr, [0.56, 0.16, 0], w); break; }
+      // Tight kickflip right underneath the rider's feet (~15-22 cm gap, never far away!)
+      { const q = hold(p, 0.18, 0.8); P.L[0] = 0.06 * q; P.R[0] = -0.06 * q; P.L[2] += bell(p) * 0.05; P.R[2] += bell(p) * 0.05;
+        B.rz = TAU * ease(clamp((p - 0.14) / 0.72, 0, 1)); B.y += 0.04 * bell(p); P.crouch += 0.18 * bell(p);
+        mix(P.hl, [0.52, 0.14, 0], w); mix(P.hr, [0.52, 0.14, 0], w); break; }
     case 'bigspin':
-      { const s = ease(clamp((p - 0.1) / 0.8, 0, 1)); B.ry = TAU * s; P.yaw += PI * s; P.head += PI * s; P.L[3] += PI * s; P.R[3] += PI * s; P.L[2] += bell(p) * 0.22; P.R[2] += bell(p) * 0.22; P.crouch += 0.2 * bell(p); mix(P.hl, [0.52, 0.04, 0.1], w); mix(P.hr, [0.52, 0.04, 0.1], w); break; }
+      { const s = ease(clamp((p - 0.1) / 0.8, 0, 1)); B.ry = TAU * s; P.yaw += PI * s; P.head += PI * s; P.L[3] += PI * s; P.R[3] += PI * s; P.L[2] += bell(p) * 0.04; P.R[2] += bell(p) * 0.04; P.crouch += 0.18 * bell(p); mix(P.hl, [0.50, 0.04, 0.10], w); mix(P.hr, [0.50, 0.04, 0.10], w); break; }
     case 'hippie':
-      P.L[2] += bell(p) * 0.18; P.R[2] += bell(p) * 0.18; P.crouch += 0.38 * bell(p); mix(P.hl, [0.42, 0.34, 0.16], w); mix(P.hr, [0.42, 0.34, 0.16], w); break;
+      // Low 30-32 cm hippie jump with deep knee tuck directly over rolling deck
+      P.L[2] += bell(p) * 0.02; P.R[2] += bell(p) * 0.02; P.crouch += 0.28 * bell(p); mix(P.hl, [0.42, 0.30, 0.14], w); mix(P.hr, [0.42, 0.30, 0.14], w); break;
     case 'gold':
-      { const s = TAU * 3 * ease(p); P.yaw += s; P.head += s; P.L[3] += s; P.R[3] += s; B.ry = -TAU * ease(p); P.R[2] += 0.32 * w; P.R[1] = lerp(0.31, -0.05, w); mix(P.hl, [0.22, 0.54, 0], w); mix(P.hr, [0.56, 0.12, 0], w); break; }
+      { const s = TAU * 3 * ease(p); P.yaw += s; P.head += s; P.L[3] += s; P.R[3] += s; B.ry = -TAU * ease(p); P.R[2] += 0.08 * w; P.R[1] = lerp(0.30, -0.04, w); mix(P.hl, [0.22, 0.50, 0], w); mix(P.hr, [0.54, 0.12, 0], w); break; }
     case 'pierclaw':
       claw(P, B, p, 3); { const s = TAU * ease(p); P.yaw += s; P.head += s; P.L[3] += s; P.R[3] += s; } break;
     case 'ghost':
-      { const q = hold(p, 0.2, 0.8); P.L[0] = P.R[0] = 0.62 * q; P.L[2] = -0.19 * q + Math.max(0, Math.sin(p * 26)) * 0.18 * q; P.R[2] = -0.19 * q + Math.max(0, -Math.sin(p * 26)) * 0.18 * q; B.rz = TAU * 2 * ease(clamp((p - 0.18) / 0.64, 0, 1)); B.ry = TAU * ease(p); B.y = 0.32 * q; B.x = -0.12 * q; P.yaw = lerp(P.yaw, 0.2, q); mix(P.hl, [0.5, 0.25, 0.1], q); mix(P.hr, [0.45, 0.35, 0.1], q); break; }
+      { const q = hold(p, 0.2, 0.8); P.L[0] = 0.08 * q; P.R[0] = -0.08 * q; P.L[2] += bell(p) * 0.05; P.R[2] += bell(p) * 0.05; B.rz = TAU * 2 * ease(clamp((p - 0.18) / 0.64, 0, 1)); B.ry = TAU * ease(p); B.y = 0.05 * q; P.crouch += 0.16 * q; mix(P.hl, [0.48, 0.22, 0.10], q); mix(P.hr, [0.44, 0.30, 0.10], q); break; }
     case 'muscle':
-      animate(P, B, 'Boardwalk', (p * 1.6) % 1, side); { const q = hold(clamp((p - 0.55) / 0.45, 0, 1), 0.3, 0.8); mix(P.hl, [0.42, 0.28, 0.02], q); mix(P.hr, [0.42, 0.28, 0.02], q); P.yaw = lerp(P.yaw, 0.15, q); } break;
+      animate(P, B, 'Boardwalk', (p * 1.6) % 1, side); { const q = hold(clamp((p - 0.55) / 0.45, 0, 1), 0.3, 0.8); mix(P.hl, [0.42, 0.26, 0.02], q); mix(P.hr, [0.42, 0.26, 0.02], q); P.yaw = lerp(P.yaw, 0.15, q); } break;
   }
 }
 
@@ -435,7 +490,7 @@ function drawRider(dt) {
   pose.hl[1] += carve * 0.2 + Math.sin(clock * 2.3) * 0.03; pose.hr[1] -= carve * 0.2;
   if (!title && P.trick) { animate(pose, B, P.trick.kind, clamp(P.trick.t / P.trick.dur, 0, 1), P.trick.side); if (!['Pirouette', 'G-Turn', 'gold', 'pierclaw', 'Lookback', 'bigspin'].includes(P.trick.kind)) pose.head += 0.55 * P.camSide; }
   if (!title && P.state === 'air' && !P.trick) { const w = clamp(P.y * 2.5, 0, 1); pose.crouch += 0.2 * w; mix(pose.hl, [0.55, 0.05, 0.05], w); mix(pose.hr, [0.55, 0.05, 0], w); }
-  if (!title && P.state === 'manual') { const nose = P.manType === 'nose'; B.rx = (nose ? -1 : 1) * (0.2 + P.bal * 0.07); pose.L[2] += nose ? -0.03 : 0.12; pose.R[2] += nose ? 0.12 : -0.03; if (nose) { pose.L[1] = -0.6; pose.R[1] = 0.08; } else { pose.R[1] = 0.6; pose.L[1] = -0.08; } mix(pose.hl, [0.56, 0.02 + P.bal * 0.3, 0.05], 1); mix(pose.hr, [0.56, 0.02 - P.bal * 0.3, 0], 1); pose.crouch += 0.1; }
+  if (!title && P.state === 'manual') { const nose = P.manType === 'nose'; B.rx = (nose ? -1 : 1) * (0.18 + P.bal * 0.06); if (nose) { pose.L[1] = -0.54; pose.R[1] = 0.08; } else { pose.R[1] = 0.54; pose.L[1] = -0.08; } pose.L[2] += -pose.L[1] * Math.sin(B.rx); pose.R[2] += -pose.R[1] * Math.sin(B.rx); mix(pose.hl, [0.54, 0.02 + P.bal * 0.28, 0.05], 1); mix(pose.hr, [0.54, 0.02 - P.bal * 0.28, 0], 1); pose.crouch += 0.1; }
   if (P.wobble > 0) { P.wobble -= dt; pose.lean += Math.sin(clock * 30) * 0.12 * P.wobble; }
 
   const jy = title ? 0 : jumpY(), air = title ? 0 : P.y;
@@ -449,8 +504,8 @@ function drawRider(dt) {
   rider.boardPivot.rotation.set(B.rx, B.ry, B.rz - carve * 0.17, 'YXZ');
   rider.board.position.y = -DECK_Y;
   if (B.rx) rider.boardPivot.position.y += Math.abs(Math.sin(B.rx)) * 0.5;
-  const wy = P.state === 'manual' && !title ? Math.abs(Math.sin(B.rx)) * 0.5 : 0;
-  rider.body.position.set(0, air + jy + wy, 0); rider.body.rotation.set(0, 0, 0);
+  const wy = !title && B.rx && (P.state === 'manual' || (P.trick && P.trick.kind === 'G-Turn')) ? Math.abs(Math.sin(B.rx)) * 0.5 : 0;
+  rider.body.position.set(0, air + jy + wy, 0); rider.body.rotation.set(0, !title && P.trick && P.trick.kind === 'G-Turn' ? B.ry : 0, 0);
   if (!title && P.state === 'bail') {
     const p = clamp(P.bailT / 0.85, 0, 1), q = Math.min(1, p * 2.2);
     rider.body.rotation.set(-q * TAU * 0.9, 0, q * 0.7); rider.body.position.set(q * 0.5, bell(q) * 0.8 + q * 0.25, -q * 0.6);
@@ -468,36 +523,33 @@ function resize() { W = $('app').clientWidth; H = $('app').clientHeight; rendere
 function drawCamera(dt) {
   const port = H > W;
   if (mode === 'title') {
-    const d = 40, a = tangent(d);
-    const off = a + 0.42 + Math.sin(clock * 0.25) * 0.12;
-    const dist = port ? 4.1 : 3.6;
-    at(d, 0, 0, tmp); camT.set(tmp.x + Math.sin(off) * dist, tmp.y + 1.65, tmp.z - Math.cos(off) * dist);
-    camera.position.copy(camT); look.set(tmp.x, tmp.y + 1.02, tmp.z); camera.fov = port ? 50 : 42;
+    const d = 40, off = tangent(d) + (port ? 0.40 : 0.52), dist = port ? 3.65 : 3.25;
+    at(d, 0, 0, tmp); camT.set(tmp.x + Math.sin(off) * dist, tmp.y + 1.62, tmp.z - Math.cos(off) * dist);
+    camera.position.copy(camT); look.set(tmp.x, tmp.y + 1.06, tmp.z); camera.fov = port ? 50 : 42;
     camera.lookAt(look);
-    camera.setViewOffset(W, H, port ? 0 : W * 0.02, port ? (H < 640 ? H * 0.09 : H * 0.055) : 0, W, H);
+    camera.setViewOffset(W, H, port ? 0 : W * 0.02, port ? (H < 640 ? H * 0.05 : H * 0.025) : 0, W, H);
   } else {
-    const a = tangent(P.d), yaw = a + P.psi * 0.5;
+    const yaw = tangent(P.d) + P.psi * 0.35;
     P.camYaw += (yaw - P.camYaw) * Math.min(1, dt * 5);
     if (camSnap) P.camYaw = yaw;
-    // Dynamic 3/4 side swing during DANCE, FREESTYLE, SPECIAL or MANUAL so footwork & face are clearly visible!
     const wantSide = (P.trick || P.state === 'manual') ? 1 : 0;
     P.camSide += (wantSide - P.camSide) * Math.min(1, dt * (wantSide ? 5.5 : 3.2));
     if (camSnap) P.camSide = wantSide;
-    S.punch = Math.max(0, (S.punch || 0) - dt * 0.8);
 
-    const orbit = lerp(0.18, port ? 1.78 : 1.62, P.camSide); // swings to right front-3/4 side so face, torso & footwork are clearly visible
+    // 3/4 front-side dance camera pulled back & up so full rider, full board, face & Strand ahead are cleanly framed
+    const orbit = lerp(0.18, port ? 1.62 : 1.52, P.camSide);
     const ang = P.camYaw - orbit;
-    const dist = lerp(port ? 3.9 : 3.7, port ? 3.35 : 3.2, P.camSide) - bell(S.punch) * 0.6;
-    const camH = lerp(port ? 2.65 : 2.25, port ? 1.75 : 1.65, P.camSide);
+    const dist = lerp(port ? 4.25 : 3.85, port ? 4.85 : 4.35, P.camSide) - bell(S.punch || 0) * 0.35;
+    const camH = lerp(port ? 2.65 : 2.25, port ? 2.25 : 2.02, P.camSide);
     at(P.d, P.u, 0, tmp);
-    camT.set(tmp.x - Math.sin(ang) * dist, tmp.y + camH + P.y * 0.45, tmp.z + Math.cos(ang) * dist);
+    camT.set(tmp.x - Math.sin(ang) * dist, tmp.y + camH + P.y * 0.4, tmp.z + Math.cos(ang) * dist);
     camT.y = Math.max(camT.y, gy(P.d - dist) + 1.25);
     if (camSnap) camera.position.copy(camT); else camera.position.lerp(camT, Math.min(1, dt * 12));
-    const ahead = lerp(3.6, 0.05, P.camSide);
-    look.set(tmp.x + Math.sin(P.camYaw) * ahead, tmp.y + lerp(0.95, 0.92, P.camSide) + P.y * 0.55, tmp.z - Math.cos(P.camYaw) * ahead);
+    const ahead = lerp(3.6, port ? 0.22 : 0.65, P.camSide);
+    look.set(tmp.x + Math.sin(P.camYaw) * ahead, tmp.y + lerp(0.95, 0.90, P.camSide) + P.y * 0.45, tmp.z - Math.cos(P.camYaw) * ahead);
     camera.lookAt(look);
-    camera.fov = (port ? 64 : 52) + (P.v - 9) * 0.8 - P.camSide * 4;
-    camera.setViewOffset(W, H, 0, port ? H * 0.035 : 0, W, H);
+    camera.fov = (port ? 62 : 50) + (P.v - 9) * 0.6;
+    camera.setViewOffset(W, H, 0, port ? H * 0.045 : H * 0.02, W, H);
   }
   camSnap = false;
   camera.updateProjectionMatrix();
@@ -672,4 +724,4 @@ requestAnimationFrame(frame);
 async function checkVersion() { try { const r = await fetch('version.json?ts=' + Date.now(), { cache: 'no-store' }); const d = await r.json(); if (d.version && d.version !== VERSION) { const b = $('update'); b.classList.remove('hidden'); b.onclick = () => { location.href = location.pathname + '?v=' + d.version; }; } } catch {} }
 checkVersion(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
 
-window.__game = { P, stick, press, popDown, popUp: () => { P.popHeld = 0; }, start, open, close: closeModal, setRider, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) step(dt, i === n - 1); }, sim: (dt = 1 / 60) => step(dt, false), freeze: (v) => { frozen = v; }, state: () => ({ mode, paused, S, combo, goals, time }), jump: (d, u = 0) => { P.d = d; P.u = u; P.psi = 0; S.zone = -1; camSnap = true; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+window.__game = { P, stick, press, popDown, popUp: () => { P.popHeld = 0; }, start, open, close: closeModal, setRider, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) step(dt, i === n - 1); }, sim: (dt = 1 / 60) => step(dt, false), freeze: (v) => { frozen = v; }, state: () => ({ mode, paused, S, combo, goals, time }), jump: (d, u = 0) => { P.d = d; P.u = u; P.psi = 0; S.zone = -1; camSnap = true; }, footStats: () => rider.footStats(), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };

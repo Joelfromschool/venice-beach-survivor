@@ -389,7 +389,7 @@ export function buildWorld(scene) {
   function veniceArch(d) {
     const x = cx(d), y = gy(d), b = B(d);
     for (const s of [-6.0, 6.0]) {
-      b.add('cyl', '#2c3d59', x + s, y + 3.4, -d, 0.36, 6.8, 0.36)
+      b.add('cyl', '#2c3d59', x + s, y + 3.8, -d, 0.36, 7.6, 0.36)
        .add('cyl', '#ff7a2a', x + s, y + 0.5, -d, 0.56, 1.0, 0.56);
     }
     const t = canvas(1024, 300, (g) => {
@@ -410,7 +410,7 @@ export function buildWorld(scene) {
       g.fillStyle = '#fff'; g.font = '900 26px "Arial Black", sans-serif'; g.fillText('STRAND BOARDWALK', 512, 272);
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 3.7), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide }));
-    m.position.set(x, y + 6.1, -d); m.rotation.y = -tangent(d); scene.add(m);
+    m.position.set(x, y + 6.9, -d); m.rotation.y = -tangent(d); scene.add(m);
   }
 
   function pierArch(d) {
@@ -448,7 +448,7 @@ export function buildWorld(scene) {
   for (let d = -40; d < 780; d += 6) B(d).add('box', '#d6c6a8', cx(d) + 4.95, 0.12, -d, 0.30, 0.24, 5.5, 0, -tangent(d), 0);
 
   // VENICE SKATEPARK + VENICE ARCH SIGN
-  veniceArch(24);
+  veniceArch(66);
   const tags = [graffiti('VENICE', '#3b2a6b', '#ff5c8a', '#ffd23f'), graffiti('STRAND', '#0e6b74', '#ff8a2a', '#fff36b'), graffiti('DANCE', '#8a2350', '#27d3ff', '#c8ff5a'), graffiti('FLOW', '#1d3f8f', '#2fe08a', '#ffffff'), graffiti('ZEE', '#b8481e', '#8c4bff', '#ffe14a')];
   let ti = 0;
   for (let d = 6; d < 180; d += 16) { const x = cx(d) + 9.2; B(d).add('box', '#cfc8bc', x + 0.3, 1.5, -d, 0.5, 3, 9); sign(tags[ti++ % 5], 9, 2.8, x, 1.5, d, -Math.PI / 2); }
@@ -488,7 +488,7 @@ export function buildWorld(scene) {
        .add('box', '#f4efe2', px(d, s * 5.35), h + 0.55, -d, 0.08, 0.08, 6.6, 0, ry, 0)
        .add('box', '#e5ddcc', px(d, s * 5.35), h + 0.55, -d, 0.2, 1.1, 0.2);
     }
-    b.add('box', '#7a5436', cx(d), h - 0.25, -d, 11, 0.4, 6.6, 0, ry, 0);
+    const rx = Math.atan2(gy(d + 3) - gy(d - 3), 6); b.add('box', '#7a5436', cx(d), h - 0.32, -d, 10.6, 0.36, 6.4, rx, ry, 0);
     if (d % 24 === 8) for (const s of [-1, 1]) b.add('cyl', '#1f4d46', px(d, s * 5.6), h + 2, -d, 0.16, 4, 0.16).add('sph', '#fff2b0', px(d, s * 5.6), h + 4.1, -d, 0.5, 0.6, 0.5);
   }
   pierArch(PIER0 + 26);

@@ -25,7 +25,7 @@ button{font:inherit;color:#fff;border:0;background:none;cursor:pointer;touch-act
 #goallist{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(108px + env(safe-area-inset-top));list-style:none;background:rgba(22,14,52,.92);border:2px solid #2fd0c8;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.75;z-index:4;max-width:calc(100% - 16px)}
 li.done{color:#7dff9a}li.done:before{content:"✔ "}li:not(.done):before{content:"◻ ";color:#9fb}
 #balance{position:absolute;width:44px;height:180px;left:calc(50% + 62px);top:40%}
-#combo{position:absolute;left:8px;right:8px;top:15.5%;text-align:center;font-style:italic;pointer-events:none}
+#combo{position:absolute;left:8px;right:8px;top:16%;text-align:center;font-style:italic;pointer-events:none}
 #trickname{font-size:22px;color:#fff;min-height:26px}
 #trickname.sp{color:#ffd23f;font-size:24px}#trickname.bad{color:#ff5b4d;font-size:34px}
 #chain{font:700 11px/1.35 Arial,sans-serif;font-style:italic;color:#e4fbff;max-height:30px;overflow:hidden;text-shadow:1px 1px 0 #14102c,0 0 3px #14102c}
@@ -84,9 +84,9 @@ dl{text-align:left}dt{font-size:12px;color:#2ff0e4;margin-top:7px}dd{font:700 12
 .bigscore{font-size:42px;color:#ffe24a;font-style:italic}
 #update{position:absolute;left:10px;right:10px;top:calc(56px + env(safe-area-inset-top));z-index:9;background:#e8387a;border:2px solid #fff;border-radius:8px;padding:8px;font-size:12px}
 @media (max-width:350px){#cluster{grid-template-columns:68px 68px;grid-auto-rows:68px;gap:7px;right:8px}.act{width:68px;height:68px;font-size:9px}#b-pop{font-size:9px}#stick{width:100px;height:100px;left:10px}#knob{left:26px;top:26px;width:42px;height:42px}#stickzone{width:46%}
-.l1{font-size:42px}.l2{font-size:28px}.l3{font-size:11px;margin-top:8px}#title{padding-top:46px}.big{min-height:48px;padding:6px 3px}.big b{font-size:12px}.picker button{height:34px}#ridername{font-size:17px}.minor button{height:30px}#combo{top:18%}#trickname{font-size:17px}#calc{font-size:20px}#score{font-size:21px}#timer{font-size:21px}#special{width:120px}#balance{height:140px;width:34px;left:calc(50% + 50px);top:34%}}
+.l1{font-size:42px}.l2{font-size:28px}.l3{font-size:11px;margin-top:8px}#title{padding-top:46px}.big{min-height:48px;padding:6px 3px}.big b{font-size:12px}.picker button{height:34px}#ridername{font-size:17px}.minor button{height:30px}#combo{top:14%}#trickname{font-size:16px}#calc{font-size:18px}#score{font-size:21px}#timer{font-size:21px}#special{width:120px}#balance{height:140px;width:34px;left:calc(50% + 50px);top:34%}}
 @media (orientation:landscape) and (max-height:500px){
-#combo{top:8%;left:170px;right:170px}#trickname{font-size:19px}#calc{font-size:22px}
+#combo{top:4.5%;left:170px;right:170px}#trickname{font-size:17px}#calc{font-size:20px}
 #balance{top:24%;height:160px;width:39px;left:calc(50% + 90px)}
 #banner{top:17%}#zonecard{top:112px}#stickzone{width:32%;height:220px}
 #title{flex-direction:row;align-items:center;padding:12px 24px}.panel{max-width:330px}.logo{flex:1}
