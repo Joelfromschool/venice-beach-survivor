@@ -334,3 +334,46 @@ ol.steps.num li:before{content:counter(s);position:absolute;left:0;top:0;width:2
 .obics{display:grid;gap:4px;padding:12px 0 2px;border-top:1px solid var(--line2);margin-top:6px}.obics .btn{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}.obics svg,.btn svg{width:18px;height:18px;vertical-align:-3px}
 .iosrem{display:grid;gap:3px;padding:10px 12px;margin-top:10px;border-radius:12px;background:var(--blT)}.calwarn{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--orT);color:var(--orD);font-size:13px;font-weight:600}
 .insic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--orT);color:var(--orD)}.insic svg{width:18px;height:18px}
+
+/* Onboarding has its own visible link back to the game picker. */
+#onb .onbHome{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;min-width:40px;min-height:40px;padding:0 10px;box-sizing:border-box;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh);text-decoration:none;font-weight:800;font-size:13px}
+#onb .onbHome svg{width:18px;height:18px}
+#onb>.ovtop{flex-shrink:0}
+#onb .obprog{min-width:16px}
+#onb>.card,#onb>.obhero{flex-shrink:0}
+#onb .obft{background:var(--bg);flex-shrink:0;padding-top:8px;margin-top:auto}
+@media (max-width:380px){
+ #onb .onbHome{padding:0 10px}
+ #onb .onbHome span{display:none}
+}
+@media (max-height:780px) and (orientation:portrait){
+ #onb .coach.bigc img{width:112px}
+}
+@media (max-height:620px){
+ #onb .obhero{padding-top:0}
+ #onb .obl b,#onb .obl i{font-size:24px!important}
+ #onb .coach.bigc{display:flex;flex-direction:row;align-items:center;gap:8px;text-align:left}
+ #onb .coach.bigc img{width:80px;height:auto}
+ #onb .coach.bigc .bubble{margin:10px 0 4px;width:auto;flex:1;font-size:14px}
+ #onb .coach.bigc .bubble:before,#onb .coach.bigc .bubble:after{display:none}
+ #onb>.card{margin:6px 0;padding:10px}
+ #onb .disc{font-size:12px}
+ #onb .obft .btn{min-height:46px;padding-top:10px;padding-bottom:10px}
+ #onb .obft{padding-bottom:calc(10px + var(--sb))}
+}
+
+@media (orientation:landscape) and (max-height:440px){
+ #onb:has(.obhero).ov.onb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:18px;row-gap:4px;padding-top:calc(8px + var(--st))}
+ #onb:has(.obhero)>.ovtop{grid-column:1 / -1;margin-bottom:2px}
+ #onb:has(.obhero)>.obhero{grid-column:1;grid-row:2 / 4;display:flex;flex-direction:column;justify-content:center}
+ #onb:has(.obhero)>.card{grid-column:2}
+ #onb:has(.obhero)>.obft{grid-column:2;align-self:end}
+ #onb:has(.obhero) .coach.bigc{flex-direction:column;align-items:center;text-align:center}
+ #onb:has(.obhero) .coach.bigc img{width:48px}
+ #onb:has(.obhero) .coach.bigc .bubble{width:100%;box-sizing:border-box;font-size:13px;padding:6px 10px;margin:4px 0}
+ #onb:has(.obhero) .obl{font-size:22px}
+ #onb:has(.obhero) .obl b,#onb:has(.obhero) .obl i{font-size:22px!important}
+ #onb:has(.obhero)>.card{margin:4px 0;padding:8px 12px}
+ #onb:has(.obhero) .disc{font-size:11.5px!important;line-height:1.3}
+ #onb:has(.obhero) .obft{padding-top:4px;padding-bottom:calc(8px + var(--sb))}
+}

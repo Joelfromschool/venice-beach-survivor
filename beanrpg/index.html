@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mr Bean RPG">
 <meta name="theme-color" content="#2a1a5a"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
-<title>Mr Bean RPG</title><script>window.__BUILD__="v2.5.5"</script>
+<title>Mr Bean RPG</title><script>window.__BUILD__="v2.5.6"</script>
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--F:"Trebuchet MS","Avenir Next Rounded","Arial Rounded MT Bold","Hiragino Maru Gothic ProN","Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;--pa:linear-gradient(180deg,#3d56c8 0%,#2a3c9e 55%,#1e2b78 100%);--bd:#fff6d8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -212,7 +212,85 @@ input.code{font-size:20px;padding:10px;border-radius:12px;border:3px solid #fff;
 .fj.rare{border-color:#ffd24a;box-shadow:0 0 12px #ffd24a55}.fj .rt{position:absolute;top:3px;right:5px;font-size:10.5px;font-weight:900;color:#ffd24a}.fj.sel{outline:3px solid #fff;transform:scale(1.04)}
 @media (max-height:500px){.fjtop{font-size:16px;margin:2px 0;gap:6px}.fjbar{height:8px}.fjd{min-height:0;font-size:13px;padding:5px 10px}.fdi{font-size:32px}.fj{min-height:80px}.fj .fe{font-size:30px}}
 @media (max-width:500px){.fjg{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.fj{min-height:86px}.fj .fe{font-size:32px}}
-</style><style id="lzHomeCss">.lzHome{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:60;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px 0 10px;border-radius:18px;background:rgba(255,255,255,.94);color:#2b2230;font:800 13px/1 system-ui,-apple-system,"Hiragino Sans",sans-serif;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.25);pointer-events:auto;-webkit-tap-highlight-color:transparent}.lzHome svg{width:17px;height:17px;display:block}.lzHome:active{transform:translateY(1px)}</style></head><body>
+</style><style id="lzHomeCss">.lzHome{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:60;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px 0 10px;border-radius:18px;background:rgba(255,255,255,.94);color:#2b2230;font:800 13px/1 system-ui,-apple-system,"Hiragino Sans",sans-serif;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.25);pointer-events:auto;-webkit-tap-highlight-color:transparent}.lzHome svg{width:17px;height:17px;display:block}.lzHome:active{transform:translateY(1px)}</style><style id="mobile-title-layout">
+/* Fit the title and every menu action on short landscape phones. */
+@media (orientation:landscape) and (max-height:600px) {
+ #sTitle.on {
+   display:grid;
+   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+   align-items:center;
+   justify-items:center;
+   column-gap:24px;
+   padding:calc(var(--sat) + 54px) calc(var(--sar) + 24px) calc(var(--sab) + 30px) calc(var(--sal) + 24px);
+ }
+ #sTitle .logo {
+   max-width:100%; margin:0; padding-top:6px; animation:none;
+ }
+ #sTitle .logo .l1 { font-size:min(8vw,15vh,76px); letter-spacing:1px; }
+ #sTitle .logo .l2 { font-size:min(7vw,13vh,64px); }
+ #sTitle .logo .l3 {
+   margin-top:12px; max-width:100%; box-sizing:border-box;
+   font-size:clamp(12px,2.2vw,19px); padding:5px 10px; line-height:1.2;
+ }
+ #sTitle #titleBtns {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr));
+   gap:12px 10px; width:100%; max-width:410px;
+ }
+ #sTitle #titleBtns .langrow { grid-column:1 / -1; margin:0 0 4px; gap:10px; }
+ #sTitle #titleBtns .btn {
+   width:100%; min-width:0; min-height:48px; margin:0;
+   padding:5px 8px; font-size:18px; line-height:1.15;
+   box-sizing:border-box; overflow-wrap:normal; word-break:normal; line-break:strict;
+ }
+ #sTitle #titleBtns .langrow .btn.lang { min-height:44px; font-size:17px; }
+ #sTitle #titleBtns:not(:has(#tCont)) #tNew { grid-column:1 / -1; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+ #sTitle.on { padding-top:calc(var(--sat) + 50px); padding-bottom:calc(var(--sab) + 24px); }
+ #sTitle #titleBtns { row-gap:10px; }
+ #sTitle #titleBtns .btn { min-height:44px; font-size:16px; }
+}
+
+@media (orientation:landscape) and (max-height:600px){
+ #sTitle.on #titleBtns{align-items:stretch!important}
+ #sTitle.on #titleBtns .btn{align-self:stretch}
+ #sTitle .logo{grid-column:1;grid-row:1}
+}
+@media (orientation:portrait){
+ #sTitle.on{padding-top:calc(var(--sat) + 56px)}
+ #sTitle .logo{max-width:100%;box-sizing:border-box;flex-shrink:0}
+ #sTitle .logo .l3{max-width:100%;box-sizing:border-box}
+ #sTitle #titleBtns{flex-shrink:0;max-width:100%}
+}
+@media (orientation:portrait) and (max-width:360px){
+ #sTitle .logo .l1{font-size:min(16vw,104px)}
+ #sTitle #titleBtns .langrow{gap:6px}
+ #sTitle #titleBtns .langrow .btn.lang{min-width:0;width:145px;padding:10px 6px;font-size:19px;box-sizing:border-box}
+}
+
+@media (orientation:landscape) and (max-height:600px){
+ html[lang="ja"] #sTitle .logo .l1{font-size:min(5.4vw,76px);letter-spacing:0;white-space:nowrap}
+ html[lang="ja"] #sTitle #titleBtns .btn{font-size:16px;padding-left:5px;padding-right:5px}
+ html[lang="ja"] #sTitle #titleBtns small{font-size:11px!important}
+}
+@media (orientation:landscape) and (max-height:340px){
+ html[lang="ja"] #sTitle #titleBtns .btn{font-size:14px;letter-spacing:0;padding-left:3px;padding-right:3px}
+}
+@media (orientation:portrait) and (max-width:360px){
+ #sTitle .logo .l3{font-size:14px;padding:6px 9px;white-space:nowrap}
+}
+
+@media (orientation:landscape) and (max-height:600px){
+ #sTitle.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #sTitle #titleBtns{max-width:460px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+ #sTitle #titleBtns #tChill{font-size:15px;letter-spacing:0;padding-left:4px;padding-right:4px}
+}
+@media (orientation:landscape) and (max-height:340px){
+ #sTitle #titleBtns #tChill{font-size:13px}
+}
+
+</style></head><body>
 <canvas id="gl"></canvas><div class="tilt" id="tiltT"></div><div class="tilt" id="tiltB"></div><div id="vig"></div>
 <button id="helpBtn">🧭 <span>Where to?</span></button><button id="mapBtn">🗺️ <span>World Map</span></button><div id="tipbox"></div><div id="mgbox"></div><div id="hud"><div class="chip"><span class="coin"></span><span id="hCoins">0</span></div><div class="chip"><span class="pea"></span><span id="hPea">0</span></div><div class="chip"><i>⭐</i><span id="hStars">0/7</span></div><div class="chip chill" id="hChill" style="display:none">🌸 Chill</div></div><button id="zoomR" title="Reset zoom">🔍 1×</button><div id="tflash"></div>
 <button id="mbtn" class="tx">☰</button><div id="rtitle" class="tx"></div><div id="hint"><b>A</b><span></span></div>

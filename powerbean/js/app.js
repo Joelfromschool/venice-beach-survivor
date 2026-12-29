@@ -1,4 +1,4 @@
-/* Power Bean Fitness v2.2.0: app logic (Today, session player, check-ins, progress analysis, options) */
+/* Power Bean Fitness v2.2.1: app logic (Today, session player, check-ins, progress analysis, options) */
 (function(){
 "use strict";
 var BUILD=window.__BUILD__||'v1.0.0',V='?v='+BUILD;
@@ -1892,6 +1892,17 @@ function onboard(step,quick){
   h+='<div class="obft"><button class="btn" data-act="obn">'+l.obNext+'</button></div>'}
  else if(key==='base')h+='<h1 class="obq">'+l.obBaseT+'</h1>'+coach('cheer',l.obBaseS)+'<div class="card list">'+rowBtn('📏',l.baseline,l.baselineSub,'obfin','data-v="check"')+rowBtn('🔍',l.asT,l.asSub,'obfin','data-v="assess"')+'</div><div class="obft"><button class="btn ghost" data-act="obfin" data-v="">'+l.obLater+'</button></div>';
  ov.innerHTML=h;ov.scrollTop=0;
+  var onbTop=ov.querySelector('.ovtop'),onbHome=$('homeBtn');
+  if(onbTop&&onbHome){
+   var homeLink=onbHome.cloneNode(true);
+   homeLink.removeAttribute('id');homeLink.className='onbHome';
+   homeLink.setAttribute('aria-label',(L().home||'Home')+' - LANZAGAMES');
+   var homeText=homeLink.querySelector('span');
+   if(homeText)homeText.textContent=L().home||'Home';
+   var empty=onbTop.firstElementChild;
+   if(empty&&empty.tagName==='SPAN')empty.remove();
+   onbTop.insertBefore(homeLink,onbTop.firstElementChild);
+  }
  var rt=$('obRemT');if(rt)rt.addEventListener('change',function(){OB.remT=rt.value||'19:00'});
 }
 function obLvl(){var lv=[2,3,4][OB.exp==null?1:OB.exp];if(OB.painLvl!=null&&OB.painLvl>=5)lv=Math.min(lv,2);return lv}
